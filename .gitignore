@@ -12,3 +12,6 @@ medias/estampe-*.jpg
 medias/scenario-3.mp4
 medias/*.source.json
 medias/photo-course-*.jpg
+
+# configuration locale de la copie vers Teams
+synchro-teams.conf
