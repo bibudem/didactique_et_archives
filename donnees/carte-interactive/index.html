@@ -1,0 +1,2145 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <link rel="stylesheet" href="css/leaflet.css">
+        <link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
+        <link rel="stylesheet" href="css/qgis2web.css">
+        <link rel="stylesheet" href="css/fontawesome-all.min.css">
+        <link rel="stylesheet" href="css/leaflet.photon.css">
+        <link rel="stylesheet" href="css/MarkerCluster.css">
+        <style>
+        html, body, #map {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+        }
+        /* Icône d'école (Font Awesome « school »), centrée sur le point */
+        .icone-ecole { background: none; border: none; }
+        .icone-ecole i {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            color: #000;
+            text-shadow: 0 0 2px #fff, 0 0 2px #fff;   /* halo blanc pour rester lisible (comme l'avion) */
+            font-size: 7px;            /* vue du Québec au complet */
+        }
+        /* La taille augmente quand on zoome */
+        .zoom-moyen .icone-ecole i  { font-size: 11px; }   /* zoom 7 à 9 */
+        .zoom-proche .icone-ecole i { font-size: 16px; }   /* zoom 10 et plus */
+        /* Icône d'avion noir (Font Awesome « plane ») pour Transport_aerien, centrée sur le point */
+        .icone-avion { background: none; border: none; }
+        .icone-avion i {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            color: #000;
+            text-shadow: 0 0 2px #fff, 0 0 2px #fff;   /* halo blanc pour rester lisible */
+            font-size: 10px;            /* vue du Québec au complet */
+        }
+        .zoom-moyen .icone-avion i  { font-size: 13px; }   /* zoom 7 à 9 */
+        .zoom-proche .icone-avion i { font-size: 18px; }   /* zoom 10 et plus */
+        /* Grappes d'écoles : pastille jaune avec le nombre d'écoles */
+        .grappe-ecoles { background: none; border: none; }
+        .grappe-ecoles div {
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            background: rgba(229,182,54,0.85);
+            border: 1px solid #232323;
+            color: #232323;
+            font: bold 11px/1 sans-serif;
+            display: flex; align-items: center; justify-content: center;
+            box-sizing: border-box;
+        }
+        /* Curseur : main sur la carte et sur les éléments sans popup,
+           flèche sur les éléments qui ont une popup (pour les repérer facilement) */
+        .leaflet-container .leaflet-interactive { cursor: grab; }
+        .leaflet-container .leaflet-interactive.avec-popup,
+        .leaflet-container.sur-photo { cursor: default; }
+        .leaflet-container.leaflet-dragging .leaflet-interactive { cursor: grabbing; }
+        /* les grappes d'écoles restent cliquables (zoom) : flèche aussi */
+        .leaflet-container .grappe-ecoles { cursor: default; }
+        /* Bouton « Sources » : les attributions sont masquées jusqu'au clic */
+        .leaflet-control-attribution { display: none; }
+        .sources-ouvertes .leaflet-control-attribution {
+            display: block; max-width: min(460px, calc(100vw - 40px)); max-height: 45vh; overflow-y: auto;
+            padding: 6px 10px; line-height: 1.4; background: rgba(255,255,255,0.95);
+            border-radius: 4px; box-shadow: 0 1px 5px rgba(0,0,0,0.3);
+        }
+        .leaflet-control-attribution .source { margin-bottom: 4px; }
+        .leaflet-control-attribution .source-outils { margin-top: 6px; color: #777; font-size: 10px; }
+        .bouton-sources {
+            background: #fff; border: 2px solid rgba(0,0,0,0.2); border-radius: 4px;
+            padding: 3px 10px; font: bold 12px/1.5 Arial, sans-serif; color: #333; cursor: pointer;
+        }
+        .bouton-sources:hover { background: #f4f4f4; }
+        /* Légendes dépliantes : le tableau des catégories suit directement le nom de la couche
+           (sans la ligne vide qu'ajoutait l'affichage en bloc du tableau) */
+        .leaflet-layerstree-children .leaflet-layerstree-header-name > table { display: inline-table; vertical-align: top; }
+
+        /* ---- Légende : présentation ---- */
+        .leaflet-control-layers.leaflet-control-layers-expanded {
+            border: none; border-radius: 10px; background: #fff;
+            box-shadow: 0 2px 14px rgba(0,0,0,0.25); padding: 0 12px 10px 12px;
+        }
+        .leaflet-control-layers .leaflet-control-layers-list {
+            font: 13px/1.65 "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: #2d3a43;
+        }
+        /* Titre, qui reste visible quand on fait défiler la liste */
+        .titre-legende {
+            position: sticky; top: 0; z-index: 2; background: #fff;
+            font-size: 15px; font-weight: 600; line-height: 1.3; color: #1d3c4f;
+            padding: 10px 26px 7px 0; margin-bottom: 2px; border-bottom: 2px solid #2b7a9e;
+        }
+        .leaflet-control-layers:not(.leaflet-control-layers-expanded) .titre-legende { display: none; }
+        /* Titres de groupes (thèmes) */
+        .groupe-legende {
+            display: inline-block; margin-top: 9px; font-size: 11px; font-weight: 700;
+            letter-spacing: 0.06em; text-transform: uppercase; color: #2b7a9e;
+        }
+        /* Icônes des couches, alignées dans une colonne */
+        .icone-legende {
+            display: inline-block; width: 18px; margin-right: 6px; text-align: center; vertical-align: middle;
+        }
+        .icone-legende img { display: block; margin: 0 auto; }
+        .leaflet-layerstree-header label { padding: 1px 4px 1px 0; border-radius: 4px; }
+        .leaflet-layerstree-header label:hover { background: #eef5f8; }
+        .leaflet-control-layers-selector { accent-color: #2b7a9e; cursor: pointer; }
+        .leaflet-layerstree-header-pointer { color: #7d8a93; }
+        /* Catégories des légendes dépliantes : texte un peu plus petit et gris */
+        .leaflet-layerstree-children .leaflet-layerstree-header-name > table {
+            font-size: 12px; line-height: 1.4; color: #4f5b63; border-spacing: 0 2px; margin: 1px 0 4px;
+        }
+        .leaflet-layerstree-children .leaflet-layerstree-header-name > table td { padding: 0 4px 0 0; vertical-align: middle; }
+        .leaflet-layerstree-children .leaflet-layerstree-header-name > table img { display: block; }
+        .leaflet-layerstree-children a { color: #1f6f94 !important; text-decoration: none; }
+        .leaflet-layerstree-children a:hover { text-decoration: underline; }
+        /* ---- Popups ---- */
+        .leaflet-popup-content-wrapper {
+            padding: 0; overflow: hidden; border-radius: 10px; box-shadow: 0 3px 16px rgba(0,0,0,0.28);
+        }
+        .leaflet-popup-content {
+            margin: 0; min-width: 200px;
+            font: 13px/1.45 "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: #2d3a43;
+        }
+        .popup-titre {
+            background: #2b7a9e; color: #fff; font-size: 14px; font-weight: 600;
+            padding: 9px 34px 9px 12px; letter-spacing: 0.01em;
+        }
+        .leaflet-popup-content table { border-collapse: collapse; margin: 6px 12px 10px; }
+        .leaflet-popup-content th {
+            min-width: 0; padding: 5px 14px 5px 0; font-size: 12px; font-weight: 600;
+            color: #5f6f79; text-align: left; vertical-align: top; border-bottom: 1px solid #e5ecf0;
+        }
+        .leaflet-popup-content td {
+            min-width: 0; padding: 5px 0; vertical-align: top; border-bottom: 1px solid #e5ecf0;
+        }
+        .leaflet-popup-content tr:last-child th, .leaflet-popup-content tr:last-child td { border-bottom: none; }
+        .leaflet-popup-content a { color: #1f6f94 !important; }   /* !important : qgis2web.css force tous les liens en gris */
+        .popup-note { display: block; padding: 0 12px 10px; color: #6b7a83; line-height: 1.35; }
+        /* Bouton de fermeture, blanc sur le bandeau de titre */
+        .leaflet-container a.leaflet-popup-close-button {
+            color: #fff !important; top: 5px; right: 5px; width: 24px; height: 24px; font: 20px/24px Tahoma, Verdana, sans-serif;
+        }
+        .leaflet-container a.leaflet-popup-close-button:hover { color: #d6ecf5 !important; }
+        /* Échelle */
+        .leaflet-control-scale-line {
+            border-color: #2d3a43; color: #2d3a43; background: rgba(255,255,255,0.85);
+            font: 11px "Segoe UI", Roboto, Arial, sans-serif;
+        }
+        .echelle-lat {
+            margin-top: 1px; font: 10px "Segoe UI", Roboto, Arial, sans-serif; color: #2d3a43;
+            text-shadow: 0 0 2px #fff, 0 0 2px #fff;
+        }
+        </style>
+        <title></title>
+    </head>
+    <body>
+        <div id="map">
+        </div>
+        <script src="js/qgis2web_expressions.js"></script>
+        <script src="js/leaflet.js"></script>
+        <script src="js/leaflet.markercluster.js"></script>
+        <script src="js/L.Control.Layers.Tree.min.js"></script>
+        <script src="js/multi-style-layer.js"></script>
+        <script src="js/leaflet.rotatedMarker.js"></script>
+        <script src="js/leaflet.pattern.js"></script>
+        <script src="js/leaflet-hash.js"></script>
+        <script src="js/Autolinker.min.js"></script>
+        <script src="js/rbush.min.js"></script>
+        <script src="js/labelgun.min.js"></script>
+        <script src="js/labels.js"></script>
+        <script src="js/leaflet.photon.js"></script>
+        <script src="data/Routes_1.js"></script>
+        <script src="data/Traite_moderne_2.js"></script>
+        <script src="data/Transport_aerien_3.js"></script>
+        <script src="data/Ecoles_4.js"></script>
+        <script src="data/Aires_protegees_5.js"></script>
+        <script src="data/Domaines_bioclimatiques_6.js"></script>
+        <script src="data/Batiments_villages_7.js"></script>
+        <script src="data/Communautes_popul2025_8.js"></script>
+        <script src="data/Chemins_forestiers_9.js"></script>
+        <script src="data/Toponymes_innus_10.js"></script>
+        <script src="data/Equipements_villages_11.js"></script>
+        <script src="data/Villages_nordiques_13.js"></script>
+        <script src="data/Rivieres_nordiques_14.js"></script>
+        <script src="data/Traffic_maritime_nord_15.js"></script>
+        <script src="data/categories_terres_nunavik_16.js"></script>
+        <script src="data/Photos_Nord.js"></script>
+        <script>
+        var map = L.map('map', {
+            zoomControl:false, maxZoom:28, minZoom:1
+        }).fitBounds([[44.99, -79.77], [62.59, -57.10]]);   // province de Québec au complet
+        // Ignorer la position mémorisée dans l'adresse (#zoom/lat/lng) pour toujours ouvrir sur le Québec
+        if (location.hash) {
+            history.replaceState(null, '', location.pathname + location.search);
+        }
+        var hash = new L.Hash(map);
+        // Marquer les éléments qui ont une popup (classe « avec-popup ») : le curseur y devient une flèche
+        map.on('layeradd', function (e) {
+            var l = e.layer;
+            if (l.getPopup && l.getPopup() && l.getElement) {
+                var el = l.getElement();
+                if (el) { L.DomUtil.addClass(el, 'avec-popup'); }
+            }
+        });
+        map.attributionControl.setPrefix('<a href="https://github.com/qgis2web/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
+        // Liste des sources : une mention par ligne (au lieu d'être séparées par des virgules),
+        // et les outils (qgis2web, Leaflet, QGIS) en petit à la fin
+        map.attributionControl._update = function () {
+            if (!this._map) { return; }
+            var html = '';
+            for (var a in this._attributions) {
+                if (this._attributions[a]) { html += '<div class="source">' + a + '</div>'; }
+            }
+            if (this.options.prefix) { html += '<div class="source-outils">' + this.options.prefix + '</div>'; }
+            this._container.innerHTML = html;
+        };
+        map.attributionControl._update();
+        // Bouton « Sources » en bas à droite : affiche ou masque la liste
+        var ControleSources = L.Control.extend({
+            options: {position: 'bottomright'},
+            onAdd: function (map) {
+                var b = L.DomUtil.create('button', 'bouton-sources');
+                b.type = 'button';
+                b.innerHTML = 'Sources';
+                b.title = 'Afficher les sources des données';
+                L.DomEvent.disableClickPropagation(b);
+                L.DomEvent.on(b, 'click', function () {
+                    var c = map.getContainer();
+                    var ouvert = L.DomUtil.hasClass(c, 'sources-ouvertes');
+                    if (ouvert) { L.DomUtil.removeClass(c, 'sources-ouvertes'); }
+                    else { L.DomUtil.addClass(c, 'sources-ouvertes'); }
+                    b.innerHTML = ouvert ? 'Sources' : 'Masquer les sources';
+                });
+                return b;
+            }
+        });
+        new ControleSources().addTo(map);
+        var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
+        // remove popup's row if "visible-with-data"
+        function removeEmptyRowsFromPopupContent(content, feature) {
+         var tempDiv = document.createElement('div');
+         tempDiv.innerHTML = content;
+         var rows = tempDiv.querySelectorAll('tr');
+         for (var i = 0; i < rows.length; i++) {
+             var td = rows[i].querySelector('td.visible-with-data');
+             var key = td ? td.id : '';
+             if (td && td.classList.contains('visible-with-data') && feature.properties[key] == null) {
+                 rows[i].parentNode.removeChild(rows[i]);
+             }
+         }
+         return tempDiv.innerHTML;
+        }
+        // modify popup if contains media
+        function addClassToPopupIfMedia(content, popup) {
+            var tempDiv = document.createElement('div');
+            tempDiv.innerHTML = content;
+            var imgTd = tempDiv.querySelector('td img');
+            if (imgTd) {
+                var src = imgTd.getAttribute('src');
+                if (/\.(jpg|jpeg|png|gif|bmp|webp|avif)$/i.test(src)) {
+                    popup._contentNode.classList.add('media');
+                    var img = popup._contentNode.querySelector('td img');
+                    if (img) {
+                        // If already loaded (cache), update immediately
+                        if (img.complete && img.naturalHeight > 0) {
+                            popup.update();
+                        } else {
+                            img.addEventListener('load', function() {
+                                popup.update();
+                            });
+                            img.addEventListener('error', function() {
+                                popup.update();
+                            });
+                        }
+                    }
+                } else if (/\.(mp3|wav|ogg|aac)$/i.test(src)) {
+                    var audio = document.createElement('audio');
+                    audio.controls = true;
+                    audio.src = src;
+                    imgTd.parentNode.replaceChild(audio, imgTd);
+                    popup._contentNode.classList.add('media');
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else if (/\.(mp4|webm|ogg|mov)$/i.test(src)) {
+                    var video = document.createElement('video');
+                    video.controls = true;
+                    video.src = src;
+                    video.style.width = "400px";
+                    video.style.height = "300px";
+                    video.style.maxHeight = "60vh";
+                    video.style.maxWidth = "60vw";
+                    imgTd.parentNode.replaceChild(video, imgTd);
+                    popup._contentNode.classList.add('media');
+                    // Aggiorna il popup quando il video carica i metadati
+                    video.addEventListener('loadedmetadata', function() {
+                        popup.update();
+                    });
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else {
+                    popup._contentNode.classList.remove('media');
+                }
+            } else {
+                popup._contentNode.classList.remove('media');
+            }
+        }
+        var zoomControl = L.control.zoom({
+            position: 'topleft'
+        }).addTo(map);
+        var bounds_group = new L.featureGroup([]);
+        function setBounds() {
+        }
+        map.createPane('pane_OSMStandard_0');
+        map.getPane('pane_OSMStandard_0').style.zIndex = 400;
+        var layer_OSMStandard_0 = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            pane: 'pane_OSMStandard_0',
+            opacity: 1.0,
+            attribution: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors, CC-BY-SA</a>',
+            minZoom: 1,
+            maxZoom: 28,
+            minNativeZoom: 0,
+            maxNativeZoom: 19
+        });
+        layer_OSMStandard_0;
+        map.addLayer(layer_OSMStandard_0);
+
+        // Orthoimagerie récente des 14 villages nordiques (service WMTS « Imagerie_GQ » du gouvernement du Québec).
+        // Les fichiers d'origine (portail imagerie-telechargement) pèsent 13 à 39 Go par village : on affiche
+        // plutôt les tuiles du service, limitées à l'emprise de l'orthomosaïque de chaque village.
+        var villages_orthos = [
+            {nom: "Akulivik", annee: 2024, bornes: [[60.7550, -78.3360], [60.9068, -77.9604]]},
+            {nom: "Aupaluk", annee: 2024, bornes: [[59.1997, -69.8158], [59.3938, -69.4239]]},
+            {nom: "Inukjuak", annee: 2024, bornes: [[58.3886, -78.2429], [58.5613, -77.9066]]},
+            {nom: "Ivujivik", annee: 2024, bornes: [[62.3276, -78.1054], [62.4934, -77.7328]]},
+            {nom: "Kangiqsualujjuaq", annee: 2021, bornes: [[58.6208, -66.0135], [58.7282, -65.8196]]},
+            {nom: "Kangiqsujuaq", annee: 2024, bornes: [[61.4986, -72.1202], [61.6782, -71.7390]]},
+            {nom: "Kangirsuk", annee: 2024, bornes: [[59.9299, -70.1788], [60.1248, -69.8200]]},
+            {nom: "Kuujjuaq", annee: 2021, bornes: [[58.1023, -68.5000], [58.2105, -68.3111]]},
+            {nom: "Kuujjuarapik", annee: 2024, bornes: [[55.1831, -77.8466], [55.3896, -77.5985]]},
+            {nom: "Puvirnituq", annee: 2024, bornes: [[59.9507, -77.4664], [60.1534, -77.2087]]},
+            {nom: "Quaqtaq", annee: 2024, bornes: [[60.9259, -69.7341], [61.1406, -69.4619]]},
+            {nom: "Salluit", annee: 2024, bornes: [[62.0821, -75.8164], [62.2766, -75.4753]]},
+            {nom: "Tasiujaq", annee: 2024, bornes: [[58.5763, -70.1284], [58.7921, -69.7695]]},
+            {nom: "Umiujaq", annee: 2024, bornes: [[56.4386, -76.5687], [56.6337, -76.3560]]}
+        ];
+        map.createPane('pane_Orthos');
+        map.getPane('pane_Orthos').style.zIndex = 400;   // juste au-dessus du fond OSM, sous les autres couches
+        var layer_OrthosVillages = L.layerGroup(villages_orthos.map(function (v) {
+            return L.tileLayer('https://servicesmatriciels.mern.gouv.qc.ca/erdas-iws/ogc/wmts/Imagerie_Continue/Imagerie_GQ/default/GoogleMapsCompatibleExt2:epsg:3857/{z}/{y}/{x}.jpg', {
+                pane: 'pane_Orthos',
+                bounds: v.bornes,          // tuiles demandées seulement sur l'emprise du village
+                minZoom: 9,                // inutile de charger l'imagerie sur la vue du Québec entier
+                maxZoom: 28,
+                maxNativeZoom: 20,
+                attribution: 'Orthoimagerie &copy; Gouvernement du Québec (CC BY 4.0)'
+            });
+        }));
+        // Masquée à l'ouverture (activable dans la légende)
+        function zoomVillage(i) { map.fitBounds(villages_orthos[i].bornes); return false; }
+
+        // Imagerie historique la plus ancienne de chaque village (1948 à 1967), diffusée par Takuvuq (Geoselec)
+        // sous forme de tuiles XYZ (images COG) : https://takuvuq.geoselec.com/
+        var villages_historiques = [
+            {nom: "Akulivik", annee: 1956, zmax: 16, proprietaire: "Gouvernement du Canada", bornes: [[60.7946, -78.2435], [60.8775, -78.0518]], cog: "s3://geoselec-cogs/Akulivik/Akulivik_1956.3857.cog.tif"},
+            {nom: "Aupaluk", annee: 1953, zmax: 16, proprietaire: "Gouvernement du Canada", bornes: [[59.1851, -69.7289], [59.4123, -69.4057]], cog: "s3://geoselec-cogs/Aupaluk/Aupaluk_1953.3857.cog.tif"},
+            {nom: "Inukjuak", annee: 1955, zmax: 16, proprietaire: "Gouvernement du Canada", bornes: [[58.4298, -78.3138], [58.5705, -77.9373]], cog: "s3://geoselec-cogs/Inukjuak/Inukjuak_1955.3857.cog.tif"},
+            {nom: "Ivujivik", annee: 1958, zmax: 16, proprietaire: "Gouvernement du Canada", bornes: [[62.3672, -78.1409], [62.4495, -77.6371]], cog: "s3://geoselec-cogs/Ivujivik/Ivujivik_1958.3857.cog.tif"},
+            {nom: "Kangiqsualujjuaq", annee: 1964, zmax: 18, proprietaire: "Gouvernement du Canada", bornes: [[58.6715, -66.058], [58.7144, -65.8693]], cog: "s3://geoselec-cogs/Kangiqsuakujjuaq/Kangiqsualujjuaq_1964.3857.cog.tif"},
+            {nom: "Kangiqsujuaq", annee: 1958, zmax: 16, proprietaire: "Gouvernement du Canada", bornes: [[61.5532, -72.172], [61.6344, -71.7377]], cog: "s3://geoselec-cogs/Kangiqsujuaq/Kangiqsujuaq_1958.3857.cog.tif"},
+            {nom: "Kangirsuk", annee: 1967, zmax: 20, proprietaire: "Gouvernement du Québec", bornes: [[60.0119, -70.0953], [60.0369, -69.983]], cog: "s3://geoselec-cogs/Kangirsuk/Kangirsuk_1967.3857.cog.tif"},
+            {nom: "Kuujjuaq", annee: 1967, zmax: 20, proprietaire: "Gouvernement du Québec", bornes: [[58.0655, -68.4687], [58.138, -68.3759]], cog: "s3://geoselec-cogs/Kuujjuaq/Kuujjuaq_1967.3857.cog.tif"},
+            {nom: "Kuujjuarapik", annee: 1954, zmax: 17, proprietaire: "Gouvernement du Canada", bornes: [[55.2611, -77.8046], [55.3485, -77.617]], cog: "s3://geoselec-cogs/Kuujjuaraapik/Kuujjuarapik_1954.3857.cog.tif"},
+            {nom: "Puvirnituq", annee: 1955, zmax: 16, proprietaire: "Gouvernement du Canada", bornes: [[59.964, -77.5168], [60.1012, -77.1799]], cog: "s3://geoselec-cogs/Puvirnituq/Puvirnituq_1955.3857.cog.tif"},
+            {nom: "Quaqtaq", annee: 1953, zmax: 16, proprietaire: "Gouvernement du Canada", bornes: [[60.9632, -69.7057], [61.0834, -69.4586]], cog: "s3://geoselec-cogs/Quaqtaq/Quaqtaq_1953.3857.cog.tif"},
+            {nom: "Salluit", annee: 1957, zmax: 16, proprietaire: "Gouvernement du Canada", bornes: [[62.143, -75.8758], [62.2217, -75.3913]], cog: "s3://geoselec-cogs/Salluit/Salluit_1957.3857.cog.tif"},
+            {nom: "Tasiujaq", annee: 1948, zmax: 17, proprietaire: "Gouvernement du Québec", bornes: [[58.6272, -70.0611], [58.7948, -69.7797]], cog: "s3://geoselec-cogs/Tasiujaq/Tasiujaq_1948.3857.cog.tif"},
+            {nom: "Umiujaq", annee: 1957, zmax: 17, proprietaire: "Gouvernement du Québec", bornes: [[56.5159, -76.6846], [56.5847, -76.3446]], cog: "s3://geoselec-cogs/Umiujaq/Umijuaq_1957.3857.cog.tif"}
+        ];
+        map.createPane('pane_Historiques');
+        map.getPane('pane_Historiques').style.zIndex = 400;   // au-dessus du fond OSM et des orthophotos récentes, sous les autres couches
+        var layer_HistoriquesVillages = L.layerGroup(villages_historiques.map(function (v) {
+            return L.tileLayer('https://po44skkpif.execute-api.ca-central-1.amazonaws.com/cog/tiles/WebMercatorQuad/{z}/{x}/{y}?url=' + v.cog, {
+                pane: 'pane_Historiques',
+                bounds: v.bornes,           // tuiles demandées seulement sur l'emprise de l'image
+                minZoom: 9,
+                maxZoom: 28,
+                maxNativeZoom: v.zmax,      // au-delà, les tuiles sont agrandies
+                // Mentions exigées par Takuvuq selon le propriétaire (texte identique pour toutes les images d'un même
+                // propriétaire, donc affiché une seule fois dans le bas de la carte)
+                attribution: (v.proprietaire === 'Gouvernement du Canada'
+                    ? 'Imagerie historique : Photo(s) de la Photothèque nationale de l’air. Reproduite(s) avec la permission du Département des ressources naturelles Canada, 2023'
+                    : 'Imagerie historique &copy; Gouvernement du Québec') +
+                    ', diffusée par <a href="https://takuvuq.geoselec.com/" target="_blank">Takuvuq</a> (Geoselec)'
+            });
+        }));
+        // Masquée à l'ouverture (activable dans la légende)
+        function zoomVillageHistorique(i) { map.fitBounds(villages_historiques[i].bornes); return false; }
+
+        // Couche WMS du MRNF : banque de photos obliques du Nord québécois
+        var wms_url_MRNF = 'https://geoegl.msp.gouv.qc.ca/ws/mffpecofor.fcgi';
+        map.createPane('pane_PhotosNord');
+        map.getPane('pane_PhotosNord').style.zIndex = 420;
+        var layer_PhotosNord = L.tileLayer.wms(wms_url_MRNF, {
+            pane: 'pane_PhotosNord',
+            layers: 'nord_photo_oblique',
+            styles: '',
+            format: 'image/png',
+            transparent: true,
+            version: '1.3.0',
+            // Filtre : uniquement les photos prises de 2011 à 2015 (champ DATE au format AAAAMMJJ)
+            // ET situées dans le Nunavik (Québec au nord du 55e parallèle ; contour simplifié en EPSG:3857)
+            FILTER: '<Filter><And>' +
+                    '<PropertyIsBetween><PropertyName>DATE</PropertyName>' +
+                    '<LowerBoundary><Literal>20110101</Literal></LowerBoundary>' +
+                    '<UpperBoundary><Literal>20151231</Literal></UpperBoundary>' +
+                    '</PropertyIsBetween>' +
+                    '<Intersects><PropertyName>msGeometry</PropertyName>' +
+                    '<gml:Polygon xmlns:gml="http://www.opengis.net/gml" srsName="EPSG:3857"><gml:outerBoundaryIs><gml:LinearRing><gml:coordinates>' +
+                    '-8759276,8101482 -8755989,8177702 -8687647,8257472 -8669207,8353766 -8633039,8368417 -8656020,8404358 -8647707,8445393 -8678135,8550577 ' +
+                    '-8716786,8575190 -8675981,8659420 -8664168,8757000 -8704653,8818200 -8714173,8922766 -8701136,8962945 -8628602,9023456 -8337994,8941111 ' +
+                    '-8202014,8997775 -7956609,8786055 -7960826,8707089 -7941090,8686471 -7807060,8671064 -7785236,8609631 -7752325,8666716 -7730092,8659465 ' +
+                    '-7710797,8583417 -7749996,8505285 -7725872,8328848 -7741019,8274999 -7703369,8272488 -7682969,8181493 -7608682,8160095 -7593923,8105858 ' +
+                    '-7533226,8083491 -7522840,8039312 -7429166,8096644 -7404295,8161100 -7366601,8153151 -7328061,8208990 -7329528,8250498 -7297673,8304795 ' +
+                    '-7304051,8357150 -7261661,8403738 -7224689,8501859 -7164602,8480294 -7083089,8281747 -6994118,8157291 -6988743,8095385 -6957273,8087083 ' +
+                    '-6958003,8027301 -6881700,7956449 -6891121,7868071 -6871247,7825586 -6820815,7793228 -6818200,7745221 -6852373,7722803 -6860878,7643166 ' +
+                    '-6821426,7621798 -6789218,7549404 -6710320,7530749 -6692548,7435041 -6582020,7426379 -6552089,7373397 -6557658,7361866 -8744547,7361866 ' +
+                    '-8746453,7377835 -8639090,7458289 -8548361,7578785 -8531952,7719161 -8541906,7811977 -8592176,7936974 -8759276,8101482' +
+                    '</gml:coordinates></gml:LinearRing></gml:outerBoundaryIs></gml:Polygon></Intersects>' +
+                    '</And></Filter>',
+            attribution: 'Photos obliques du Nunavik (2011-2015) &copy; MRNF, Gouvernement du Québec'
+        });
+        // Masquée à l'ouverture (activable dans la légende)
+        // Clic sur la carte quand la couche est affichée : photo la plus proche (à moins de 10 px).
+        // Le serveur du MRNF interdit l'affichage de ses fiches dans un cadre ; on utilise donc
+        // la liste des photos (data/Photos_Nord.js, extraite de son service WFS) et on affiche l'image directement.
+        // Photo la plus proche d'une position (à moins de 10 pixels), ou null
+        function photoProche(latlng) {
+            if (!map.hasLayer(layer_PhotosNord) || typeof photos_nord === 'undefined') { return null; }
+            var clic = map.latLngToContainerPoint(latlng);
+            var meilleure = null, dMin = 10 * 10;   // tolérance de 10 pixels
+            var vue = map.getBounds().pad(0.05);
+            var s = vue.getSouth(), n = vue.getNorth(), o = vue.getWest(), e = vue.getEast();
+            for (var i = 0; i < photos_nord.length; i++) {
+                var ph = photos_nord[i];
+                if (ph[1] < s || ph[1] > n || ph[0] < o || ph[0] > e) { continue; }
+                var p = map.latLngToContainerPoint([ph[1], ph[0]]);
+                var d = (p.x - clic.x) * (p.x - clic.x) + (p.y - clic.y) * (p.y - clic.y);
+                if (d < dMin) { dMin = d; meilleure = ph; }
+            }
+            return meilleure;
+        }
+        // Flèche quand la souris survole un point de photo (au plus une vérification par image affichée)
+        var survolPrevu = false, dernierSurvol = null;
+        map.on('mousemove', function (e) {
+            dernierSurvol = e.latlng;
+            if (survolPrevu) { return; }
+            survolPrevu = true;
+            L.Util.requestAnimFrame(function () {
+                survolPrevu = false;
+                var c = map.getContainer();
+                if (photoProche(dernierSurvol)) { L.DomUtil.addClass(c, 'sur-photo'); }
+                else { L.DomUtil.removeClass(c, 'sur-photo'); }
+            });
+        });
+        map.on('mouseout', function () { L.DomUtil.removeClass(map.getContainer(), 'sur-photo'); });
+        map.on('click', function (e) {
+            var meilleure = photoProche(e.latlng);
+            if (!meilleure) { return; }
+            var url = photos_nord_prefixe + meilleure[2];
+            var dt = String(meilleure[3] || '');
+            var date = dt.length === 8 ? dt.slice(0, 4) + '-' + dt.slice(4, 6) + '-' + dt.slice(6, 8) : dt;
+            L.popup({ maxWidth: 340 })
+                .setLatLng([meilleure[1], meilleure[0]])
+                .setContent(
+                    '<div class="popup-titre">Photo oblique</div>' +
+                    '<div style="width:320px">' +
+                    '<a href="' + url + '" target="_blank" rel="noopener">' +
+                    '<img src="' + url + '" alt="Chargement de la photo…" style="width:320px; min-height:60px; display:block; background:#eee;"></a>' +
+                    '<table>' +
+                    '<tr><th scope="row">Date</th><td>' + date + '</td></tr>' +
+                    '<tr><th scope="row">Position</th><td>' + meilleure[1].toFixed(4) + ' N, ' + (-meilleure[0]).toFixed(4) + ' O</td></tr>' +
+                    '</table>' +
+                    '<small class="popup-note">Photo pleine résolution (environ 8 Mo) : cliquez sur l\'image. Source : MRNF, Gouvernement du Québec.</small>' +
+                    '</div>')
+                .openOn(map);
+        });
+        function pop_Routes_1(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">Nom</th><td>' + (feature.properties['g_nomrte'] !== null ? autolinker.link(String(feature.properties['g_nomrte']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			if (content.indexOf('<tr') !== -1) { layer.bindPopup(content, { maxHeight: 400 }); }  // pas de popup vide
+        }
+
+        function style_Routes_1_0() {
+            return {
+                pane: 'pane_Routes_1',
+                opacity: 1,
+                color: 'rgba(229,182,54,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+        }
+        map.createPane('pane_Routes_1');
+        map.getPane('pane_Routes_1').style.zIndex = 401;
+        map.getPane('pane_Routes_1').style['mix-blend-mode'] = 'normal';
+        var layer_Routes_1 = new L.geoJson(json_Routes_1, {
+            attribution: 'Adresse Québec - &copy; Gouvernement du Québec',
+            interactive: true,
+            dataVar: 'json_Routes_1',
+            layerName: 'layer_Routes_1',
+            pane: 'pane_Routes_1',
+            onEachFeature: pop_Routes_1,
+            style: style_Routes_1_0,
+        });
+        bounds_group.addLayer(layer_Routes_1);
+        map.addLayer(layer_Routes_1);
+        function pop_Traite_moderne_2(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">Nom du traité</th><td>' + (feature.properties['FNAME'] !== null ? autolinker.link(String(feature.properties['FNAME']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Type de traité</th><td>' + (feature.properties['SUBTYPE_FNAME'] !== null ? autolinker.link(String(feature.properties['SUBTYPE_FNAME']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			if (content.indexOf('<tr') !== -1) { layer.bindPopup(content, { maxHeight: 400 }); }  // pas de popup vide
+        }
+        function style_Traite_moderne_2_0(feature) {
+            var context = {
+                feature: feature,
+                variables: {}
+            };
+            // Start of if blocks and style check logic
+            if (true) {   // la règle exportée par qgis2web était vide (renvoyait toujours null) : style appliqué à toutes les entités
+                  return {
+                pane: 'pane_Traite_moderne_2',
+                opacity: 1,
+                color: 'rgba(208,55,95,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fill: true,
+                fillColor: 'rgba(208,55,95,1.0)',   // même couleur que le contour
+                fillOpacity: 0.25,                  // remplissage seulement sur ce premier style (sinon il serait doublé)
+                interactive: true,
+            };
+                }
+            else {
+                return {fill: false, stroke: false};
+            }
+        }
+        function style_Traite_moderne_2_1(feature) {
+            var context = {
+                feature: feature,
+                variables: {}
+            };
+            // Start of if blocks and style check logic
+            if (true) {   // la règle exportée par qgis2web était vide (renvoyait toujours null) : style appliqué à toutes les entités
+                  return {
+                pane: 'pane_Traite_moderne_2',
+                opacity: 1,
+                color: 'rgba(208,55,95,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 2.0,
+                fillOpacity: 0,
+                interactive: true,
+            };
+                }
+            else {
+                return {fill: false, stroke: false};
+            }
+        }
+        map.createPane('pane_Traite_moderne_2');
+        map.getPane('pane_Traite_moderne_2').style.zIndex = 402;
+        map.getPane('pane_Traite_moderne_2').style['mix-blend-mode'] = 'normal';
+        var layer_Traite_moderne_2 = new L.geoJson.multiStyle(json_Traite_moderne_2, {
+            attribution: 'Licence : <a href="https://ouvert.canada.ca/fr/licence-du-gouvernement-ouvert-canada" target="_blank">Licence du gouvernement ouvert – Canada</a>',
+            interactive: true,
+            dataVar: 'json_Traite_moderne_2',
+            layerName: 'layer_Traite_moderne_2',
+            pane: 'pane_Traite_moderne_2',
+            onEachFeature: pop_Traite_moderne_2,
+            styles: [style_Traite_moderne_2_0,style_Traite_moderne_2_1,]
+        });
+        bounds_group.addLayer(layer_Traite_moderne_2);
+        // Masquée à l'ouverture (activable dans la légende)
+        // map.addLayer(layer_Traite_moderne_2);
+        function pop_Transport_aerien_3(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">Type d\'aéroport</th><td>' + (feature.properties['g_typeinfr'] !== null ? autolinker.link(String(feature.properties['g_typeinfr']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Propriété</th><td>' + (feature.properties['g_propriet'] !== null ? autolinker.link(String(feature.properties['g_propriet']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Nom</th><td>' + (feature.properties['g_nomcarto'] !== null ? autolinker.link(String(feature.properties['g_nomcarto']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Exploitant</th><td>' + (feature.properties['g_nomexplo'] !== null ? autolinker.link(String(feature.properties['g_nomexplo']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			if (content.indexOf('<tr') !== -1) { layer.bindPopup(content, { maxHeight: 400 }); }  // pas de popup vide
+        }
+
+        function style_Transport_aerien_3_0() {
+            return {
+                pane: 'pane_Transport_aerien_3',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(190,178,151,1.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_Transport_aerien_3');
+        map.getPane('pane_Transport_aerien_3').style.zIndex = 403;
+        map.getPane('pane_Transport_aerien_3').style['mix-blend-mode'] = 'normal';
+        var layer_Transport_aerien_3 = new L.geoJson(json_Transport_aerien_3, {
+            attribution: 'Adresse Québec - &copy; Gouvernement du Québec',
+            interactive: true,
+            dataVar: 'json_Transport_aerien_3',
+            layerName: 'layer_Transport_aerien_3',
+            pane: 'pane_Transport_aerien_3',
+            onEachFeature: pop_Transport_aerien_3,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.marker(latlng, {
+                    pane: 'pane_Transport_aerien_3',
+                    icon: L.divIcon({
+                        className: 'icone-avion',
+                        html: '<i class="fas fa-plane"></i>',
+                        iconSize: null
+                    })
+                });
+            },
+        });
+        bounds_group.addLayer(layer_Transport_aerien_3);
+        map.addLayer(layer_Transport_aerien_3);
+        function pop_Ecoles_4(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">Nom</th><td>' + (feature.properties['NOM_OFF_O'] !== null ? autolinker.link(String(feature.properties['NOM_OFF_O']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Niveau</th><td>' + (feature.properties['ORDRE_ENS'] !== null ? autolinker.link(String(feature.properties['ORDRE_ENS']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Nom</th><td>' + (feature.properties['NOM_OFFCL'] !== null ? autolinker.link(String(feature.properties['NOM_OFFCL']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Municipalité</th><td>' + (feature.properties['NOM_MUNCP'] !== null ? autolinker.link(String(feature.properties['NOM_MUNCP']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Niveau</th><td>' + (feature.properties['ORDRE_ENS_'] !== null ? autolinker.link(String(feature.properties['ORDRE_ENS_']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			if (content.indexOf('<tr') !== -1) { layer.bindPopup(content, { maxHeight: 400 }); }  // pas de popup vide
+        }
+
+        function style_Ecoles_4_0() {
+            return {
+                pane: 'pane_Ecoles_4',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(229,182,54,1.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_Ecoles_4');
+        map.getPane('pane_Ecoles_4').style.zIndex = 404;
+        map.getPane('pane_Ecoles_4').style['mix-blend-mode'] = 'normal';
+        var layer_Ecoles_4 = new L.geoJson(json_Ecoles_4, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_Ecoles_4',
+            layerName: 'layer_Ecoles_4',
+            pane: 'pane_Ecoles_4',
+            onEachFeature: pop_Ecoles_4,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.marker(latlng, {
+                    pane: 'pane_Ecoles_4',
+                    icon: L.divIcon({
+                        className: 'icone-ecole',
+                        html: '<i class="fas fa-school"></i>',
+                        iconSize: null
+                    })
+                });
+            },
+        });
+        // Taille des icônes d'écoles selon le niveau de zoom
+        function majTailleEcoles() {
+            var z = map.getZoom(), c = map.getContainer();
+            L.DomUtil.removeClass(c, 'zoom-moyen');
+            L.DomUtil.removeClass(c, 'zoom-proche');
+            if (z >= 10) { L.DomUtil.addClass(c, 'zoom-proche'); }
+            else if (z >= 7) { L.DomUtil.addClass(c, 'zoom-moyen'); }
+        }
+        map.on('zoomend', majTailleEcoles);
+        majTailleEcoles();
+        bounds_group.addLayer(layer_Ecoles_4);
+        // Regroupement des écoles proches en grappes numérotées
+        var cluster_Ecoles_4 = new L.MarkerClusterGroup({
+            attribution: 'MINISTÈRE DE L\'ÉDUCATION ET MINISTÈRE DE L\'ENSEIGNEMENT SUPÉRIEUR. Localisation des établissements d\'enseignement du réseau scolaire au Québec, [Jeu de données], dans Données Québec, 2017, mis à jour le 02 décembre 2026.',
+            showCoverageOnHover: false,
+            // Distance (px) sous laquelle les écoles sont regroupées. À partir du zoom 13, seules les écoles
+            // situées au même point restent groupées (plusieurs écoles partagent les mêmes coordonnées dans
+            // les données, ex. les 4 de Fermont) : un clic sur la pastille les étale en éventail.
+            maxClusterRadius: function (zoom) { return zoom >= 13 ? 1 : 50; },
+            spiderfyOnMaxZoom: true,
+            // traits de l'éventail non cliquables : sinon ils passent au-dessus des icônes et bloquent leur popup
+            spiderLegPolylineOptions: {weight: 1.5, color: '#222', opacity: 0.5, interactive: false},
+            iconCreateFunction: function (grappe) {
+                var n = grappe.getChildCount();
+                var taille = n < 10 ? 22 : (n < 100 ? 28 : 34);
+                return L.divIcon({
+                    className: 'grappe-ecoles',
+                    html: '<div>' + n + '</div>',
+                    iconSize: [taille, taille]
+                });
+            }
+        });
+        // Chaque école est un petit groupe (géométrie MultiPoint) qui n'est jamais affiché lui-même :
+        // la popup du groupe est donc copiée sur chacune de ses icônes, sinon elle ne s'ouvre pas dans la grappe
+        layer_Ecoles_4.eachLayer(function (groupe) {
+            if (groupe.getPopup && groupe.getPopup() && groupe.eachLayer) {
+                var contenu = groupe.getPopup().getContent();
+                groupe.eachLayer(function (icone) { icone.bindPopup(contenu, { maxHeight: 400 }); });
+                groupe.unbindPopup();
+            }
+        });
+        cluster_Ecoles_4.addLayers(layer_Ecoles_4.getLayers());
+        map.addLayer(cluster_Ecoles_4);   // masquée à l'ouverture
+        function pop_Aires_protegees_5(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">Désignation</th><td>' + (feature.properties['g_desig_gr'] !== null ? autolinker.link(String(feature.properties['g_desig_gr']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Nom</th><td>' + (feature.properties['g_nom'] !== null ? autolinker.link(String(feature.properties['g_nom']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			if (content.indexOf('<tr') !== -1) { layer.bindPopup(content, { maxHeight: 400 }); }  // pas de popup vide
+        }
+
+        function style_Aires_protegees_5_0(feature) {
+            switch(String(feature.properties['g_desig_gr'])) {
+                case 'Autres mesures de conservation efficaces':
+                    return {
+                pane: 'pane_Aires_protegees_5',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(42,190,210,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Écosystème forestier exceptionnel':
+                    return {
+                pane: 'pane_Aires_protegees_5',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(78,221,26,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Habitat d\'une espèce floristique menacée ou vulnérable':
+                    return {
+                pane: 'pane_Aires_protegees_5',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(26,157,239,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Habitat faunique':
+                    return {
+                pane: 'pane_Aires_protegees_5',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(176,30,225,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Milieu naturel de conservation volontaire':
+                    return {
+                pane: 'pane_Aires_protegees_5',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(185,226,19,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Parc de la Commission de la capitale nationale (Canada)':
+                    return {
+                pane: 'pane_Aires_protegees_5',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(219,58,128,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Parc marin du Saguenay - Saint-Laurent':
+                    return {
+                pane: 'pane_Aires_protegees_5',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(203,96,29,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Parc national du Québec':
+                    return {
+                pane: 'pane_Aires_protegees_5',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(216,96,182,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Parc national et réserve de parc national du Canada':
+                    return {
+                pane: 'pane_Aires_protegees_5',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(26,214,183,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Paysage humanisé':
+                    return {
+                pane: 'pane_Aires_protegees_5',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(62,204,142,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Refuge biologique':
+                    return {
+                pane: 'pane_Aires_protegees_5',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(231,98,229,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Refuge d\'oiseaux migrateurs':
+                    return {
+                pane: 'pane_Aires_protegees_5',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(33,45,209,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Refuge faunique':
+                    return {
+                pane: 'pane_Aires_protegees_5',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(200,160,87,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Réserve aquatique':
+                    return {
+                pane: 'pane_Aires_protegees_5',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(213,196,13,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Réserve de biodiversité':
+                    return {
+                pane: 'pane_Aires_protegees_5',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(45,110,232,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Réserve de territoire aux fins d\'aire protégée':
+                    return {
+                pane: 'pane_Aires_protegees_5',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(215,98,85,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Réserve écologique':
+                    return {
+                pane: 'pane_Aires_protegees_5',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(32,220,88,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Réserve marine':
+                    return {
+                pane: 'pane_Aires_protegees_5',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(145,226,51,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Réserve nationale de faune':
+                    return {
+                pane: 'pane_Aires_protegees_5',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(238,128,146,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Réserve naturelle reconnue':
+                    return {
+                pane: 'pane_Aires_protegees_5',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(151,78,235,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Territoire mis en réserve':
+                    return {
+                pane: 'pane_Aires_protegees_5',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(88,58,207,1.0)',
+                interactive: true,
+            }
+                    break;
+                default:
+                    return {
+                pane: 'pane_Aires_protegees_5',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(61,228,64,1.0)',
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_Aires_protegees_5');
+        map.getPane('pane_Aires_protegees_5').style.zIndex = 405;
+        map.getPane('pane_Aires_protegees_5').style['mix-blend-mode'] = 'normal';
+        var layer_Aires_protegees_5 = new L.geoJson(json_Aires_protegees_5, {
+            attribution: 'MINISTÈRE DE L’ENVIRONNEMENT, DE LA LUTTE CONTRE LES CHANGEMENTS CLIMATIQUES, DE LA FAUNE ET DES PARCS. Registre des aires protégées et des AMCE au Québec, [Jeu de données], dans Données Québec, 2018, mis à jour le 23 septembre 2026.',
+            interactive: true,
+            dataVar: 'json_Aires_protegees_5',
+            layerName: 'layer_Aires_protegees_5',
+            pane: 'pane_Aires_protegees_5',
+            onEachFeature: pop_Aires_protegees_5,
+            style: style_Aires_protegees_5_0,
+        });
+        bounds_group.addLayer(layer_Aires_protegees_5);
+        // map.addLayer(layer_Aires_protegees_5);
+        function pop_Domaines_bioclimatiques_6(feature, layer) {
+            if (feature.properties['g_nom'] == null || String(feature.properties['g_nom']).trim() === '') { return; }  // zone sans domaine (Labrador) : pas de popup
+            var popupContent = '<table>\
+                    <tr>\
+                        <td>' + (feature.properties['g_nom'] !== null ? autolinker.link(String(feature.properties['g_nom']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			if (content.indexOf('<tr') !== -1) { layer.bindPopup(content, { maxHeight: 400 }); }  // pas de popup vide
+        }
+
+        function style_Domaines_bioclimatiques_6_0(feature) {
+            switch(String(feature.properties['g_nom'])) {
+                case 'Érablière à bouleau jaune':
+                    return {
+                pane: 'pane_Domaines_bioclimatiques_6',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(242,249,15,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Érablière à caryer cordiforme':
+                    return {
+                pane: 'pane_Domaines_bioclimatiques_6',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(131,86,14,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Érablière à tilleul':
+                    return {
+                pane: 'pane_Domaines_bioclimatiques_6',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(182,227,111,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Golfe du Saint-Laurent':
+                    return {
+                pane: 'pane_Domaines_bioclimatiques_6',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(35,114,204,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Pessière à lichens':
+                    return {
+                pane: 'pane_Domaines_bioclimatiques_6',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(126,235,215,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Pessière à mousses':
+                    return {
+                pane: 'pane_Domaines_bioclimatiques_6',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(89,145,90,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sapinière à bouleau blanc':
+                    return {
+                pane: 'pane_Domaines_bioclimatiques_6',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(31,120,180,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sapinière à bouleau jaune':
+                    return {
+                pane: 'pane_Domaines_bioclimatiques_6',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(45,246,129,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Toundra arctique arbustive':
+                    return {
+                pane: 'pane_Domaines_bioclimatiques_6',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(227,118,223,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Toundra arctique herbacée':
+                    return {
+                pane: 'pane_Domaines_bioclimatiques_6',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(210,222,238,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Toundra forestière':
+                    return {
+                pane: 'pane_Domaines_bioclimatiques_6',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(253,191,111,1.0)',
+                interactive: true,
+            }
+                    break;
+                default:
+                    return {
+                pane: 'pane_Domaines_bioclimatiques_6',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(98,207,211,1.0)',
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_Domaines_bioclimatiques_6');
+        map.getPane('pane_Domaines_bioclimatiques_6').style.zIndex = 406;
+        map.getPane('pane_Domaines_bioclimatiques_6').style['mix-blend-mode'] = 'normal';
+        var layer_Domaines_bioclimatiques_6 = new L.geoJson(json_Domaines_bioclimatiques_6, {
+            attribution: 'MINISTÈRE DES RESSOURCES NATURELLES ET DES FORÊTS. Classification écologique du territoire québécois, [Jeu de données], dans Données Québec, 2016, mis à jour le 30 novembre 2026.',
+            interactive: true,
+            dataVar: 'json_Domaines_bioclimatiques_6',
+            layerName: 'layer_Domaines_bioclimatiques_6',
+            pane: 'pane_Domaines_bioclimatiques_6',
+            onEachFeature: pop_Domaines_bioclimatiques_6,
+            style: style_Domaines_bioclimatiques_6_0,
+        });
+        bounds_group.addLayer(layer_Domaines_bioclimatiques_6);
+        // map.addLayer(layer_Domaines_bioclimatiques_6);
+        function pop_Batiments_villages_7(feature, layer) {
+            var popupContent = '<table>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			if (content.indexOf('<tr') !== -1) { layer.bindPopup(content, { maxHeight: 400 }); }  // pas de popup vide
+        }
+
+        function style_Batiments_villages_7_0() {
+            return {
+                pane: 'pane_Batiments_villages_7',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,   // bâtiments opaques, contrairement aux autres polygones
+                fillColor: 'rgba(198,37,101,1.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_Batiments_villages_7');
+        map.getPane('pane_Batiments_villages_7').style.zIndex = 407;
+        map.getPane('pane_Batiments_villages_7').style['mix-blend-mode'] = 'normal';
+        var layer_Batiments_villages_7 = new L.geoJson(json_Batiments_villages_7, {
+            attribution: 'MINISTÈRE DES RESSOURCES NATURELLES ET DES FORÊTS. Cartes topographiques à l\'échelle de 1/20 000, [Jeu de données], dans Données Québec, 2018, mis à jour le 30 novembre 2026.',
+            interactive: true,
+            dataVar: 'json_Batiments_villages_7',
+            layerName: 'layer_Batiments_villages_7',
+            pane: 'pane_Batiments_villages_7',
+            onEachFeature: pop_Batiments_villages_7,
+            style: style_Batiments_villages_7_0,
+        });
+        bounds_group.addLayer(layer_Batiments_villages_7);
+        // map.addLayer(layer_Batiments_villages_7);
+        function pop_Communautes_popul2025_8(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">Nom</th><td>' + (feature.properties['NOM'] !== null ? autolinker.link(String(feature.properties['NOM']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Nom inuktu</th><td>' + (feature.properties['NOM_INUKTU'] !== null ? autolinker.link(String(feature.properties['NOM_INUKTU']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Nom inuk</th><td>' + (feature.properties['NOM_INUK_1'] !== null ? autolinker.link(String(feature.properties['NOM_INUK_1']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Population</th><td>' + (feature.properties['POPULATION'] !== null ? autolinker.link(String(feature.properties['POPULATION']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			if (content.indexOf('<tr') !== -1) { layer.bindPopup(content, { maxHeight: 400 }); }  // pas de popup vide
+        }
+
+        function style_Communautes_popul2025_8_0() {
+            return {
+                pane: 'pane_Communautes_popul2025_8',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(213,180,60,1.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_Communautes_popul2025_8');
+        map.getPane('pane_Communautes_popul2025_8').style.zIndex = 408;
+        map.getPane('pane_Communautes_popul2025_8').style['mix-blend-mode'] = 'normal';
+        var layer_Communautes_popul2025_8 = new L.geoJson(json_Communautes_popul2025_8, {
+            attribution: 'Services aux Autochtones Canada, Statistiques du Registre des Indiens, Premières Nations du Québec, 31 décembre 2025. Licence : <a href="https://ouvert.canada.ca/fr/licence-du-gouvernement-ouvert-canada" target="_blank">Licence du gouvernement ouvert – Canada</a>',
+            interactive: true,
+            dataVar: 'json_Communautes_popul2025_8',
+            layerName: 'layer_Communautes_popul2025_8',
+            pane: 'pane_Communautes_popul2025_8',
+            onEachFeature: pop_Communautes_popul2025_8,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.circleMarker(latlng, style_Communautes_popul2025_8_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer_Communautes_popul2025_8);
+        map.addLayer(layer_Communautes_popul2025_8);
+        function pop_Chemins_forestiers_9(feature, layer) {
+        }
+
+        function style_Chemins_forestiers_9_0() {
+            return {
+                pane: 'pane_Chemins_forestiers_9',
+                opacity: 1,
+                color: 'rgba(34,139,34,1.0)',   // vert forêt
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+        }
+        map.createPane('pane_Chemins_forestiers_9');
+        map.getPane('pane_Chemins_forestiers_9').style.zIndex = 409;
+        map.getPane('pane_Chemins_forestiers_9').style['mix-blend-mode'] = 'normal';
+        var layer_Chemins_forestiers_9 = new L.geoJson(json_Chemins_forestiers_9, {
+            attribution: 'MINISTÈRE DES RESSOURCES NATURELLES ET DES FORÊTS. Végétation du Nord québécois, [Jeu de données], dans Données Québec, 2017, mis à jour le 30 novembre 2026.',
+            interactive: true,
+            dataVar: 'json_Chemins_forestiers_9',
+            layerName: 'layer_Chemins_forestiers_9',
+            pane: 'pane_Chemins_forestiers_9',
+            onEachFeature: pop_Chemins_forestiers_9,
+            style: style_Chemins_forestiers_9_0,
+        });
+        bounds_group.addLayer(layer_Chemins_forestiers_9);
+        // map.addLayer(layer_Chemins_forestiers_9);
+        function pop_Toponymes_innus_10(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">Toponyme</th><td>' + (feature.properties['toponyme'] !== null ? autolinker.link(String(feature.properties['toponyme']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Langue</th><td>' + (feature.properties['langue'] !== null ? autolinker.link(String(feature.properties['langue']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			if (content.indexOf('<tr') !== -1) { layer.bindPopup(content, { maxHeight: 400 }); }  // pas de popup vide
+        }
+
+        function style_Toponymes_innus_10_0(feature) {
+            switch(String(feature.properties['q2wHide_cat_terme_'])) {
+                case 'Entité anthropique':
+                    return {
+                pane: 'pane_Toponymes_innus_10',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(15,120,205,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Entité associée à la végétation':
+                    return {
+                pane: 'pane_Toponymes_innus_10',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(110,201,106,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Entité hydrique':
+                    return {
+                pane: 'pane_Toponymes_innus_10',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(176,200,80,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Entité souterraine':
+                    return {
+                pane: 'pane_Toponymes_innus_10',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(97,63,233,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Entité terrestre':
+                    return {
+                pane: 'pane_Toponymes_innus_10',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(25,219,158,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Lieu habité':
+                    return {
+                pane: 'pane_Toponymes_innus_10',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(202,132,74,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Région administrative':
+                    return {
+                pane: 'pane_Toponymes_innus_10',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(211,63,219,1.0)',
+                interactive: true,
+            }
+                    break;
+                default:
+                    return {
+                pane: 'pane_Toponymes_innus_10',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(204,44,92,1.0)',
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_Toponymes_innus_10');
+        map.getPane('pane_Toponymes_innus_10').style.zIndex = 410;
+        map.getPane('pane_Toponymes_innus_10').style['mix-blend-mode'] = 'normal';
+        var layer_Toponymes_innus_10 = new L.geoJson(json_Toponymes_innus_10, {
+            attribution: 'Licence : <a href="https://ouvert.canada.ca/fr/licence-du-gouvernement-ouvert-canada" target="_blank">Licence du gouvernement ouvert – Canada</a>',
+            interactive: true,
+            dataVar: 'json_Toponymes_innus_10',
+            layerName: 'layer_Toponymes_innus_10',
+            pane: 'pane_Toponymes_innus_10',
+            onEachFeature: pop_Toponymes_innus_10,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.circleMarker(latlng, style_Toponymes_innus_10_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer_Toponymes_innus_10);
+        // map.addLayer(layer_Toponymes_innus_10);
+        function pop_Equipements_villages_11(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">Description</th><td>' + (feature.properties['Descriptio'] !== null ? autolinker.link(String(feature.properties['Descriptio']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			if (content.indexOf('<tr') !== -1) { layer.bindPopup(content, { maxHeight: 400 }); }  // pas de popup vide
+        }
+
+        function style_Equipements_villages_11_0() {
+            return {
+                pane: 'pane_Equipements_villages_11',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(152,131,85,1.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_Equipements_villages_11');
+        map.getPane('pane_Equipements_villages_11').style.zIndex = 411;
+        map.getPane('pane_Equipements_villages_11').style['mix-blend-mode'] = 'normal';
+        var layer_Equipements_villages_11 = new L.geoJson(json_Equipements_villages_11, {
+            attribution: 'MINISTÈRE DES RESSOURCES NATURELLES ET DES FORÊTS. Cartes topographiques à l\'échelle de 1/20 000, [Jeu de données], dans Données Québec, 2018, mis à jour le 30 novembre 2026.',
+            interactive: true,
+            dataVar: 'json_Equipements_villages_11',
+            layerName: 'layer_Equipements_villages_11',
+            pane: 'pane_Equipements_villages_11',
+            onEachFeature: pop_Equipements_villages_11,
+            style: style_Equipements_villages_11_0,
+        });
+        bounds_group.addLayer(layer_Equipements_villages_11);
+        // map.addLayer(layer_Equipements_villages_11);
+        function pop_Villages_nordiques_13(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">Nom</th>\
+                        <td>' + (feature.properties['MUS_NM_MUN'] !== null ? autolinker.link(String(feature.properties['MUS_NM_MUN']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			if (content.indexOf('<tr') !== -1) { layer.bindPopup(content, { maxHeight: 400 }); }  // pas de popup vide
+        }
+
+        function style_Villages_nordiques_13_0() {
+            return {
+                pane: 'pane_Villages_nordiques_13',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(141,90,153,1.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_Villages_nordiques_13');
+        map.getPane('pane_Villages_nordiques_13').style.zIndex = 413;
+        map.getPane('pane_Villages_nordiques_13').style['mix-blend-mode'] = 'normal';
+        var layer_Villages_nordiques_13 = new L.geoJson(json_Villages_nordiques_13, {
+            attribution: 'MINISTÈRE DES RESSOURCES NATURELLES ET DES FORÊTS. Cartes topographiques à l\'échelle de 1/20 000, [Jeu de données], dans Données Québec, 2018, mis à jour le 30 novembre 2026.',
+            interactive: true,
+            dataVar: 'json_Villages_nordiques_13',
+            layerName: 'layer_Villages_nordiques_13',
+            pane: 'pane_Villages_nordiques_13',
+            onEachFeature: pop_Villages_nordiques_13,
+            style: style_Villages_nordiques_13_0,
+        });
+        bounds_group.addLayer(layer_Villages_nordiques_13);
+        // map.addLayer(layer_Villages_nordiques_13);
+        function pop_Rivieres_nordiques_14(feature, layer) {
+        }
+
+        function style_Rivieres_nordiques_14_0() {
+            return {
+                pane: 'pane_Rivieres_nordiques_14',
+                opacity: 1,
+                color: 'rgba(141,90,153,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+        }
+        map.createPane('pane_Rivieres_nordiques_14');
+        map.getPane('pane_Rivieres_nordiques_14').style.zIndex = 414;
+        map.getPane('pane_Rivieres_nordiques_14').style['mix-blend-mode'] = 'normal';
+        var layer_Rivieres_nordiques_14 = new L.geoJson(json_Rivieres_nordiques_14, {
+            attribution: 'MINISTÈRE DES RESSOURCES NATURELLES ET DES FORÊTS. Cartes topographiques à l\'échelle de 1/20 000, [Jeu de données], dans Données Québec, 2018, mis à jour le 30 novembre 2026.',
+            interactive: true,
+            dataVar: 'json_Rivieres_nordiques_14',
+            layerName: 'layer_Rivieres_nordiques_14',
+            pane: 'pane_Rivieres_nordiques_14',
+            onEachFeature: pop_Rivieres_nordiques_14,
+            style: style_Rivieres_nordiques_14_0,
+        });
+        bounds_group.addLayer(layer_Rivieres_nordiques_14);
+        // map.addLayer(layer_Rivieres_nordiques_14);
+        function pop_Traffic_maritime_nord_15(feature, layer) {
+        }
+
+        function style_Traffic_maritime_nord_15_0() {
+            return {
+                pane: 'pane_Traffic_maritime_nord_15',
+                opacity: 1,
+                color: 'rgba(231,113,72,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+        }
+        map.createPane('pane_Traffic_maritime_nord_15');
+        map.getPane('pane_Traffic_maritime_nord_15').style.zIndex = 415;
+        map.getPane('pane_Traffic_maritime_nord_15').style['mix-blend-mode'] = 'normal';
+        var layer_Traffic_maritime_nord_15 = new L.geoJson(json_Traffic_maritime_nord_15, {
+            attribution: 'Licence : <a href="https://ouvert.canada.ca/fr/licence-du-gouvernement-ouvert-canada" target="_blank">Licence du gouvernement ouvert – Canada</a>',
+            interactive: true,
+            dataVar: 'json_Traffic_maritime_nord_15',
+            layerName: 'layer_Traffic_maritime_nord_15',
+            pane: 'pane_Traffic_maritime_nord_15',
+            onEachFeature: pop_Traffic_maritime_nord_15,
+            style: style_Traffic_maritime_nord_15_0,
+        });
+        bounds_group.addLayer(layer_Traffic_maritime_nord_15);
+        // map.addLayer(layer_Traffic_maritime_nord_15);
+        function pop_categories_terres_nunavik_16(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">Catégorie</th><td>' + (feature.properties['DE_TSJP'] !== null ? autolinker.link(String(feature.properties['DE_TSJP']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			if (content.indexOf('<tr') !== -1) { layer.bindPopup(content, { maxHeight: 400 }); }  // pas de popup vide
+        }
+
+        function style_categories_terres_nunavik_16_0(feature) {
+            switch(String(feature.properties['DE_TSJP'])) {
+                case 'Terre de categorie I':
+                    return {
+                pane: 'pane_categories_terres_nunavik_16',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(80,194,140,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Terre de categorie I-speciale':
+                    return {
+                pane: 'pane_categories_terres_nunavik_16',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(223,115,201,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Terre de categorie IA':
+                    return {
+                pane: 'pane_categories_terres_nunavik_16',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(154,75,223,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Terre de categorie IB':
+                    return {
+                pane: 'pane_categories_terres_nunavik_16',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(228,16,111,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Terre de categorie IB-N':
+                    return {
+                pane: 'pane_categories_terres_nunavik_16',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(92,105,185,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Terre de categorie IB-speciale':
+                    return {
+                pane: 'pane_categories_terres_nunavik_16',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(233,152,58,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Terre de categorie II':
+                    return {
+                pane: 'pane_categories_terres_nunavik_16',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(255,246,0,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Terre de categorie II-N':
+                    return {
+                pane: 'pane_categories_terres_nunavik_16',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(122,231,251,1.0)',
+                interactive: true,
+            }
+                    break;
+                default:
+                    return {
+                pane: 'pane_categories_terres_nunavik_16',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.3,
+                fillColor: 'rgba(104,209,235,1.0)',
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_categories_terres_nunavik_16');
+        map.getPane('pane_categories_terres_nunavik_16').style.zIndex = 416;
+        map.getPane('pane_categories_terres_nunavik_16').style['mix-blend-mode'] = 'normal';
+        var layer_categories_terres_nunavik_16 = new L.geoJson(json_categories_terres_nunavik_16, {
+            attribution: 'Terres de catégorie &copy; Gouvernement du Québec (ministère de l’Énergie et des Ressources naturelles), diffusées par le Gouvernement de la Nation crie (<a href="https://www.arcgis.com/home/item.html?id=1c873dcc3f544244b6c561d5304e8ac2" target="_blank">Category Lands</a>)',
+            interactive: true,
+            dataVar: 'json_categories_terres_nunavik_16',
+            layerName: 'layer_categories_terres_nunavik_16',
+            pane: 'pane_categories_terres_nunavik_16',
+            onEachFeature: pop_categories_terres_nunavik_16,
+            style: style_categories_terres_nunavik_16_0,
+        });
+        bounds_group.addLayer(layer_categories_terres_nunavik_16);
+        // map.addLayer(layer_categories_terres_nunavik_16);
+        var overlaysTree = [
+            {label: '<span class="groupe-legende">Imagerie aérienne</span>', collapsed: false, children: [
+                {label: 'Imagerie historique (1948-1967)', layer: layer_HistoriquesVillages, collapsed: true,
+                    children: villages_historiques.map(function (v, i) {
+                        return {label: '<a href="#" onclick="return zoomVillageHistorique(' + i + ');">' + v.nom + '</a> (' + v.annee + ', ' +
+                            (v.proprietaire === 'Gouvernement du Canada' ? 'Photothèque nationale de l’air, RNCan' : 'Gouvernement du Québec') + ')'};
+                    })},
+                {label: 'Orthophotos récentes (2021-2024)', layer: layer_OrthosVillages, collapsed: true,
+                    children: villages_orthos.map(function (v, i) {
+                        return {label: '<a href="#" onclick="return zoomVillage(' + i + ');">' + v.nom + '</a> (' + v.annee + ')'};
+                    })},
+                {label: 'Photos obliques (2011-2015)', layer: layer_PhotosNord, collapsed: true, children: [{label: '<img src="https://geoegl.msp.gouv.qc.ca/ws/mffpecofor.fcgi?version=1.3.0&service=WMS&request=GetLegendGraphic&sld_version=1.1.0&layer=nord_photo_oblique&format=image/png&STYLE=default" />'}]},
+            ]},
+            {label: '<span class="groupe-legende">Villages du Nunavik</span>', collapsed: false, children: [
+                {label: '<span class="icone-legende"><img src="legend/Villages_nordiques_13.png" /></span>Empreintes des villages', layer: layer_Villages_nordiques_13},
+                {label: '<span class="icone-legende"><img src="legend/Batiments_villages_7.png" /></span>Bâtiments des villages', layer: layer_Batiments_villages_7},
+                {label: '<span class="icone-legende"><img src="legend/Equipements_villages_11.png" /></span>Équipements des villages', layer: layer_Equipements_villages_11},
+                {label: 'Catégories de terres', layer: layer_categories_terres_nunavik_16, collapsed: true, children: [{label: '<table><tr><td style="text-align: center;"><img src="legend/categories_terres_nunavik_16_TerredecategorieI0.png" /></td><td>Terre de catégorie I</td></tr><tr><td style="text-align: center;"><img src="legend/categories_terres_nunavik_16_TerredecategorieIspeciale1.png" /></td><td>Terre de catégorie I-speciale</td></tr><tr><td style="text-align: center;"><img src="legend/categories_terres_nunavik_16_TerredecategorieIA2.png" /></td><td>Terre de catégorie IA</td></tr><tr><td style="text-align: center;"><img src="legend/categories_terres_nunavik_16_TerredecategorieIB3.png" /></td><td>Terre de catégorie IB</td></tr><tr><td style="text-align: center;"><img src="legend/categories_terres_nunavik_16_TerredecategorieIBN4.png" /></td><td>Terre de catégorie IB-N</td></tr><tr><td style="text-align: center;"><img src="legend/categories_terres_nunavik_16_TerredecategorieIBspeciale5.png" /></td><td>Terre de catégorie IB-speciale</td></tr><tr><td style="text-align: center;"><img src="legend/categories_terres_nunavik_16_TerredecategorieII6.png" /></td><td>Terre de catégorie II</td></tr><tr><td style="text-align: center;"><img src="legend/categories_terres_nunavik_16_TerredecategorieIIN7.png" /></td><td>Terre de catégorie II-N</td></tr></table>'}]},
+            ]},
+            {label: '<span class="groupe-legende">Communautés et services</span>', collapsed: false, children: [
+                {label: '<span class="icone-legende"><img src="legend/Communautes_popul2025_8.png" /></span>Communautés et population (2025)', layer: layer_Communautes_popul2025_8},
+                {label: '<span class="icone-legende"><i class="fas fa-school" style="color:#000;"></i></span>Écoles', layer: cluster_Ecoles_4},
+                {label: 'Toponymes inuktitut et innu', layer: layer_Toponymes_innus_10, collapsed: true, children: [{label: '<table><tr><td style="text-align: center;"><img src="legend/Toponymes_innus_10_Entitéanthropique0.png" /></td><td>Entité anthropique</td></tr><tr><td style="text-align: center;"><img src="legend/Toponymes_innus_10_Entitéassociéeàlavégétation1.png" /></td><td>Entité associée à la végétation</td></tr><tr><td style="text-align: center;"><img src="legend/Toponymes_innus_10_Entitéhydrique2.png" /></td><td>Entité hydrique</td></tr><tr><td style="text-align: center;"><img src="legend/Toponymes_innus_10_Entitésouterraine3.png" /></td><td>Entité souterraine</td></tr><tr><td style="text-align: center;"><img src="legend/Toponymes_innus_10_Entitéterrestre4.png" /></td><td>Entité terrestre</td></tr><tr><td style="text-align: center;"><img src="legend/Toponymes_innus_10_Lieuhabité5.png" /></td><td>Lieu habité</td></tr><tr><td style="text-align: center;"><img src="legend/Toponymes_innus_10_Régionadministrative6.png" /></td><td>Région administrative</td></tr></table>'}]},
+            ]},
+            {label: '<span class="groupe-legende">Transport</span>', collapsed: false, children: [
+                {label: '<span class="icone-legende"><img src="legend/Routes_1.png" /></span>Routes', layer: layer_Routes_1},
+                {label: '<span class="icone-legende"><img src="legend/Chemins_forestiers_9.png" /></span>Chemins forestiers', layer: layer_Chemins_forestiers_9},
+                {label: '<span class="icone-legende"><i class="fas fa-plane" style="color:#000;"></i></span>Transport aérien (Nunavik)', layer: layer_Transport_aerien_3},
+                {label: '<span class="icone-legende"><img src="legend/Traffic_maritime_nord_15.png" /></span>Trafic maritime nordique', layer: layer_Traffic_maritime_nord_15},
+            ]},
+            {label: '<span class="groupe-legende">Territoire et environnement</span>', collapsed: false, children: [
+                {label: '<span class="icone-legende"><img src="legend/Traite_moderne_2_0.png" /></span>Traités modernes', layer: layer_Traite_moderne_2},
+                {label: 'Aires protégées', layer: layer_Aires_protegees_5, collapsed: true, children: [{label: '<table><tr><td style="text-align: center;"><img src="legend/Aires_protegees_5_Autresmesuresdeconservationefficaces0.png" /></td><td>Autres mesures de conservation efficaces</td></tr><tr><td style="text-align: center;"><img src="legend/Aires_protegees_5_Écosystèmeforestierexceptionnel1.png" /></td><td>Écosystème forestier exceptionnel</td></tr><tr><td style="text-align: center;"><img src="legend/Aires_protegees_5_Habitatduneespècefloristiquemenacéeouvulnérable2.png" /></td><td>Habitat d\'une espèce floristique menacée ou vulnérable</td></tr><tr><td style="text-align: center;"><img src="legend/Aires_protegees_5_Habitatfaunique3.png" /></td><td>Habitat faunique</td></tr><tr><td style="text-align: center;"><img src="legend/Aires_protegees_5_Milieunatureldeconservationvolontaire4.png" /></td><td>Milieu naturel de conservation volontaire</td></tr><tr><td style="text-align: center;"><img src="legend/Aires_protegees_5_ParcdelaCommissiondelacapitalenationaleCanada5.png" /></td><td>Parc de la Commission de la capitale nationale (Canada)</td></tr><tr><td style="text-align: center;"><img src="legend/Aires_protegees_5_ParcmarinduSaguenaySaintLaurent6.png" /></td><td>Parc marin du Saguenay - Saint-Laurent</td></tr><tr><td style="text-align: center;"><img src="legend/Aires_protegees_5_ParcnationalduQuébec7.png" /></td><td>Parc national du Québec</td></tr><tr><td style="text-align: center;"><img src="legend/Aires_protegees_5_ParcnationaletréservedeparcnationalduCanada8.png" /></td><td>Parc national et réserve de parc national du Canada</td></tr><tr><td style="text-align: center;"><img src="legend/Aires_protegees_5_Paysagehumanisé9.png" /></td><td>Paysage humanisé</td></tr><tr><td style="text-align: center;"><img src="legend/Aires_protegees_5_Refugebiologique10.png" /></td><td>Refuge biologique</td></tr><tr><td style="text-align: center;"><img src="legend/Aires_protegees_5_Refugedoiseauxmigrateurs11.png" /></td><td>Refuge d\'oiseaux migrateurs</td></tr><tr><td style="text-align: center;"><img src="legend/Aires_protegees_5_Refugefaunique12.png" /></td><td>Refuge faunique</td></tr><tr><td style="text-align: center;"><img src="legend/Aires_protegees_5_Réserveaquatique13.png" /></td><td>Réserve aquatique</td></tr><tr><td style="text-align: center;"><img src="legend/Aires_protegees_5_Réservedebiodiversité14.png" /></td><td>Réserve de biodiversité</td></tr><tr><td style="text-align: center;"><img src="legend/Aires_protegees_5_Réservedeterritoireauxfinsdaireprotégée15.png" /></td><td>Réserve de territoire aux fins d\'aire protégée</td></tr><tr><td style="text-align: center;"><img src="legend/Aires_protegees_5_Réserveécologique16.png" /></td><td>Réserve écologique</td></tr><tr><td style="text-align: center;"><img src="legend/Aires_protegees_5_Réservemarine17.png" /></td><td>Réserve marine</td></tr><tr><td style="text-align: center;"><img src="legend/Aires_protegees_5_Réservenationaledefaune18.png" /></td><td>Réserve nationale de faune</td></tr><tr><td style="text-align: center;"><img src="legend/Aires_protegees_5_Réservenaturellereconnue19.png" /></td><td>Réserve naturelle reconnue</td></tr><tr><td style="text-align: center;"><img src="legend/Aires_protegees_5_Territoiremisenréserve20.png" /></td><td>Territoire mis en réserve</td></tr></table>'}]},
+                {label: 'Domaines bioclimatiques', layer: layer_Domaines_bioclimatiques_6, collapsed: true, children: [{label: '<table><tr><td style="text-align: center;"><img src="legend/Domaines_bioclimatiques_6_Érablièreàbouleaujaune0.png" /></td><td>Érablière à bouleau jaune</td></tr><tr><td style="text-align: center;"><img src="legend/Domaines_bioclimatiques_6_Érablièreàcaryercordiforme1.png" /></td><td>Érablière à caryer cordiforme</td></tr><tr><td style="text-align: center;"><img src="legend/Domaines_bioclimatiques_6_Érablièreàtilleul2.png" /></td><td>Érablière à tilleul</td></tr><tr><td style="text-align: center;"><img src="legend/Domaines_bioclimatiques_6_GolfeduSaintLaurent3.png" /></td><td>Golfe du Saint-Laurent</td></tr><tr><td style="text-align: center;"><img src="legend/Domaines_bioclimatiques_6_Pessièreàlichens4.png" /></td><td>Pessière à lichens</td></tr><tr><td style="text-align: center;"><img src="legend/Domaines_bioclimatiques_6_Pessièreàmousses5.png" /></td><td>Pessière à mousses</td></tr><tr><td style="text-align: center;"><img src="legend/Domaines_bioclimatiques_6_Sapinièreàbouleaublanc6.png" /></td><td>Sapinière à bouleau blanc</td></tr><tr><td style="text-align: center;"><img src="legend/Domaines_bioclimatiques_6_Sapinièreàbouleaujaune7.png" /></td><td>Sapinière à bouleau jaune</td></tr><tr><td style="text-align: center;"><img src="legend/Domaines_bioclimatiques_6_Toundraarctiquearbustive8.png" /></td><td>Toundra arctique arbustive</td></tr><tr><td style="text-align: center;"><img src="legend/Domaines_bioclimatiques_6_Toundraarctiqueherbacée9.png" /></td><td>Toundra arctique herbacée</td></tr><tr><td style="text-align: center;"><img src="legend/Domaines_bioclimatiques_6_Toundraforestière10.png" /></td><td>Toundra forestière</td></tr></table>'}]},
+                {label: '<span class="icone-legende"><img src="legend/Rivieres_nordiques_14.png" /></span>Rivières nordiques', layer: layer_Rivieres_nordiques_14},
+            ]},
+            {label: '<span class="groupe-legende">Fond de carte</span>', collapsed: false, children: [
+                {label: 'OpenStreetMap', layer: layer_OSMStandard_0, radioGroup: 'bm' },
+            ]},
+        ];
+        var lay = L.control.layers.tree(null, overlaysTree,{
+            //namedToggle: true,
+            //selectorBack: false,
+            closedSymbol: '&#9656;',   // ▸ légende repliée
+            openedSymbol: '&#9662;',   // ▾ légende dépliée
+            //collapseAll: 'Collapse all',
+            //expandAll: 'Expand all',
+            collapsed: false, 
+        });
+        lay.addTo(map);
+        // Titre en haut de la légende
+        (function () {
+            var liste = lay.getContainer().querySelector('.leaflet-control-layers-list');
+            var titre = L.DomUtil.create('div', 'titre-legende');
+            titre.innerHTML = 'Légende et couches disponibles';
+            liste.insertBefore(titre, liste.firstChild);
+        })();
+        // Échelle dynamique (km), en bas à gauche.
+        // En projection Web Mercator, la longueur d'un kilomètre à l'écran varie avec la latitude
+        // (ex. au zoom du Québec entier : ~290 km en haut de la carte contre ~760 km en bas pour la même barre).
+        // L'échelle est donc calculée à la latitude du curseur (ou du centre de la carte), indiquée sous la barre.
+        var EchelleLatitude = L.Control.Scale.extend({
+            onAdd: function (map) {
+                var conteneur = L.Control.Scale.prototype.onAdd.call(this, map);
+                this._texteLat = L.DomUtil.create('div', 'echelle-lat', conteneur);
+                map.on('mousemove', this._suivreCurseur, this);
+                map.on('mouseout', this._revenirCentre, this);
+                this._update();
+                return conteneur;
+            },
+            onRemove: function (map) {
+                L.Control.Scale.prototype.onRemove.call(this, map);
+                map.off('mousemove', this._suivreCurseur, this);
+                map.off('mouseout', this._revenirCentre, this);
+            },
+            _suivreCurseur: function (e) { this._y = e.containerPoint.y; this._update(); },
+            _revenirCentre: function () { this._y = null; this._update(); },
+            _update: function () {
+                var map = this._map;
+                var y = (this._y != null) ? this._y : map.getSize().y / 2;
+                var gauche = map.containerPointToLatLng([0, y]);
+                var droite = map.containerPointToLatLng([this.options.maxWidth, y]);
+                this._updateScales(map.distance(gauche, droite));
+                if (this._texteLat) {
+                    var lat = gauche.lat;
+                    this._texteLat.innerHTML = 'à ' + Math.abs(lat).toFixed(0) + '° ' + (lat >= 0 ? 'N' : 'S') +
+                        (this._y != null ? ' (curseur)' : ' (centre)');
+                }
+            }
+        });
+        new EchelleLatitude({position: 'bottomleft', metric: true, imperial: false, maxWidth: 150}).addTo(map);
+        // Popups : bandeau de titre avec le nom de la couche (tel qu'affiché dans la légende)
+        var nomsCouches = new Map();
+        (function parcourir(noeuds) {
+            noeuds.forEach(function (n) {
+                if (n.layer) { nomsCouches.set(n.layer, n.label.replace(/<[^>]*>/g, '').trim()); }
+                if (n.children) { parcourir(n.children); }
+            });
+        })(overlaysTree);
+        nomsCouches.set(layer_Ecoles_4, nomsCouches.get(cluster_Ecoles_4));   // les écoles sont affichées via la grappe
+        function nomCouche(couche) {
+            if (!couche) { return null; }
+            if (nomsCouches.has(couche)) { return nomsCouches.get(couche); }
+            for (var id in couche._eventParents) {
+                var nom = nomCouche(couche._eventParents[id]);
+                if (nom) { return nom; }
+            }
+            return null;
+        }
+        map.on('popupopen', function (e) {
+            var contenu = e.popup.getContent();
+            if (typeof contenu !== 'string' || contenu.indexOf('popup-titre') !== -1) { return; }
+            var nom = nomCouche(e.popup._source);
+            if (!nom) { return; }
+            // Retirer les lignes dont la valeur est vide
+            var tmp = document.createElement('div');
+            tmp.innerHTML = contenu;
+            tmp.querySelectorAll('tr').forEach(function (tr) {
+                var td = tr.querySelector('td');
+                if (td && !td.textContent.trim() && !td.querySelector('img, a, video')) { tr.parentNode.removeChild(tr); }
+            });
+            e.popup.setContent('<div class="popup-titre">' + nom + '</div>' + tmp.innerHTML);
+        });
+		document.addEventListener("DOMContentLoaded", function() {
+            // set new Layers List height which considers toggle icon
+            function newLayersListHeight() {
+                var layerScrollbarElement = document.querySelector('.leaflet-control-layers-scrollbar');
+                if (layerScrollbarElement) {
+                    var layersListElement = document.querySelector('.leaflet-control-layers-list');
+                    var originalHeight = layersListElement.style.height 
+                        || window.getComputedStyle(layersListElement).height;
+                    var newHeight = parseFloat(originalHeight) - 50;
+                    layersListElement.style.height = newHeight + 'px';
+                }
+            }
+            var isLayersListExpanded = true;
+            var controlLayersElement = document.querySelector('.leaflet-control-layers');
+            var toggleLayerControl = document.querySelector('.leaflet-control-layers-toggle');
+            // toggle Collapsed/Expanded and apply new Layers List height
+            toggleLayerControl.addEventListener('click', function() {
+                if (isLayersListExpanded) {
+                    controlLayersElement.classList.remove('leaflet-control-layers-expanded');
+                } else {
+                    controlLayersElement.classList.add('leaflet-control-layers-expanded');
+                }
+                isLayersListExpanded = !isLayersListExpanded;
+                newLayersListHeight()
+            });	
+			// apply new Layers List height if toggle layerstree
+			if (controlLayersElement) {
+				controlLayersElement.addEventListener('click', function(event) {
+					var toggleLayerHeaderPointer = event.target.closest('.leaflet-layerstree-header-pointer span');
+					if (toggleLayerHeaderPointer) {
+						newLayersListHeight();
+					}
+				});
+			}
+            // Collapsed/Expanded at Start to apply new height
+            setTimeout(function() {
+                toggleLayerControl.click();
+            }, 10);
+            setTimeout(function() {
+                toggleLayerControl.click();
+            }, 10);
+            // Collapsed touch/small screen
+            var isSmallScreen = window.innerWidth < 650;
+            if (isSmallScreen) {
+                setTimeout(function() {
+                    controlLayersElement.classList.remove('leaflet-control-layers-expanded');
+                    isLayersListExpanded = !isLayersListExpanded;
+                }, 500);
+            }  
+        });       
+        setBounds();
+        </script>        
+    </body>
+</html>
