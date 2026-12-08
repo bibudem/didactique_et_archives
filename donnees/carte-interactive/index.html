@@ -415,11 +415,11 @@
             format: 'image/png',
             transparent: true,
             version: '1.3.0',
-            // Filtre : uniquement les photos prises de 2011 à 2015 (champ DATE au format AAAAMMJJ)
+            // Filtre : uniquement les photos prises de 2012 à 2015 (champ DATE au format AAAAMMJJ)
             // ET situées dans le Nunavik (Québec au nord du 55e parallèle ; contour simplifié en EPSG:3857)
             FILTER: '<Filter><And>' +
                     '<PropertyIsBetween><PropertyName>DATE</PropertyName>' +
-                    '<LowerBoundary><Literal>20110101</Literal></LowerBoundary>' +
+                    '<LowerBoundary><Literal>20120101</Literal></LowerBoundary>' +
                     '<UpperBoundary><Literal>20151231</Literal></UpperBoundary>' +
                     '</PropertyIsBetween>' +
                     '<Intersects><PropertyName>msGeometry</PropertyName>' +
@@ -435,7 +435,7 @@
                     '-8746453,7377835 -8639090,7458289 -8548361,7578785 -8531952,7719161 -8541906,7811977 -8592176,7936974 -8759276,8101482' +
                     '</gml:coordinates></gml:LinearRing></gml:outerBoundaryIs></gml:Polygon></Intersects>' +
                     '</And></Filter>',
-            attribution: 'Photos obliques du Nunavik (2011-2015) &copy; MRNF, Gouvernement du Québec'
+            attribution: 'Photos obliques du Nunavik (2012-2015) &copy; MRNF, Gouvernement du Québec'
         });
         // Masquée à l'ouverture (activable dans la légende)
         // Clic sur la carte quand la couche est affichée : photo la plus proche (à moins de 10 px).
@@ -1968,16 +1968,20 @@
         // map.addLayer(layer_categories_terres_nunavik_16);
         var overlaysTree = [
             {label: '<span class="groupe-legende">Imagerie aérienne</span>', collapsed: false, children: [
+                {label: 'Orthophotos récentes (2021-2024)', layer: layer_OrthosVillages, collapsed: true,
+                    children: villages_orthos.map(function (v, i) {
+                        return {label: '<a href="#" onclick="return zoomVillage(' + i + ');">' + v.nom + '</a> (' + v.annee + ')'};
+                    })},
                 {label: 'Imagerie historique (1948-1967)', layer: layer_HistoriquesVillages, collapsed: true,
                     children: villages_historiques.map(function (v, i) {
                         return {label: '<a href="#" onclick="return zoomVillageHistorique(' + i + ');">' + v.nom + '</a> (' + v.annee + ', ' +
                             (v.proprietaire === 'Gouvernement du Canada' ? 'Photothèque nationale de l’air, RNCan' : 'Gouvernement du Québec') + ')'};
                     })},
-                {label: 'Orthophotos récentes (2021-2024)', layer: layer_OrthosVillages, collapsed: true,
-                    children: villages_orthos.map(function (v, i) {
-                        return {label: '<a href="#" onclick="return zoomVillage(' + i + ');">' + v.nom + '</a> (' + v.annee + ')'};
-                    })},
-                {label: 'Photos obliques (2011-2015)', layer: layer_PhotosNord, collapsed: true, children: [{label: '<img src="https://geoegl.msp.gouv.qc.ca/ws/mffpecofor.fcgi?version=1.3.0&service=WMS&request=GetLegendGraphic&sld_version=1.1.0&layer=nord_photo_oblique&format=image/png&STYLE=default" />'}]},
+                {label: 'Photos obliques (2012-2015)', layer: layer_PhotosNord, collapsed: true, children: [{label: '<table>' +
+                    // Années réellement affichées (filtre 2012-2015, Nunavik) : aucune photo de 2014
+                    [['2012', '#82d4fa'], ['2013', '#fa5cf5'], ['2015', '#728944']].map(function (a) {
+                        return '<tr><td style="text-align: center;"><svg width="12" height="12" viewBox="0 0 12 12"><polygon points="6,0 12,11 0,11" fill="' + a[1] + '" /></svg></td><td>' + a[0] + '</td></tr>';
+                    }).join('') + '</table>'}]},
             ]},
             {label: '<span class="groupe-legende">Villages du Nunavik</span>', collapsed: false, children: [
                 {label: '<span class="icone-legende"><img src="legend/Villages_nordiques_13.png" /></span>Empreintes des villages', layer: layer_Villages_nordiques_13},
