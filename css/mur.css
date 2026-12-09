@@ -259,13 +259,13 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
 #objet-description .etat-lecture { font-size: var(--taille-texte); color: var(--discret); }
 #objet-description .erreur { color: #ff6b6b; }
 
-/* Notice en deux niveaux (9 décembre 2026; js/etat.js) : sous le titre, d'abord le texte pédagogique; « Source » (rangée
-   du bas) affiche plutôt la contextualisation, le crédit complet, la notice et les mots-clés. Les blocs « Mots-clés » et
+/* Notice en deux niveaux (9 décembre 2026; js/etat.js) : sous le titre, le texte pédagogique; « Source » (rangée du bas,
+   activé par défaut) ajoute dessous la contextualisation, le crédit complet, la notice et les mots-clés. Les blocs « Mots-clés » et
    « Objets associés » sont retirés : la notice prend toute la place sous l'image. */
 #objet-description .texte-pedagogique { font-size: var(--taille-texte); line-height: 1.45; }
 #objet-description .texte-pedagogique.a-venir { color: var(--eteint); }
 #objet-description .niveau-1, #objet-description .niveau-2 { display: flex; flex-direction: column; gap: 0.45em; }
-#scene:not([data-niveau="2"]) #objet-description .niveau-2, #scene[data-niveau="2"] #objet-description .niveau-1 { display: none; }
+#scene:not([data-niveau="2"]) #objet-description .niveau-2 { display: none; }   /* « Source » : la source s'ajoute sous le texte */
 #objet-description .credit-complet { font-size: var(--taille-texte); color: var(--discret); overflow-wrap: anywhere; }
 #objet-description .credit-complet a { color: inherit; text-decoration: underline; text-underline-offset: 0.15em; }
 #objet-description .sous-titre { margin: 0.3em 0 0; font-size: var(--taille-texte); font-weight: 600; color: var(--discret); }
@@ -849,4 +849,4 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
    et la place libérée agrandit les images de la pile. En 16:9, la notice a 520 px de large. */
 #objet-image { display: none; }
 .e169 #objet-description { padding: 16px 20px; }
-
+#pile-vide { font-size: var(--taille-sous-titre); }   /* au départ : où commencer (« Choisir une piste… »), bien lisible */

@@ -111,7 +111,10 @@
     const od = depart && E.objets.get(depart);
     noter('scénario choisi', { scenario: sc.numero, titre: s.titre, objet: depart, detail: od ? (od.titre_court || od.titre || '') : '' });
     reduireVideo();
-    scene.dataset.elements = 'non';   // nouveau scénario : les éléments ne s'affichent qu'à la demande (« Éléments »)
+    // nouveau scénario : « Éléments » et « Source » activés par défaut; ils le restent d'une image à l'autre, jusqu'à ce qu'on
+    // les désactive (9 décembre 2026)
+    scene.dataset.elements = 'oui';
+    E.niveau = '2';
     boiteAGauche(false);   // le titre seul, à droite, jusqu'à ce que l'entrée prenne sa taille
     fermerObjet();
     E.base = 'B';
@@ -155,7 +158,8 @@
         Mur.entree.charger({ type: s.entree.type, src: E.entree.modele || E.entree.image, titre: ent.titre, points: s.points || [] });
       }
       $('entree-commandes').hidden = s.entree.type === 'photo360';   // photo 360 : on la fait tourner du doigt; ni zoom ni plein écran
-      if (parcours && !parcours.depart) vide = '';   // pile vide au départ, sans texte : chaque point de l'entrée pose sa carte
+      // pile vide au départ : chaque zone de l'entrée pose sa carte; une phrase indique où commencer
+      if (parcours && !parcours.depart) vide = 'Choisir une piste en bas à gauche : ses images s’afficheront ici.';
     } else {
       sansEntree();
       // entrée à venir : vidéo absente, ou modèle 3D ou photographie pas encore choisis (entree.objet = null)
@@ -385,7 +389,6 @@
     detruireViewer();
     E.courant = null;
     scene.dataset.objet = 'non';
-    scene.dataset.niveau = '1';
     majRangee();
   }
 
@@ -401,7 +404,7 @@
     const jeton = ++E.jeton;
     if (!E.courant || E.courant.id !== id) noter('notice ouverte', { objet: id, titre: o.titre });   // pas deux fois la même notice de suite
     scene.dataset.objet = 'oui';
-    scene.dataset.niveau = '1';   // nouvelle notice : le texte pédagogique d'abord
+    scene.dataset.niveau = E.niveau || '2';   // « Source » garde son état d'une notice à l'autre (activé par défaut)
     ajuster($('carre-gauche'));   // titre et question du scénario, à gauche, dans la boîte inversée
     E.courant = { id, service: null, champs: { titre: o.titre } };
     remplirDescription(id, E.courant.champs, 'lecture');
@@ -529,9 +532,9 @@
     d.appendChild(dl);
   }
 
-  /* Notice en deux niveaux (9 décembre 2026; dévoilement progressif) : sous le titre, d'abord le texte pédagogique
-     (« texte_pedagogique », donnees/objets.json); « Source », dans la rangée du bas, affiche plutôt la contextualisation
-     (« contextualisation »), le crédit complet, la notice et les mots-clés. Les objets associés sont retirés : les zones
+  /* Notice en deux niveaux (9 décembre 2026) : sous le titre, le texte pédagogique (« texte_pedagogique »,
+     donnees/objets.json); « Source », dans la rangée du bas, ajoute dessous la contextualisation (« contextualisation »),
+     le crédit complet, la notice et les mots-clés. « Source » est activé par défaut et le reste d'une image à l'autre. Les objets associés sont retirés : les zones
      de la carte, en boutons dans la rangée, mènent déjà aux sources liées. */
   function niveaux(o, ch) {
     const d = $('objet-description');
@@ -596,8 +599,8 @@
      d'autre à toucher dans la page, à part les images et le fil des choix. Son contenu suit l'état :
      - « Éléments » : affiche les points numérotés de la carte du dessus et, dans la rangée, un bouton par point, avec le
        même numéro et le libellé (sinon, les zones de l'entrée). Une zone sans source liée (droits à confirmer, par
-       exemple) n'apparaît pas. On repère d'abord le point sur l'image, puis on touche son numéro, à portée de main. Une
-       nouvelle carte arrive sans ses points : on l'observe d'abord;
+       exemple) n'apparaît pas. On repère le point sur l'image, puis on touche son numéro, à portée de main. Activé par
+       défaut, il le reste d'une image à l'autre; le désactiver dégage l'image;
      - flèches de la pile (cartes précédentes et suivantes), plein écran de la carte du dessus;
      - « Source » (deuxième niveau de la notice) et « Suite » (la suite de la notice, si elle dépasse). */
   function majRangee() {
@@ -610,7 +613,6 @@
     const zones = $('rangee-elements');
     zones.textContent = '';
     const courante = Mur.pile.courante;
-    if (courante !== E.dessus) { E.dessus = courante; scene.dataset.elements = 'non'; }   // nouvelle carte : d'abord l'observer
     let liste = courante ? Mur.pile.liens(courante).map(z => ({ libelle: z.libelle, objet: z.vers })) : [];
     if (!liste.length && Mur.entree.def) liste = (Mur.entree.def.points || []).map(p => ({ libelle: p.libelle, objet: p.objet }));
     liste = liste.filter(z => z.objet && E.objets.has(z.objet));   // zones « à venir » (sans source liée) : cachées
@@ -834,7 +836,7 @@
       majRangee();
     });
     $('btn-source').addEventListener('click', () => {
-      scene.dataset.niveau = scene.dataset.niveau === '2' ? '1' : '2';
+      scene.dataset.niveau = E.niveau = scene.dataset.niveau === '2' ? '1' : '2';
       $('objet-description').scrollTop = 0;
       $('objet-description').dispatchEvent(new Event('scroll'));   // la suite se mesure de nouveau (« Suite »)
       noter(scene.dataset.niveau === '2' ? 'notice : source' : 'notice : texte', { objet: E.courant ? E.courant.id : '' });

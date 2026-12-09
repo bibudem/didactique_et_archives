@@ -25,7 +25,8 @@ Une personne choisit un scénario, puis construit un parcours en touchant des im
 Principes du parcours :
 
 - tout ce qui se touche est regroupé en bas à gauche, dans une rangée à droite du menu du coin : zones de la source, flèches de la pile, plein écran, « Source » de la notice; l'enseignant n'a pas à se déplacer;
-- la notice de la carte du dessus s'ouvre d'elle-même : le texte pédagogique d'abord, puis, avec « Source », la contextualisation, le crédit complet, la notice et les mots-clés;
+- la notice de la carte du dessus s'ouvre d'elle-même : le texte pédagogique, puis, avec « Source », la contextualisation, le crédit complet, la notice et les mots-clés;
+- « Éléments » et « Source » sont activés par défaut et le restent d'une image à l'autre; les désactiver dégage l'image ou la notice;
 - « Éléments », dans la rangée, affiche les points numérotés de l'image et, dans la rangée, un bouton par point, avec le même numéro et le libellé : on repère le point sur l'image, puis on touche son numéro; toucher une zone pose l'image liée sur la pile; une zone sans source liée (droits à confirmer, par exemple) n'apparaît pas;
 - une image ne revient jamais deux fois dans le même fil;
 - les flèches de la pile ramènent aux cartes précédentes; un nouveau choix remplace les cartes qui suivaient;
