@@ -17,9 +17,8 @@
 (function () {
   'use strict';
   const Mur = window.Mur = window.Mur || {};
-  const P = { el: {}, rappels: {}, objets: new Map(), cartes: {}, hist: [], i: -1, titre: '', jeton: 0, cache: new Map(), vignettes: new Map(), vu: null, graine: 0, places: [] };
+  const P = { el: {}, rappels: {}, objets: new Map(), cartes: {}, hist: [], i: -1, titre: '', jeton: 0, cache: new Map(), vignettes: new Map(), vus: new Set(), graine: 0, places: [] };
   const CRANS = 8;   // la ligne du temps compte au moins 8 places : les pastilles ne s'entassent pas au début
-  const ETIQUETTES = 5000;   // durée d'affichage des éléments (vignettes et étiquettes) : à l'arrivée de la carte, puis après un toucher sur l'image
   // main qui touche (index tendu, deux arcs), sur l'image de la carte du dessus : invite à la toucher; cachée pendant que
   // les éléments sont affichés
   const MAIN = '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path class="arcs" d="M6.3 6.6a5 5 0 0 1 8.4-3.1M8.6 7.6a2.6 2.6 0 0 1 4-2.2"/>'
@@ -52,7 +51,7 @@
   /* o : { objets (Map), titre (du scénario), parcours, vide (texte quand la pile est vide) } */
   function charger(o) {
     P.objets = o.objets;
-    P.vu = null;   // nouveau scénario : les éléments de la première carte s'affichent à son arrivée
+    P.vus = new Set();   // cartes déjà touchées : leurs éléments restent affichés
     P.titre = o.titre || '';
     P.cartes = (o.parcours && o.parcours.cartes) || {};
     P.vide = o.vide || '';
@@ -197,15 +196,14 @@
       });
       cadre.appendChild(b);
     });
-    /* les éléments (vignettes et étiquettes) s'affichent 5 secondes à l'arrivée de la carte sur le dessus de la pile, puis
-       s'effacent : ils ne masquent pas l'image. Toucher l'image (ou Entrée, au clavier) ouvre sa notice dans la zone de
-       droite et les affiche de nouveau 5 secondes. */
+    /* les éléments (vignettes et étiquettes) ne s'affichent qu'au toucher de l'image (9 décembre 2026); la main animée
+       indique qu'elle se touche. Toucher l'image (ou Entrée, au clavier) ouvre sa notice dans la zone de droite et affiche
+       les éléments; ils restent ensuite, même quand on revient à cette carte. */
     cadre.tabIndex = 0;
     cadre.setAttribute('role', 'button');
     const fin = P.main && !P.edition && k === P.i && !zones.length;   // bout du chemin (scénarios 1 et 3)
     cadre.setAttribute('aria-label', (zones.length ? 'Afficher la notice et les éléments de l\'image : ' : 'Afficher la notice de l\'image : ') + libelle(h.id) + (fin ? ' (fin du chemin)' : ''));
     cadre.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === cadre) { e.preventDefault(); cadre.click(); } });
-    let minuterie = null;
     cadre.addEventListener('click', e => {
       if (P.i !== k) return;
       if (P.edition) {   // mode édition : un clic sur l'image ajoute un élément à cet endroit (position en fraction de l'image)
@@ -218,10 +216,9 @@
     });
     function montrer() {
       cadre.classList.add('etiquettes');
-      clearTimeout(minuterie);
-      minuterie = setTimeout(() => cadre.classList.remove('etiquettes'), ETIQUETTES);
+      P.vus.add(h.id);
     }
-    if (P.main && !P.edition && k === P.i && zones.length && P.vu !== k + ':' + h.id) { P.vu = k + ':' + h.id; montrer(); }
+    if (P.vus.has(h.id)) cadre.classList.add('etiquettes');
     /* la main seulement s'il y a des éléments à montrer : au bout d'un chemin (éléments qui mènent tous à des images déjà
        dans le fil, ou aucun élément), plus de main (13 novembre 2026; auparavant, elle restait et le toucher ne montrait rien) */
     if (P.main && !P.edition && k === P.i && zones.length) {
@@ -350,8 +347,12 @@
     const n = P.hist.length;
     const developpe = n > 1 || (n === 1 && P.hist[0].libelle);   // rien ne se développe avant le premier choix
     P.el.progression.style.width = developpe ? position(P.i) + '%' : '0';
+    if (!developpe) return;   // constellation vide tant qu'aucun choix n'est fait (9 décembre 2026), même avec une carte de départ
     P.hist.forEach((h, k) => {
-      const b = element('button', 'pastille atteinte' + (k === P.i ? ' courante' : ''), String(k + 1));
+      // étoile : vignette ronde de sa carte, sans numéro (9 décembre 2026); le numéro reste seulement si l'image manque
+      const b = element('button', 'pastille atteinte' + (k === P.i ? ' courante' : ''));
+      b.appendChild(element('span', 'numero', String(k + 1)));
+      poserVignette(b, h.id);
       b.type = 'button';
       b.dataset.indice = k;
       b.setAttribute('aria-label', 'Carte ' + (k + 1) + ' : ' + libelle(h.id) + (h.libelle ? ' (élément : ' + h.libelle + ')' : ''));
@@ -410,7 +411,7 @@
     conteneur.querySelectorAll('.branche').forEach(b => b.remove());
     let svg = conteneur.querySelector('svg.traits-intitules');
     const n = P.hist.length;
-    if (!W || !H || !n) { if (svg) svg.remove(); return; }
+    if (!W || !H || !n || !conteneur.querySelector('.pastille')) { if (svg) svg.remove(); return; }   // rien avant le premier choix
     if (!svg) {
       svg = document.createElementNS(NS, 'svg');
       svg.setAttribute('class', 'traits-intitules');
@@ -503,6 +504,9 @@
     const point = (b) => { const p = b.querySelector('.point'); return p ? p.offsetHeight : corps; };
     for (let k = 0; k < n; k++) {
       const suite = k === n - 1;   // dernière carte du fil : ses possibilités sont les choix à venir
+      /* jamais les choix à venir (9 décembre 2026) : ni ceux de la dernière carte, ni ceux de la carte du dessus; ils se
+         découvrent sur l'image. Restent les chemins non choisis des cartes précédentes. */
+      if (suite || k === P.i) continue;
       const autres = elements(P.hist[k].id, k).filter(z => z.vers && !dansLeFil.has(z.vers));
       if (!autres.length) continue;
       const e = etoiles[k];
@@ -514,7 +518,6 @@
         b.type = 'button';
         b.style.width = largeur + 'px';
         const pt = element('span', 'point');
-        if (suite) poserVignette(pt, z.vers);   // choix de la carte du dessus : la même vignette que son point sur l'image
         b.append(pt, element('span', 'texte', libelle(z.vers)));
         b.setAttribute('aria-label', (suite ? 'Choix possible depuis la carte ' : 'Autre chemin depuis la carte ') + (k + 1) + ' : ' + libelle(z.vers) + ' (élément : ' + z.libelle + ')');
         b.addEventListener('click', () => { P.i = k; choisir(z.vers, z.libelle); });
@@ -571,7 +574,7 @@
   }
 
   Mur.pile = {
-    init, charger, vider, choisir, aller, libelle, edition, rafraichir, vignette, poserVignette,
+    init, charger, vider, choisir, aller, libelle, edition, rafraichir, vignette, poserVignette, MAIN,
     get fil() { return P.hist.map(h => h.id); },
     get indice() { return P.i; },
     get choix() { return P.hist.filter(h => h.libelle).length; },   // cartes posées par un choix (la carte de départ n'en est pas une)

@@ -134,6 +134,7 @@
       Mur.video.charger({ libelle: s.titre_entree || 'Carte interactive', src: null, absente: '' });
       Mur.pile.charger({ objets: E.objets, titre: s.titre, parcours: null, vide: '', main: false });
       ouvrirCarteInteractive(s.entree.page);
+      choixVideo(null);
       boiteAGauche(true);
       document.dispatchEvent(new CustomEvent('mur:scenario'));
       return;
@@ -168,12 +169,16 @@
                           credit: s.credit, creditCourt: s.credit_court, absente: nom + ' du scénario : à venir' });
       if (E.vue === 'B' && s.video) {
         Mur.video.lecture();   // la vidéo du scénario démarre aussitôt
-        /* en grand jusqu'au premier choix, sauf s'il y a une carte de départ (9 décembre 2026) : sans les boutons des zones
-           dans la rangée, la vidéo en grand cacherait la seule image à toucher */
-        if (!(parcours && parcours.depart)) agrandirVideo();
+        agrandirVideo();       // en grand, par-dessus le reste, jusqu'au premier choix (comme l'objet de départ)
       }
     }
-    Mur.pile.charger({ objets: E.objets, titre: s.titre, parcours, vide, main: true });
+    /* Vidéo de départ (9 décembre 2026 : les scénarios 1 et 2 agissent de la même façon) : la carte de départ n'est pas
+       posée d'avance; elle devient le choix de la vidéo (choixVideo) */
+    const videoDepart = !ent && E.vue === 'B' && s.video && parcours && parcours.depart && E.objets.has(parcours.depart)
+      && !scene.classList.contains('edition') ? parcours.depart : null;
+    Mur.pile.charger({ objets: E.objets, titre: s.titre, parcours: videoDepart ? Object.assign({}, parcours, { depart: null }) : parcours,
+                       vide: videoDepart ? '' : vide, main: true });
+    choixVideo(videoDepart);
     /* Entrée par un objet, sans carte de départ (9 décembre 2026) : l'objet s'affiche en grand, avec le titre et la question
        du scénario à droite; dès qu'une zone est choisie (point ou bouton), il reprend sa taille et la pile prend la place */
     if (ent && !(parcours && parcours.depart) && !scene.classList.contains('edition')) agrandirEntree();
@@ -184,7 +189,7 @@
   }
 
   // un seul jeu de points à la fois : ceux de l'image au premier plan (l'objet en grand, sinon la carte du dessus; css/mur.css)
-  function agrandirEntree() { scene.classList.add('entree-grande'); boiteAGauche(false); if (Mur.entree.montrer) Mur.entree.montrer(); majRangee(); }
+  function agrandirEntree() { scene.classList.add('entree-grande'); boiteAGauche(false); majRangee(); }
   function reduireEntree() {
     if (!scene.classList.contains('entree-grande')) return;
     scene.classList.remove('entree-grande');
@@ -224,6 +229,36 @@
      1 280 × 720 px), par-dessus le parcours et la ligne du temps, et y reste jusqu'au premier choix d'une zone (9 décembre
      2026, comme l'objet de départ; auparavant, 20 secondes, ou un toucher ailleurs dans la page). La pile n'apparaît
      qu'ensuite (css/mur.css). */
+  /* Vidéo de départ (9 décembre 2026) : comme l'objet de départ du scénario 2, la vidéo s'ouvre en grand, par-dessus le
+     reste, avec la main animée; la toucher affiche la vignette de la première image (la carte de départ du parcours), qui
+     reste; la choisir réduit la vidéo et pose l'image sur la pile. Touchée alors qu'elle est réduite, la vidéo revient en
+     grand. Le lecteur de l'ONF est une page d'un autre site : son toucher se repère à la perte du focus de la page. */
+  function choixVideo(id) {
+    const ancien = $('video-choix');
+    if (ancien) ancien.remove();
+    $('video-bloc').classList.remove('montre');
+    E.videoDepart = id || null;
+    if (!id) return;
+    const div = element('div', '');
+    div.id = 'video-choix';
+    const main = element('span', 'main-toucher');
+    main.innerHTML = Mur.pile.MAIN;
+    const b = element('button', 'video-zone');
+    b.type = 'button';
+    const pt = element('span', 'zone-point');
+    Mur.pile.poserVignette(pt, id, E.objets);
+    b.append(pt, element('span', 'zone-etiquette', Mur.pile.libelle(id)));
+    b.setAttribute('aria-label', 'Première image : ' + Mur.pile.libelle(id));
+    b.addEventListener('click', e => { e.stopPropagation(); Mur.pile.choisir(id, 'vidéo de départ'); });
+    div.append(main, b);
+    $('video-bloc').appendChild(div);
+  }
+  function toucherVideo() {
+    if (!E.videoDepart || E.base !== 'B' || scene.classList.contains('edition')) return;
+    if (!scene.classList.contains('video-grande')) { agrandirVideo(); noter('vidéo agrandie'); }
+    $('video-bloc').classList.add('montre');
+  }
+
   function agrandirVideo() {
     clearTimeout(E.minuterieVideo);
     if (scene.classList.contains('edition')) return;   // mode édition (js/edition.js) : la pile reste visible
@@ -821,6 +856,14 @@
     $('rangee-pile').append($('btn-precedente'), $('btn-suivante'));
     $('rangee-notice').prepend($('video-plein-barre'));   // plein écran de la vidéo, lui aussi dans la rangée
     $('btn-agrandir-carte').addEventListener('click', () => { if (Mur.pile.courante) agrandirCarte(Mur.pile.courante); });
+    // vidéo de départ touchée (choixVideo) : lecteur de la page (vidéo, voile de YouTube) ou lecteur de l'ONF (autre site)
+    $('video-bloc').addEventListener('pointerdown', e => { if (!e.target.closest('#video-choix .video-zone')) toucherVideo(); });
+    window.addEventListener('blur', () => setTimeout(() => {
+      const f = document.activeElement;
+      if (!f || f.tagName !== 'IFRAME' || !$('video-hote').contains(f)) return;
+      toucherVideo();
+      setTimeout(() => window.focus(), 60);   // le prochain toucher dans le lecteur se repère aussi
+    }, 0));
     $('btn-source').addEventListener('click', () => {
       scene.dataset.niveau = E.niveau = scene.dataset.niveau === '2' ? '1' : '2';
       $('objet-description').scrollTop = 0;

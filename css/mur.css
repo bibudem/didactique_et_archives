@@ -114,7 +114,8 @@ p { margin: 0; }
 /* Pile de cartes du parcours (js/pile.js) : image la plus grande possible, 1 à 3 éléments à toucher; jusqu'à cinq cartes
    précédentes s'étalent en désordre autour de la carte du dessus (places et angles posés par js/pile.js); flèches de part
    et d'autre de la carte du dessus (placées par js/pile.js) */
-#scenario { --decalage: 48px; --point: calc(var(--bouton) * 1.5); }   /* décalage des cartes; taille des points des éléments (vignettes rondes, 9 décembre 2026) */
+#scenario { --decalage: 48px; }   /* décalage des cartes */
+#scene { --point: calc(var(--bouton) * 1.8); }   /* taille des points des éléments : vignettes rondes (9 décembre 2026) */
 #pile { position: absolute; z-index: 2; left: var(--marge); right: var(--marge); top: calc(var(--t) * 3.4); bottom: var(--marge); pointer-events: none; }   /* au-dessus du modèle 3D agrandi (scénario 2) */
 #pile .carte-pile { pointer-events: auto; }
 #pile, .fleche { transition: opacity 0.6s, visibility 0.6s; }
@@ -147,8 +148,8 @@ p { margin: 0; }
 .carte-titre { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .carte-agrandir { flex: none; }
 .carte-actions { flex: none; display: flex; align-items: center; gap: 0.3em; }
-/* élément à toucher : point de la taille des boutons, comme les points du modèle 3D; points et étiquettes s'affichent au toucher
-   de l'image (7 secondes); avant ce toucher, rien n'est affiché sur l'image */
+/* élément à toucher : vignette ronde de l'objet où il mène; vignettes et étiquettes s'affichent au toucher de l'image, puis
+   restent (9 décembre 2026); avant ce toucher, seule la main animée est affichée sur l'image */
 .zone {
   position: absolute; z-index: 2; width: var(--point); height: var(--point); padding: 0; border: 0; background: none;
   font: inherit; font-size: var(--taille-texte); color: #fff; cursor: pointer; touch-action: manipulation; transform: translate(-50%, -50%);
@@ -807,14 +808,31 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 /* Vignettes rondes (9 décembre 2026) : le point d'un élément montre l'objet où il mène, à la place
    d'un numéro; la même vignette marque ce choix dans la constellation (js/pile.js). Un seul jeu de points à la fois : ceux
    de l'image au premier plan (l'objet de départ tant qu'il est en grand, sinon la carte du dessus); ils s'affichent
-   5 secondes à l'arrivée de l'image, puis au toucher. */
+   au premier toucher de l'image, puis restent; avant, la main animée indique qu'elle se touche. */
 .zone-point.avec-vignette, .point-entree.avec-vignette, .branche .point.avec-vignette { overflow: hidden; }
-.zone-point img, .point-entree img, .branche .point img { display: none; }
-.zone-point.avec-vignette img, .point-entree.avec-vignette img, .branche .point.avec-vignette img {
+.zone-point img, .point-entree img, .branche .point img, .pastille img { display: none; }
+.zone-point.avec-vignette img, .point-entree.avec-vignette img, .branche .point.avec-vignette img, .pastille.avec-vignette img {
   display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; pointer-events: none; }
 .entree-tour .point-tour { width: var(--point, calc(var(--bouton) * 1.5)); height: var(--point, calc(var(--bouton) * 1.5)); }
 .branche.suite .point { width: var(--bouton); height: var(--bouton); }   /* choix de la carte du dessus : assez grand pour reconnaître la vignette */
 #scene.entree-grande .carte-pile .zone { visibility: hidden; opacity: 0; }
+/* étoiles de la constellation : vignette de leur carte, sans numéro (numéro seulement si l'image manque) */
+.pastille { width: calc(var(--bouton) * 1.5); height: calc(var(--bouton) * 1.5); margin: calc(var(--bouton) * -0.75) 0 0 calc(var(--bouton) * -0.75); overflow: hidden; }
+.pastille.avec-vignette .numero { display: none; }
+.pastille.avec-vignette img { position: absolute; inset: 0; }
+/* vidéo de départ (js/etat.js, choixVideo) : la main, puis la vignette de la première image, au centre de la vidéo en grand */
+#video-choix { position: absolute; left: 0; right: 0; top: 0; bottom: calc(2 * var(--marge) + var(--bouton)); z-index: 4; pointer-events: none; }
+#scene:not(.video-grande) #video-choix { display: none; }
+#video-choix .main-toucher { left: 50%; top: 50%; }
+#video-bloc.montre #video-choix .main-toucher { opacity: 0; visibility: hidden; }
+#video-choix .video-zone { position: absolute; left: 50%; top: 50%; width: var(--point); height: var(--point); transform: translate(-50%, -50%);
+  padding: 0; border: 0; background: none; font: inherit; font-size: var(--taille-texte); color: #fff; cursor: pointer; pointer-events: auto;
+  touch-action: manipulation; visibility: hidden; opacity: 0; transition: opacity 0.25s, visibility 0.25s; }
+#video-bloc.montre #video-choix .video-zone { visibility: visible; opacity: 1; }
+#video-choix .zone-point.avec-vignette { overflow: hidden; }
+.entree-tour .main-toucher { left: 50%; top: 82%; }
+.entree-tour.montre .main-toucher, .entree-tour.tourne .main-toucher,
+#scene:not(.entree-grande) .entree-tour .main-toucher, #scene.edition .entree-tour .main-toucher { opacity: 0; visibility: hidden; }
 #btn-source[aria-pressed="true"] { color: #0f0f0f; background: var(--texte); }
 #scene.video-plein #rangee, #bas:has(#parcours-panneau:not([hidden])) #rangee { visibility: hidden; }
 .carte-actions { display: none; }   /* plein écran de la carte : dans la rangée */
@@ -867,10 +885,10 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 #scene.e169.entree-grande #bas[data-entree="photo360"] #video-bloc { width: 1400px; height: 1080px; }
 #scene.entree-grande .entree-tour img { object-position: 50% 50%; }
 #scene.entree-grande #pastilles { opacity: 0; visibility: hidden; }
-/* points de la photo 360 : sur leur vue, tant que l'objet est en grand; 5 secondes à son arrivée, puis au toucher (js/entree.js) */
+/* points de la photo 360 : sur leur vue, tant que l'objet est en grand, après un premier toucher (js/entree.js); avant, la main */
 .entree-tour .point-tour { position: absolute; z-index: 2; transform: translate(-50%, -50%); display: none; opacity: 1; }
 #scene.entree-grande .entree-tour.montre:not(.tourne) .point-tour.vue-active, #scene.edition .entree-tour .point-tour.vue-active { display: flex; }
 #objet-description .indicatif { font-size: calc(var(--taille-texte) * 0.85); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--discret); }
 /* pendant que l'objet est en grand : le titre et la question dans le carré de droite, sans déborder sous l'objet */
-#scene.entree-grande #question-scenario { display: block; }
+#scene.entree-grande #question-scenario, #scene.video-grande #question-scenario { display: block; }
 #scene.e169.entree-grande #theme { margin: 0 -40px; padding: 0.45em 40px; }

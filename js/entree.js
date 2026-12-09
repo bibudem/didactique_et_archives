@@ -13,8 +13,7 @@
   'use strict';
   const Mur = window.Mur = window.Mur || {};
   const ORBITE_DEPART = '-45deg 80deg 85%';   // vue de face, un peu rapprochée : le modèle remplit mieux sa zone
-  const N = { el: {}, rappels: {}, def: null, modele: null, osd: null, tour: null, atteints: new Set(), minuterie: null };
-  const POINTS = 5000;   // photo 360 : durée d'affichage des points, au chargement, quand l'objet revient en grand, puis après un toucher
+  const N = { el: {}, rappels: {}, def: null, modele: null, osd: null, tour: null, atteints: new Set() };
 
   function init(o) { N.el = o.elements; N.rappels = o.rappels; }   // elements : { hote }
 
@@ -35,7 +34,6 @@
     if (N.osd) { N.osd.destroy(); N.osd = null; }
     N.tour = null;
     N.tourDiv = null;
-    clearTimeout(N.minuterie);
     N.el.hote.textContent = '';
     N.el.hote.hidden = true;
     N.def = null;
@@ -151,9 +149,16 @@
     const vueVisible = v => points.forEach(([b, p]) => b.classList.toggle('vue-active', v != null && (p.vue || 0) === v));
     vueVisible(0);
     N.tourDiv = div;
-    montrer();
-    /* toucher sans glisser : l'objet revient en grand s'il était réduit (js/etat.js), et ses points s'affichent de nouveau;
-       un seul jeu de points à la fois : ceux de l'image au premier plan */
+    /* points cachés tant qu'on n'a pas touché l'objet (9 décembre 2026) : la main animée, comme sur les cartes de la pile,
+       indique qu'il se touche (css/mur.css) */
+    if (points.length && Mur.pile && Mur.pile.MAIN) {
+      const main = document.createElement('span');
+      main.className = 'main-toucher';
+      main.innerHTML = Mur.pile.MAIN;
+      div.appendChild(main);
+    }
+    /* toucher l'objet : ses points s'affichent et restent; touché sans glisser alors qu'il est réduit, il revient en grand
+       (js/etat.js). Un seul jeu de points à la fois : ceux de l'image au premier plan */
     let x0 = null;
     div.addEventListener('pointerdown', e => { x0 = e.clientX; });
     div.addEventListener('pointerup', e => {
@@ -199,13 +204,9 @@
     div.addEventListener('pointercancel', fin);
   }
 
-  // Photo 360 : les points de la vue s'affichent 5 secondes, puis s'effacent (ils ne masquent pas l'objet)
+  // Photo 360 : après un premier toucher, les points de la vue s'affichent et restent (9 décembre 2026)
   function montrer() {
-    const div = N.tourDiv;
-    if (!div) return;
-    div.classList.add('montre');
-    clearTimeout(N.minuterie);
-    N.minuterie = setTimeout(() => div.classList.remove('montre'), POINTS);
+    if (N.tourDiv) N.tourDiv.classList.add('montre');
   }
 
   // Point touché : l'entrée se centre sur le point, et la carte de l'objet lié se pose sur la pile du parcours
