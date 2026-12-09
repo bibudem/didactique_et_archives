@@ -14,7 +14,10 @@
    - la source de la vidéo s'affiche en filigrane, en bas à gauche, comme sur les autres vidéos (js/filigrane.js);
    - sans vidéo (version publiée : vidéo à venir), un écran sombre l'annonce; le titre suit le même horaire;
    - une adresse YouTube est lue par le lecteur de YouTube, inséré dans la page (9 décembre 2026; js/video.js) : aucune
-     copie de la vidéo n'est hébergée. Elle démarre sans le son (lecture automatique); le premier toucher rend le son.
+     copie de la vidéo n'est hébergée. Elle démarre avec le son si le navigateur le permet, sinon sans le son : le bouton
+     « Activer le son » s'affiche alors à gauche de la pause, et le premier toucher (sur la vidéo ou le bouton) rend le son.
+     Sans un geste de la personne, le navigateur peut refuser le son (https://developer.chrome.com/blog/autoplay); au mur,
+     un navigateur géré peut l'autoriser pour le site.
    Ni en mode édition, ni avec ?ouverture=0 (js/etat.js). */
 (function () {
   'use strict';
@@ -28,7 +31,7 @@
   function demarrer(def, fini) {
     const el = O.el = { racine: $('ouverture'), hote: $('ouverture-video'), absente: $('ouverture-absente'), titre: $('ouverture-titre'),
                         fr: $('ouverture-fr'), pause: $('btn-ouverture-pause'), fermer: $('btn-ouverture-fermer'),
-                        lecture: $('btn-ouverture-lecture') };
+                        lecture: $('btn-ouverture-lecture'), son: $('btn-ouverture-son') };
     if (!el.racine) { if (fini) fini(); return; }
     O.fini = fini;
     O.def = def;
@@ -43,6 +46,7 @@
 
     el.fermer.onclick = e => { e.stopPropagation(); fermer(); };
     el.pause.onclick = e => { e.stopPropagation(); basculer(); };
+    if (el.son) el.son.onclick = e => { e.stopPropagation(); if (O.video) { O.video.muted = false; majBoutons(); } };
     el.lecture.onclick = e => { e.stopPropagation(); basculer(); };
 
     if (def.video) {
@@ -50,7 +54,7 @@
       const yt = Mur.video && Mur.video.idYouTube ? Mur.video.idYouTube(def.video) : null;
       let v;
       if (yt) {   // lecteur de YouTube, inséré (js/video.js)
-        v = O.video = new Mur.video.LecteurYouTube(yt, { libelle: def.libelle || 'Vidéo d\'ouverture', sourdine: true });
+        v = O.video = new Mur.video.LecteurYouTube(yt, { libelle: def.libelle || 'Vidéo d\'ouverture', sonSiPermis: true });
         el.hote.appendChild(v.racine);
       } else {
         v = O.video = document.createElement('video');
@@ -65,6 +69,7 @@
       v.addEventListener('timeupdate', () => horaire(v.currentTime));
       v.addEventListener('play', majBoutons);
       v.addEventListener('pause', majBoutons);
+      v.addEventListener('volumechange', majBoutons);   // partie sans le son : « Activer le son »
       v.addEventListener('ended', fermer);
       // vidéo illisible : le message, et le titre suit l'horloge
       // adresse blob: refusée (version autonome) : une seule reprise avec l'adresse data: (js/etat.js)
@@ -143,6 +148,7 @@
     el.pause.title = enPause ? 'Lecture' : 'Pause';
     el.pause.classList.toggle('en-pause', enPause);
     el.lecture.hidden = !enPause;   // pastille de lecture au centre, comme sur les autres vidéos
+    if (el.son) el.son.hidden = !(lisible && v.muted);   // sans le son : le bouton pour l'activer
   }
 
   // Quitter l'ouverture (X, Échap, fin de la vidéo) : la vidéo s'arrête et se retire; l'accueil apparaît en fondu

@@ -130,7 +130,7 @@
   function actualiser() {
     if (Mur.etat.numero != null) {
       pile(ED.selection);
-      if (aDesZones()) { Mur.entree.points(donnees().points || []); Mur.etat.majRangee(); }   // zones en boutons dans la rangée du bas (js/etat.js)
+      if (aDesZones()) { Mur.entree.points(donnees().points || []); Mur.etat.majRangee(); }   // zones de l'objet, en vignettes (js/entree.js)
     }
     rendre();
   }

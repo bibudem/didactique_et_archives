@@ -17,9 +17,9 @@
 (function () {
   'use strict';
   const Mur = window.Mur = window.Mur || {};
-  const P = { el: {}, rappels: {}, objets: new Map(), cartes: {}, hist: [], i: -1, titre: '', jeton: 0, cache: new Map(), graine: 0, places: [] };
+  const P = { el: {}, rappels: {}, objets: new Map(), cartes: {}, hist: [], i: -1, titre: '', jeton: 0, cache: new Map(), vignettes: new Map(), vu: null, graine: 0, places: [] };
   const CRANS = 8;   // la ligne du temps compte au moins 8 places : les pastilles ne s'entassent pas au début
-  const ETIQUETTES = 7000;   // durée d'affichage des étiquettes, après un toucher sur l'image
+  const ETIQUETTES = 5000;   // durée d'affichage des éléments (vignettes et étiquettes) : à l'arrivée de la carte, puis après un toucher sur l'image
   // main qui touche (index tendu, deux arcs), sur l'image de la carte du dessus : invite à la toucher; cachée pendant que
   // les éléments sont affichés
   const MAIN = '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path class="arcs" d="M6.3 6.6a5 5 0 0 1 8.4-3.1M8.6 7.6a2.6 2.6 0 0 1 4-2.2"/>'
@@ -52,6 +52,7 @@
   /* o : { objets (Map), titre (du scénario), parcours, vide (texte quand la pile est vide) } */
   function charger(o) {
     P.objets = o.objets;
+    P.vu = null;   // nouveau scénario : les éléments de la première carte s'affichent à son arrivée
     P.titre = o.titre || '';
     P.cartes = (o.parcours && o.parcours.cartes) || {};
     P.vide = o.vide || '';
@@ -76,13 +77,13 @@
   // Élément touché (sur une carte, sur le modèle 3D de l'entrée ou dans la notice) : sa carte se pose sur la pile
   function choisir(vers, texte) {
     if (!P.objets.has(vers)) { console.warn('Carte inconnue :', vers); return; }
+    if (P.rappels.choix) P.rappels.choix(vers);   // une zone est choisie : l'entrée agrandie reprend sa taille (js/etat.js)
     const deja = P.hist.slice(0, P.i + 1).findIndex(h => h.id === vers);
     if (deja >= 0) { aller(deja); return; }   // image déjà dans le fil : on y revient, sans la reposer une deuxième fois
     P.hist = P.hist.slice(0, P.i + 1);   // comme dans un navigateur : un nouveau choix remplace les cartes suivantes
     P.hist.push({ id: vers, libelle: texte || null });
     P.i = P.hist.length - 1;
     noter('carte posée', { objet: vers, titre: libelle(vers), detail: texte || '' });
-    if (P.rappels.choix) P.rappels.choix(vers);   // une zone est choisie : l'entrée agrandie reprend sa taille (js/etat.js)
     rendre(true);
   }
 
@@ -120,6 +121,34 @@
     return p;
   }
 
+  /* Vignette ronde d'un objet (9 décembre 2026) : à la place du numéro, le point d'un élément montre
+     l'objet où il mène; la même vignette marque ce choix dans la constellation. Image locale telle quelle, sinon image
+     réduite du service IIIF (240 px de haut). objets : ceux du scénario (l'entrée se charge avant la pile). */
+  function vignette(id, objets) {
+    const o = (objets || P.objets).get(id);
+    if (!o) return Promise.resolve(null);
+    if (o.image) return Promise.resolve(P.adresse(o.image));
+    if (!o.manifeste) return Promise.resolve(null);
+    if (!P.vignettes.has(id)) {
+      P.vignettes.set(id, Mur.iiif.lire(o.manifeste)
+        .then(m => { const svc = Mur.iiif.service(m); return svc ? Mur.iiif.vignette(svc, 240) : null; })
+        .catch(() => null));
+    }
+    return P.vignettes.get(id);
+  }
+  function poserVignette(conteneur, id, objets) {
+    vignette(id, objets).then(src => {
+      if (!src) return;
+      const img = new Image();
+      img.alt = '';
+      img.decoding = 'async';
+      img.draggable = false;
+      img.onload = () => conteneur.classList.add('avec-vignette');
+      img.src = src;
+      conteneur.appendChild(img);
+    });
+  }
+
   function creerCarte(k, nouvelle) {
     const h = P.hist[k];
     const o = P.objets.get(h.id) || { id: h.id, titre: h.id };
@@ -152,7 +181,9 @@
       b.style.left = (100 * z.x) + '%';
       b.style.top = (100 * z.y) + '%';
       if (z.x > 0.7) b.classList.add('a-gauche');   // étiquette à gauche du point, près du bord droit
-      b.appendChild(element('span', 'zone-point', String(j + 1)));   // numéro : le même que le bouton de la zone, dans la rangée du bas
+      const pt = element('span', 'zone-point');   // vignette ronde de l'objet où mène l'élément (la même que dans la constellation)
+      poserVignette(pt, z.vers);
+      b.appendChild(pt);
       b.appendChild(element('span', 'zone-etiquette', z.libelle));
       b.setAttribute('aria-label', z.libelle + ' : ' + (z.vers ? libelle(z.vers) : 'sans lien'));
       if (suivante && suivante.id === z.vers) b.classList.add('choisie');   // élément qui a mené à la carte suivante
@@ -166,8 +197,9 @@
       });
       cadre.appendChild(b);
     });
-    // toucher l'image (ou Entrée, au clavier) : sa notice s'ouvre dans la zone de droite; ses éléments (points et
-    // étiquettes) s'affichent, puis s'effacent après 7 secondes
+    /* les éléments (vignettes et étiquettes) s'affichent 5 secondes à l'arrivée de la carte sur le dessus de la pile, puis
+       s'effacent : ils ne masquent pas l'image. Toucher l'image (ou Entrée, au clavier) ouvre sa notice dans la zone de
+       droite et les affiche de nouveau 5 secondes. */
     cadre.tabIndex = 0;
     cadre.setAttribute('role', 'button');
     const fin = P.main && !P.edition && k === P.i && !zones.length;   // bout du chemin (scénarios 1 et 3)
@@ -182,11 +214,14 @@
         return;
       }
       P.rappels.notice(h.id);
-      if (!zones.length) return;
-      const visibles = cadre.classList.toggle('etiquettes');
-      clearTimeout(minuterie);
-      if (visibles) minuterie = setTimeout(() => cadre.classList.remove('etiquettes'), ETIQUETTES);
+      if (zones.length) montrer();
     });
+    function montrer() {
+      cadre.classList.add('etiquettes');
+      clearTimeout(minuterie);
+      minuterie = setTimeout(() => cadre.classList.remove('etiquettes'), ETIQUETTES);
+    }
+    if (P.main && !P.edition && k === P.i && zones.length && P.vu !== k + ':' + h.id) { P.vu = k + ':' + h.id; montrer(); }
     /* la main seulement s'il y a des éléments à montrer : au bout d'un chemin (éléments qui mènent tous à des images déjà
        dans le fil, ou aucun élément), plus de main (13 novembre 2026; auparavant, elle restait et le toucher ne montrait rien) */
     if (P.main && !P.edition && k === P.i && zones.length) {
@@ -478,7 +513,9 @@
         const b = element('button', 'branche' + (suite ? ' suite' : ''));
         b.type = 'button';
         b.style.width = largeur + 'px';
-        b.append(element('span', 'point'), element('span', 'texte', libelle(z.vers)));
+        const pt = element('span', 'point');
+        if (suite) poserVignette(pt, z.vers);   // choix de la carte du dessus : la même vignette que son point sur l'image
+        b.append(pt, element('span', 'texte', libelle(z.vers)));
         b.setAttribute('aria-label', (suite ? 'Choix possible depuis la carte ' : 'Autre chemin depuis la carte ') + (k + 1) + ' : ' + libelle(z.vers) + ' (élément : ' + z.libelle + ')');
         b.addEventListener('click', () => { P.i = k; choisir(z.vers, z.libelle); });
         conteneur.appendChild(b);
@@ -534,9 +571,10 @@
   }
 
   Mur.pile = {
-    init, charger, vider, choisir, aller, libelle, edition, rafraichir,
+    init, charger, vider, choisir, aller, libelle, edition, rafraichir, vignette, poserVignette,
     get fil() { return P.hist.map(h => h.id); },
     get indice() { return P.i; },
+    get choix() { return P.hist.filter(h => h.libelle).length; },   // cartes posées par un choix (la carte de départ n'en est pas une)
     liens: id => { const k = P.hist.findIndex((h, j) => j <= P.i && h.id === id); return elements(id, k >= 0 ? k : P.i); },
     get courante() { return P.i >= 0 ? P.hist[P.i].id : null; }
   };

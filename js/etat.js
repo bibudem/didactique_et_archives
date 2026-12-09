@@ -111,9 +111,8 @@
     const od = depart && E.objets.get(depart);
     noter('scénario choisi', { scenario: sc.numero, titre: s.titre, objet: depart, detail: od ? (od.titre_court || od.titre || '') : '' });
     reduireVideo();
-    // nouveau scénario : « Éléments » et « Source » activés par défaut; ils le restent d'une image à l'autre, jusqu'à ce qu'on
-    // les désactive (9 décembre 2026)
-    scene.dataset.elements = 'oui';
+    // nouveau scénario : « Source » activé par défaut; il le reste d'une image à l'autre, jusqu'à ce qu'on le désactive
+    // (9 décembre 2026)
     E.niveau = '2';
     boiteAGauche(false);   // le titre seul, à droite, jusqu'à ce que l'entrée prenne sa taille
     fermerObjet();
@@ -169,7 +168,9 @@
                           credit: s.credit, creditCourt: s.credit_court, absente: nom + ' du scénario : à venir' });
       if (E.vue === 'B' && s.video) {
         Mur.video.lecture();   // la vidéo du scénario démarre aussitôt
-        agrandirVideo();       // en plus grand pendant 20 secondes
+        /* en grand jusqu'au premier choix, sauf s'il y a une carte de départ (9 décembre 2026) : sans les boutons des zones
+           dans la rangée, la vidéo en grand cacherait la seule image à toucher */
+        if (!(parcours && parcours.depart)) agrandirVideo();
       }
     }
     Mur.pile.charger({ objets: E.objets, titre: s.titre, parcours, vide, main: true });
@@ -182,11 +183,13 @@
     document.dispatchEvent(new CustomEvent('mur:scenario'));   // mode édition (js/edition.js)
   }
 
-  function agrandirEntree() { scene.classList.add('entree-grande'); boiteAGauche(false); }
+  // un seul jeu de points à la fois : ceux de l'image au premier plan (l'objet en grand, sinon la carte du dessus; css/mur.css)
+  function agrandirEntree() { scene.classList.add('entree-grande'); boiteAGauche(false); if (Mur.entree.montrer) Mur.entree.montrer(); majRangee(); }
   function reduireEntree() {
     if (!scene.classList.contains('entree-grande')) return;
     scene.classList.remove('entree-grande');
     if (E.base === 'B') boiteAGauche(true);
+    majRangee();
     noter('objet réduit');
   }
 
@@ -605,10 +608,6 @@
 
   /* Rangée de commandes (9 décembre 2026) : en bas à gauche, à droite du menu du coin, toujours au même endroit; rien
      d'autre à toucher dans la page, à part les images et le fil des choix. Son contenu suit l'état :
-     - « Éléments » : affiche les points numérotés de la carte du dessus et, dans la rangée, un bouton par point, avec le
-       même numéro et le libellé (sinon, les zones de l'entrée). Une zone sans source liée (droits à confirmer, par
-       exemple) n'apparaît pas. On repère le point sur l'image, puis on touche son numéro, à portée de main. Activé par
-       défaut, il le reste d'une image à l'autre; le désactiver dégage l'image;
      - flèches de la pile (cartes précédentes et suivantes), plein écran de la carte du dessus;
      - « Source » (deuxième niveau de la notice) et « Suite » (la suite de la notice, si elle dépasse). */
   function majRangee() {
@@ -618,27 +617,10 @@
     const actif = E.base === 'B' && E.vue === 'B' && !!s && !(s.entree && s.entree.type === 'carte-interactive');
     r.hidden = !actif;
     if (!actif) return;
-    const zones = $('rangee-elements');
-    zones.textContent = '';
+    /* boutons des zones et « Éléments » retirés (9 décembre 2026) : ils doublaient les points de
+       l'image et la constellation. Les choix se font sur l'image (vignettes) ou dans la constellation (même vignette). */
     const courante = Mur.pile.courante;
-    // numéros : ceux des points de l'image (carte du dessus : dans l'ordre; entrée : rang du point dans scenario-N.json)
-    let liste = courante ? Mur.pile.liens(courante).map((z, i) => ({ libelle: z.libelle, objet: z.vers, n: i + 1 })) : [];
-    if (!liste.length && Mur.entree.def) liste = (Mur.entree.def.points || []).map((p, i) => ({ libelle: p.libelle, objet: p.objet, n: i + 1 }));
-    liste = liste.filter(z => z.objet && E.objets.has(z.objet));   // zones « à venir » (sans source liée) : cachées
-    const montres = scene.dataset.elements === 'oui';
-    $('btn-elements').hidden = !liste.length;
-    zones.hidden = !(montres && liste.length);
-    $('btn-elements').setAttribute('aria-pressed', montres ? 'true' : 'false');
-    for (const z of (montres ? liste : [])) {
-      const b = element('button', 'bouton zone-bouton');
-      b.type = 'button';
-      b.appendChild(element('span', 'zone-numero', String(z.n)));
-      b.appendChild(element('span', 'texte', z.libelle));
-      b.setAttribute('aria-label', z.libelle + ' : ' + Mur.pile.libelle(z.objet));
-      b.addEventListener('click', () => Mur.pile.choisir(z.objet, z.libelle));
-      zones.appendChild(b);
-    }
-    $('btn-agrandir-carte').hidden = !courante;
+    $('btn-agrandir-carte').hidden = !courante || scene.classList.contains('entree-grande');   // objet en grand : la carte est dessous
     $('video-plein-barre').hidden = !(s.video && $('bas').dataset.entree === 'video' && $('video-absente').hidden);
     const notice = scene.dataset.objet === 'oui';
     $('btn-source').hidden = !notice;
@@ -799,8 +781,10 @@
       // carte du dessus changée : sa notice s'ouvre (9 décembre 2026; auparavant, seulement si une notice était déjà ouverte)
       rappels: { notice: ouvrirObjet, agrandir: agrandirCarte, accueil: allerAccueil, scenario: revenirAuScenario,
                  choix: () => { reduireEntree(); reduireVideo(); },   // une zone est choisie : l'objet ou la vidéo de départ reprend sa taille
+                 /* carte du dessus : sa notice s'ouvre d'elle-même, mais pas celle de la carte de départ (9 décembre 2026 : on
+                    la croyait celle de la vidéo); elle s'ouvre quand on touche l'image ou qu'on choisit une première zone */
                  carte: id => {
-                   if (E.base === 'B' && (!E.courant || E.courant.id !== id) && (E.courant || !scene.classList.contains('edition'))) afficherObjet(id);
+                   if (E.base === 'B' && (!E.courant || E.courant.id !== id) && (E.courant || (!scene.classList.contains('edition') && Mur.pile.choix > 0))) afficherObjet(id);
                    majRangee();
                  } }
     });
@@ -837,11 +821,6 @@
     $('rangee-pile').append($('btn-precedente'), $('btn-suivante'));
     $('rangee-notice').prepend($('video-plein-barre'));   // plein écran de la vidéo, lui aussi dans la rangée
     $('btn-agrandir-carte').addEventListener('click', () => { if (Mur.pile.courante) agrandirCarte(Mur.pile.courante); });
-    $('btn-elements').addEventListener('click', () => {
-      scene.dataset.elements = scene.dataset.elements === 'oui' ? 'non' : 'oui';
-      noter(scene.dataset.elements === 'oui' ? 'éléments affichés' : 'éléments cachés', { objet: Mur.pile.courante || '' });
-      majRangee();
-    });
     $('btn-source').addEventListener('click', () => {
       scene.dataset.niveau = E.niveau = scene.dataset.niveau === '2' ? '1' : '2';
       $('objet-description').scrollTop = 0;
@@ -902,7 +881,16 @@
     $('btn-plein-entree').addEventListener('click', () => ouvrirPlein('entree'));
     $('btn-plein-video').addEventListener('click', () => videoPleinEcran(!scene.classList.contains('video-plein')));
     Mur.entree.init({ elements: { hote: $('entree-hote') },
-                      rappels: { repere: (id, libelle) => { if (E.base === 'B') Mur.pile.choisir(id, libelle); } } });
+                      rappels: { repere: (id, libelle) => { if (E.base === 'B') Mur.pile.choisir(id, libelle); },
+                                 objets: () => E.objets,   // vignettes des points (js/pile.js)
+                                 // objet réduit, touché sans glisser : il revient en grand, avec ses points; à droite, le titre et
+                                 // la question du scénario, comme au départ (la notice de la carte du dessus se ferme)
+                                 toucher: () => {
+                                   if (E.base !== 'B' || !E.entree || scene.classList.contains('entree-grande') || scene.classList.contains('edition')) return;
+                                   fermerObjet();
+                                   agrandirEntree();
+                                   noter('objet agrandi');
+                                 } } });
     $('btn-fermer').addEventListener('click', fermerPlein);
     $('btn-reinitialiser').addEventListener('click', reinitialiserVue);
     $('btn-zoom-plus-plein').addEventListener('click', () => zoomer(1.5));

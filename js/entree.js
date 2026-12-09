@@ -13,7 +13,8 @@
   'use strict';
   const Mur = window.Mur = window.Mur || {};
   const ORBITE_DEPART = '-45deg 80deg 85%';   // vue de face, un peu rapprochée : le modèle remplit mieux sa zone
-  const N = { el: {}, rappels: {}, def: null, modele: null, osd: null, tour: null, atteints: new Set() };
+  const N = { el: {}, rappels: {}, def: null, modele: null, osd: null, tour: null, atteints: new Set(), minuterie: null };
+  const POINTS = 5000;   // photo 360 : durée d'affichage des points, au chargement, quand l'objet revient en grand, puis après un toucher
 
   function init(o) { N.el = o.elements; N.rappels = o.rappels; }   // elements : { hote }
 
@@ -33,19 +34,24 @@
     if (N.modele) { N.modele.remove(); N.modele = null; }
     if (N.osd) { N.osd.destroy(); N.osd = null; }
     N.tour = null;
+    N.tourDiv = null;
+    clearTimeout(N.minuterie);
     N.el.hote.textContent = '';
     N.el.hote.hidden = true;
     N.def = null;
     N.atteints = new Set();
   }
 
+  /* Point de l'entrée : vignette ronde de l'objet où il mène (9 décembre 2026, à la place du numéro); le numéro reste
+     seulement si l'objet n'a pas d'image */
   function pastille(i, classe) {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = classe;
-    b.textContent = String(i + 1);
     b.dataset.indice = i;
     const p = N.def.points[i];
+    if (p.objet && Mur.pile && Mur.pile.poserVignette && N.rappels.objets) Mur.pile.poserVignette(b, p.objet, N.rappels.objets());
+    else b.textContent = String(i + 1);
     b.setAttribute('aria-label', 'Repère ' + (i + 1) + (p.libelle ? ' : ' + p.libelle : ''));
     return b;
   }
@@ -144,6 +150,19 @@
     if (window.ResizeObserver) new ResizeObserver(placer).observe(div);
     const vueVisible = v => points.forEach(([b, p]) => b.classList.toggle('vue-active', v != null && (p.vue || 0) === v));
     vueVisible(0);
+    N.tourDiv = div;
+    montrer();
+    /* toucher sans glisser : l'objet revient en grand s'il était réduit (js/etat.js), et ses points s'affichent de nouveau;
+       un seul jeu de points à la fois : ceux de l'image au premier plan */
+    let x0 = null;
+    div.addEventListener('pointerdown', e => { x0 = e.clientX; });
+    div.addEventListener('pointerup', e => {
+      if (x0 == null) return;
+      const tape = Math.abs(e.clientX - x0) <= 8;
+      x0 = null;
+      if (tape && N.rappels.toucher) N.rappels.toucher();
+      montrer();
+    });
     if (vues.length < 2) return;
     const invite = document.createElement('span');
     invite.className = 'tour-invite';
@@ -178,6 +197,15 @@
     };
     div.addEventListener('pointerup', fin);
     div.addEventListener('pointercancel', fin);
+  }
+
+  // Photo 360 : les points de la vue s'affichent 5 secondes, puis s'effacent (ils ne masquent pas l'objet)
+  function montrer() {
+    const div = N.tourDiv;
+    if (!div) return;
+    div.classList.add('montre');
+    clearTimeout(N.minuterie);
+    N.minuterie = setTimeout(() => div.classList.remove('montre'), POINTS);
   }
 
   // Point touché : l'entrée se centre sur le point, et la carte de l'objet lié se pose sur la pile du parcours
@@ -216,5 +244,5 @@
     if (N.osd) N.osd.viewport.goHome();
   }
 
-  Mur.entree = { init, charger, vider, activer, reinitialiser, zoomer, points, get modele() { return N.modele; }, get active() { return !!N.def; }, get def() { return N.def; } };
+  Mur.entree = { init, charger, vider, activer, reinitialiser, zoomer, points, montrer, get modele() { return N.modele; }, get active() { return !!N.def; }, get def() { return N.def; } };
 })();

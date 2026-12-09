@@ -114,7 +114,7 @@ p { margin: 0; }
 /* Pile de cartes du parcours (js/pile.js) : image la plus grande possible, 1 à 3 éléments à toucher; jusqu'à cinq cartes
    précédentes s'étalent en désordre autour de la carte du dessus (places et angles posés par js/pile.js); flèches de part
    et d'autre de la carte du dessus (placées par js/pile.js) */
-#scenario { --decalage: 48px; --point: var(--bouton); }   /* lus par js/pile.js : décalage des cartes, points des éléments */
+#scenario { --decalage: 48px; --point: calc(var(--bouton) * 1.5); }   /* décalage des cartes; taille des points des éléments (vignettes rondes, 9 décembre 2026) */
 #pile { position: absolute; z-index: 2; left: var(--marge); right: var(--marge); top: calc(var(--t) * 3.4); bottom: var(--marge); pointer-events: none; }   /* au-dessus du modèle 3D agrandi (scénario 2) */
 #pile .carte-pile { pointer-events: auto; }
 #pile, .fleche { transition: opacity 0.6s, visibility 0.6s; }
@@ -321,6 +321,11 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
 #video-hote video { object-fit: contain; background: #000; }
 #video-hote .youtube, #video-hote .youtube iframe, #video-hote .youtube .voile { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 #video-hote .youtube { background: #000; }   /* vidéo YouTube (js/video.js) : le voile capte les touchers */
+/* lecteur de l'ONF (js/video.js, LecteurIntegre; 9 décembre 2026) : il a son titre et ses commandes. Rien de la page ne
+   s'y superpose : ni notre titre, ni la rangée, ni la source en filigrane, qui prennent la bande du bas, sous le lecteur. */
+#video-hote .youtube.integre { bottom: calc(2 * var(--marge) + var(--bouton)); height: auto; }
+#video-bloc:has(.integre) #video-titre { display: none; }
+#video-bloc:has(.integre) .filigrane, .e169 #video-bloc:has(.integre) .filigrane { bottom: var(--marge); }
 /* pastille de lecture sur la vidéo : même taille et même gris que les autres boutons */
 .lecture-video {
   position: absolute; left: 50%; top: 50%; z-index: 2; width: var(--bouton); height: var(--bouton); transform: translate(-50%, -50%);
@@ -752,7 +757,7 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
   #ouverture-titre.visible #ouverture-fr::after { width: 100%; }
 }
 #ouverture-commandes { position: absolute; right: calc(2 * var(--marge)); bottom: 220px; z-index: 3; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); }
-#btn-ouverture-pause[hidden], #btn-ouverture-pause[hidden] + .separateur { display: none; }
+#btn-ouverture-pause[hidden], #btn-ouverture-pause[hidden] + .separateur, #btn-ouverture-son[hidden] { display: none; }
 #btn-ouverture-pause .lecture, #btn-ouverture-pause.en-pause .pause { display: none; }
 #btn-ouverture-pause.en-pause .lecture { display: inline; fill: currentColor; stroke: none; }
 #ouverture .lecture-video { z-index: 3; top: 59%; }   /* au centre de la vidéo */
@@ -799,14 +804,17 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 .rangee-groupe:empty, .rangee-groupe:not(:has(> :not([hidden]))) { display: none; }
 #rangee .bouton, #rangee .icone.seule { box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5); }
 #rangee .fleche { position: static; }   /* flèches de la pile : dans la rangée (js/pile.js ne fait plus que les montrer) */
-/* « Éléments » : les points de la carte du dessus, numérotés, restent affichés; leurs boutons, avec le même numéro, dans la rangée */
-#btn-elements[aria-pressed="true"] { color: #0f0f0f; background: var(--texte); }
-#scene[data-elements="oui"] .carte-pile[data-rang="0"] .zone { visibility: visible; opacity: 1; }
-#scene[data-elements="oui"] .carte-pile[data-rang="0"] .main-toucher { opacity: 0; visibility: hidden; }
-.zone-point { display: flex; align-items: center; justify-content: center; font-weight: 600; color: #fff; }   /* numéro du point */
-.zone-bouton { display: inline-flex; align-items: center; gap: 0.5em; padding-left: 0.4em; }
-.zone-bouton .zone-numero { flex: none; width: 1.6em; height: 1.6em; border-radius: 50%; border: 0.14em solid rgba(255, 255, 255, 0.85);
-  display: grid; place-items: center; font-size: 0.9em; font-weight: 600; }   /* comme le point numéroté sur l'image */
+/* Vignettes rondes (9 décembre 2026) : le point d'un élément montre l'objet où il mène, à la place
+   d'un numéro; la même vignette marque ce choix dans la constellation (js/pile.js). Un seul jeu de points à la fois : ceux
+   de l'image au premier plan (l'objet de départ tant qu'il est en grand, sinon la carte du dessus); ils s'affichent
+   5 secondes à l'arrivée de l'image, puis au toucher. */
+.zone-point.avec-vignette, .point-entree.avec-vignette, .branche .point.avec-vignette { overflow: hidden; }
+.zone-point img, .point-entree img, .branche .point img { display: none; }
+.zone-point.avec-vignette img, .point-entree.avec-vignette img, .branche .point.avec-vignette img {
+  display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; pointer-events: none; }
+.entree-tour .point-tour { width: var(--point, calc(var(--bouton) * 1.5)); height: var(--point, calc(var(--bouton) * 1.5)); }
+.branche.suite .point { width: var(--bouton); height: var(--bouton); }   /* choix de la carte du dessus : assez grand pour reconnaître la vignette */
+#scene.entree-grande .carte-pile .zone { visibility: hidden; opacity: 0; }
 #btn-source[aria-pressed="true"] { color: #0f0f0f; background: var(--texte); }
 #scene.video-plein #rangee, #bas:has(#parcours-panneau:not([hidden])) #rangee { visibility: hidden; }
 .carte-actions { display: none; }   /* plein écran de la carte : dans la rangée */
@@ -859,9 +867,9 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 #scene.e169.entree-grande #bas[data-entree="photo360"] #video-bloc { width: 1400px; height: 1080px; }
 #scene.entree-grande .entree-tour img { object-position: 50% 50%; }
 #scene.entree-grande #pastilles { opacity: 0; visibility: hidden; }
-/* points de la photo 360 : sur leur vue, quand « Éléments » est activé */
+/* points de la photo 360 : sur leur vue, tant que l'objet est en grand; 5 secondes à son arrivée, puis au toucher (js/entree.js) */
 .entree-tour .point-tour { position: absolute; z-index: 2; transform: translate(-50%, -50%); display: none; opacity: 1; }
-#scene[data-elements="oui"] .entree-tour:not(.tourne) .point-tour.vue-active { display: flex; }
+#scene.entree-grande .entree-tour.montre:not(.tourne) .point-tour.vue-active, #scene.edition .entree-tour .point-tour.vue-active { display: flex; }
 #objet-description .indicatif { font-size: calc(var(--taille-texte) * 0.85); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--discret); }
 /* pendant que l'objet est en grand : le titre et la question dans le carré de droite, sans déborder sous l'objet */
 #scene.entree-grande #question-scenario { display: block; }

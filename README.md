@@ -24,17 +24,22 @@ Une personne choisit un scénario, puis construit un parcours en touchant des im
 
 Principes du parcours :
 
-- tout ce qui se touche est regroupé en bas à gauche, dans une rangée à droite du menu du coin : zones de la source, flèches de la pile, plein écran, « Source » de la notice; l'enseignant n'a pas à se déplacer;
-- la notice de la carte du dessus s'ouvre d'elle-même : le texte pédagogique, puis, avec « Source », la contextualisation, le crédit complet, la notice et les mots-clés;
-- « Éléments » et « Source » sont activés par défaut et le restent d'une image à l'autre; les désactiver dégage l'image ou la notice;
-- « Éléments », dans la rangée, affiche les points numérotés de l'image et, dans la rangée, un bouton par point, avec le même numéro et le libellé : on repère le point sur l'image, puis on touche son numéro; toucher une zone pose l'image liée sur la pile; une zone sans source liée (droits à confirmer, par exemple) n'apparaît pas;
+- les commandes sont regroupées en bas à gauche, dans une rangée à droite du menu du coin : flèches de la pile, plein écran, « Source » de la notice; l'enseignant n'a pas à se déplacer;
+- chaque zone d'une image est un point en vignette ronde, qui montre l'objet où elle mène; la même vignette marque ce choix dans la ligne du temps. Toucher l'une ou l'autre pose l'image liée sur la pile. Une zone sans source liée (droits à confirmer, par exemple) n'apparaît pas;
+- un seul jeu de vignettes à la fois : celles de l'image au premier plan (l'objet de départ tant qu'il est en grand, sinon la carte du dessus). Elles s'affichent 5 secondes à l'arrivée de l'image, puis s'effacent pour dégager l'image; toucher l'image les affiche de nouveau;
+- la notice de la carte du dessus s'ouvre d'elle-même dès le premier choix (la carte de départ : quand on la touche) : le texte pédagogique, puis, avec « Source », la contextualisation, le crédit complet, la notice et les mots-clés;
+- « Source » est activé par défaut et le reste d'une image à l'autre; le désactiver dégage la notice;
 - une image ne revient jamais deux fois dans le même fil;
 - les flèches de la pile ramènent aux cartes précédentes; un nouveau choix remplace les cartes qui suivaient;
 - la ligne du temps montre le fil des choix et les chemins possibles.
 
 Scénarios : la structure suit le gabarit des sources des scénarios; pour essayer la maquette, le contenu est à titre indicatif, avec des objets du domaine public ou dont l'utilisation est autorisée, et des textes pédagogiques marqués « Texte indicatif ». Au scénario 1, un parcours dans les gravures de Parry (1824) et les illustrations de Peary (1894); au scénario 2, une photo 360 (poupée 5.25, Collection ethnographique) comme objet de départ, avec trois zones liées à des sources indicatives; au scénario 3, la carte interactive.
 
-Au départ d'un scénario qui commence par un objet, l'objet s'affiche en grand, avec ses points numérotés; dès qu'une zone est choisie, il reprend sa taille et les images de la pile prennent la place.
+Au départ d'un scénario qui commence par un objet, l'objet s'affiche en grand, avec ses vignettes; dès qu'une zone est choisie, il reprend sa taille et les images de la pile prennent la place. Toucher l'objet réduit le ramène en grand, avec ses vignettes. La vidéo d'un scénario s'affiche en grand de la même façon, sauf s'il a une carte de départ (scénario 1) : elle cacherait la seule image à toucher.
+
+Vidéos insérées : le lecteur de l'ONF garde son titre et ses commandes; la rangée et la source en filigrane prennent une bande sous le lecteur. La vidéo d'ouverture démarre avec le son si le navigateur le permet; sinon, sans le son, et « Activer le son » (haut-parleur barré, à gauche de la pause) ou un toucher sur la vidéo le rend. Sans un geste de la personne, Chrome peut refuser le son ([politique de lecture automatique](https://developer.chrome.com/blog/autoplay)); au mur, un navigateur géré peut l'autoriser pour le site (par exemple, la stratégie [AutoplayAllowlist](https://learn.microsoft.com/en-ie/deployedge/microsoft-edge-browser-policies/autoplayallowlist) de Microsoft Edge).
+
+Carte interactive (scénario 3) : « Couches » ajoute les thèmes à la rangée; un thème ouvre ses couches à cocher dans un panneau, que le X, en haut à droite, ferme. « Réinitialiser » s'affiche dès qu'une couche a changé : toutes les couches de tous les thèmes reviennent à l'état d'ouverture de la carte.
 
 ## Utilisation
 

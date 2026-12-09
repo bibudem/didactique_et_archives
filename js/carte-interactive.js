@@ -7,7 +7,10 @@
      « Sources », « Couches ». Rien d'autre à toucher ailleurs (l'échelle, en bas à droite, se lit seulement).
    - Légende par parties (dévoilement progressif) : « Couches » ajoute les thèmes à la rangée (la pastille compte les
      couches affichées); un thème ouvre, au-dessus de la rangée, ses couches à cocher; une couche cochée ajoute ses classes,
-     en colonnes. Le panneau prend la place de son contenu, sans dépasser le tiers du bas de l'écran.
+     en colonnes. Le panneau prend la place de son contenu, sans dépasser le tiers du bas de l'écran; un X, en haut à
+     droite, le ferme.
+   - « Réinitialiser », à droite des thèmes, quand une couche a changé : toutes les couches de tous les thèmes reviennent
+     à l'état d'ouverture de la carte (celui que donne son fichier index.html).
    - Thème sombre de la page; le fond de carte (OpenStreetMap) n'est pas une couche à cocher. */
 (function () {
   'use strict';
@@ -55,6 +58,11 @@
 .mur-bloc td { padding: 0; }
 .mur-bloc td img, .mur-bloc td svg { display: block; max-height: calc(var(--b) * .45); background: #e9e9e9; border-radius: 3px; padding: 1px; }
 .mur-bloc a { color: var(--lien); }
+.mur-fermer { flex: none; align-self: flex-start; display: grid; place-items: center; width: calc(var(--b) * .8); height: calc(var(--b) * .8);
+  margin: calc(var(--b) * .06) calc(var(--b) * -.2) 0 calc(var(--b) * -.1); padding: 0; border: 0; border-radius: 50%; background: none; color: var(--texte); cursor: pointer; touch-action: manipulation; }
+.mur-fermer:hover, .mur-fermer:active { background: var(--filet); }
+.mur-fermer svg { width: calc(var(--b) * .46); height: calc(var(--b) * .46); }
+.mur-bouton[hidden] { display: none !important; }
 `;
 
   function element(doc, tag, classe, html) {
@@ -113,7 +121,12 @@
     btn.setAttribute('aria-expanded', 'false');
     const themes = element(doc, 'div', 'mur-themes');
     themes.hidden = true;
-    barre.append(btn, themes);
+    const reinit = element(doc, 'button', 'mur-bouton mur-reinitialiser',
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span>Réinitialiser</span>');
+    reinit.type = 'button';
+    reinit.hidden = true;
+    reinit.setAttribute('aria-label', 'Réinitialiser les couches de tous les thèmes');
+    barre.append(btn, themes, reinit);
     mc.appendChild(barre);
     const panneau = element(doc, 'div', 'mur-panneau');
     panneau.hidden = true;
@@ -125,7 +138,14 @@
     const compter = g => (g.children || []).filter(c => c.layer && map.hasLayer(c.layer)).length;
     const boutons = [];
     let choisi = null;
-    const majComptes = () => boutons.forEach(([x, g]) => { const k = compter(g); const s = x.querySelector('.mur-compte'); s.textContent = k; s.hidden = !k; });
+    // état d'ouverture de la carte : les couches que son index.html affiche au chargement (pour « Réinitialiser »)
+    const depart = new Map();
+    for (const g of w.overlaysTree) for (const c of g.children || []) if (c.layer) depart.set(c.layer, map.hasLayer(c.layer));
+    const change = () => [...depart].some(([l, ouverte]) => map.hasLayer(l) !== ouverte);
+    const majComptes = () => {
+      boutons.forEach(([x, g]) => { const k = compter(g); const s = x.querySelector('.mur-compte'); s.textContent = k; s.hidden = !k; });
+      reinit.hidden = themes.hidden || !change();
+    };
     // rangées des classes : la hauteur que laisse le panneau, en rangées de 0,52 bouton
     const rangs = () => {
       const max = parseFloat(w.getComputedStyle(panneau).maxHeight) || 280;
@@ -155,9 +175,19 @@
         }
         cb.addEventListener('change', () => { if (cb.checked) map.addLayer(c.layer); else map.removeLayer(c.layer); majComptes(); afficher(); });
       }
-      panneau.append(couches, classes);
+      const fermer = element(doc, 'button', 'mur-fermer',
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>');
+      fermer.type = 'button';
+      fermer.setAttribute('aria-label', 'Fermer le panneau');
+      fermer.addEventListener('click', () => { choisi = null; boutons.forEach(([y]) => y.setAttribute('aria-pressed', 'false')); afficher(); });
+      panneau.append(couches, classes, fermer);
       rangs();
     };
+    reinit.addEventListener('click', () => {
+      depart.forEach((ouverte, l) => { if (ouverte && !map.hasLayer(l)) map.addLayer(l); else if (!ouverte && map.hasLayer(l)) map.removeLayer(l); });
+      majComptes();
+      afficher();
+    });
     for (const g of w.overlaysTree) {
       const nom = texte(g.label);
       if (/fond de carte/i.test(nom)) continue;   // OpenStreetMap : toujours affiché
@@ -179,6 +209,7 @@
       btn.setAttribute('aria-expanded', String(!themes.hidden));
       btn.querySelector('span').textContent = themes.hidden ? 'Couches' : 'Fermer';
       if (themes.hidden) { choisi = null; boutons.forEach(([y]) => y.setAttribute('aria-pressed', 'false')); afficher(); }
+      majComptes();
     });
   }
 

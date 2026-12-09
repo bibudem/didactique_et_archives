@@ -65,6 +65,10 @@
       this.t = 0; this.joueur = null; this.pret = false; this.detruit = false; this.minuterie = null;
       this.boucle = !!source.boucle;
       this.sourdine = this.boucle || !!source.sourdine;   // sans le son au départ (lecture automatique permise); muted = false le rend
+      /* son si permis (vidéo d'ouverture, 9 décembre 2026) : la lecture part avec le son; si le navigateur la refuse sans un
+         geste de la personne (https://developer.chrome.com/blog/autoplay), elle repart sans le son après 1,5 seconde, et
+         « volumechange » l'annonce (js/ouverture.js affiche alors « Activer le son ») */
+      this.sonSiPermis = !!source.sonSiPermis;
       this.lireDesQuePret = this.boucle;
       this.racine = document.createElement('div');
       this.racine.className = 'youtube';
@@ -127,6 +131,15 @@
       else if (this.joueur.unMute) this.joueur.unMute();   // vidéo du scénario : avec le son
       this.majDuree();
       if (this.lireDesQuePret) this.joueur.playVideo();
+      if (this.sonSiPermis && !this.sourdine) {
+        setTimeout(() => {
+          if (this.detruit || !this.paused || !this.lireDesQuePret) return;
+          this.sourdine = true;
+          this.joueur.mute();
+          this.joueur.playVideo();
+          this.envoyer('volumechange');
+        }, 1500);
+      }
     }
     majDuree() {
       const d = this.joueur && this.joueur.getDuration ? this.joueur.getDuration() : 0;
@@ -142,6 +155,8 @@
     surEtat(etat) {   // -1 non démarrée, 0 terminée, 1 en lecture, 2 en pause, 3 en mémoire tampon, 5 prête
       if (etat === 1) {
         this.paused = false; this.ended = false;
+        // le lecteur de YouTube peut couper le son de lui-même pour pouvoir partir : on le suit
+        if (!this.sourdine && this.joueur.isMuted && this.joueur.isMuted()) { this.sourdine = true; this.envoyer('volumechange'); }
         if (!this.minuterie) this.minuterie = setInterval(() => this.lire(), 250);
         this.lire();
         this.envoyer('play');
