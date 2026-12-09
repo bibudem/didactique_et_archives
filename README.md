@@ -77,7 +77,7 @@ Avec `?parcours=1`, la page note chaque geste et son heure dans le navigateur de
 | `donnees/objets.json` | Objets : identifiant (lien permanent), manifeste IIIF ou image du site, vues de la photo 360 (`vues_360`), titre court, texte pédagogique (`texte_pedagogique`), contextualisation, thèmes, mots-clés, crédits |
 | `donnees/scenarios.json` | Thème, vidéo d'ouverture et liste des trois scénarios |
 | `donnees/scenario-N.json` | Parcours d'un scénario : entrée (`video`, `modele3d`, `image`, `photo360` ou `carte-interactive`), zones de l'objet de départ (`points`), image de départ, éléments de chaque image (`x`, `y`, `libelle`, `vers`), question |
-| `donnees/carte-interactive/` | Carte interactive du scénario 3 (exportation qgis2web), affichée telle quelle dans un cadre |
+| `donnees/carte-interactive/` | Carte interactive du scénario 3 (exportation qgis2web), avec ses propres bibliothèques; affichée dans un cadre, où la page ajoute ses styles et sa légende sans modifier aucun de ses fichiers |
 
 Les notices sont lues dans les manifestes IIIF (API Présentation 2.x) des Collections spéciales. Seuls les objets du domaine public ou dont l'utilisation est autorisée apparaissent dans `donnees/`. Les médias des scénarios ne font pas partie du répertoire GitHub.
 
