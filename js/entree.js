@@ -6,7 +6,9 @@
    - la ligne du temps du bas suit le fil des choix (js/pile.js).
    Photo 360 (9 décembre 2026) : les vues d'un objet prises tout autour (« vues_360 » dans donnees/objets.json); glisser le
    doigt à l'horizontale fait tourner l'objet, d'une vue à la suivante, en fondu. Deux vues (face et dos) suffisent pour la
-   maquette; une série prise sur un plateau tournant (24 à 36 vues) donne une rotation continue, sans autre changement. */
+   maquette; une série prise sur un plateau tournant (24 à 36 vues) donne une rotation continue, sans autre changement.
+   Chaque point a sa vue (« vue », 0 pour la première) et sa place sur l'image de cette vue (x, y, en fraction); il ne
+   s'affiche que sur sa vue, numéroté comme son bouton dans la rangée du bas, quand « Éléments » est activé. */
 (function () {
   'use strict';
   const Mur = window.Mur = window.Mur || {};
@@ -103,6 +105,7 @@
      reste jusqu'au premier glissement. */
   function chargerTour(def) {
     const vues = (def.vues || []).filter(Boolean);
+    const points = [];   // [bouton, point] : points de la photo 360, placés sur l'image de leur vue
     const div = document.createElement('div');
     div.className = 'entree-tour';
     div.setAttribute('role', 'img');
@@ -118,6 +121,29 @@
       return img;
     });
     N.el.hote.appendChild(div);
+    (def.points || []).forEach((p, i) => {
+      if (p.x == null || !p.objet) return;
+      const b = pastille(i, 'point-entree point-tour');
+      b.addEventListener('click', e => { e.stopPropagation(); activer(i); });
+      b.addEventListener('pointerdown', e => e.stopPropagation());   // toucher un point ne fait pas tourner l'objet
+      div.appendChild(b);
+      points.push([b, p]);
+    });
+    // place d'un point : l'image est contenue dans son cadre (object-fit: contain), selon object-position
+    const placer = () => {
+      const img = imgs[0];
+      if (!img || !img.naturalWidth) return;
+      const cs = getComputedStyle(img);
+      const L = img.clientWidth, H = img.clientHeight, k = Math.min(L / img.naturalWidth, H / img.naturalHeight);
+      const l = img.naturalWidth * k, h = img.naturalHeight * k;
+      const [px, py] = cs.objectPosition.split(' ').map(v => parseFloat(v) / 100);
+      const x0 = img.offsetLeft + (L - l) * (isNaN(px) ? 0.5 : px), y0 = img.offsetTop + (H - h) * (isNaN(py) ? 0.5 : py);
+      points.forEach(([b, p]) => { b.style.left = (x0 + p.x * l) + 'px'; b.style.top = (y0 + p.y * h) + 'px'; });
+    };
+    if (imgs[0]) imgs[0].addEventListener('load', placer);
+    if (window.ResizeObserver) new ResizeObserver(placer).observe(div);
+    const vueVisible = v => points.forEach(([b, p]) => b.classList.toggle('vue-active', v != null && (p.vue || 0) === v));
+    vueVisible(0);
     if (vues.length < 2) return;
     const invite = document.createElement('span');
     invite.className = 'tour-invite';
@@ -133,6 +159,7 @@
       T.depart = T.p; T.x0 = e.clientX;
       div.setPointerCapture(e.pointerId);
       div.classList.add('tourne');
+      vueVisible(null);   // pendant la rotation, aucun point
     });
     div.addEventListener('pointermove', e => {
       if (T.depart == null) return;
@@ -147,6 +174,7 @@
       div.classList.remove('tourne');
       T.p = Math.round(T.p);   // la vue la plus proche, nette
       afficher();
+      vueVisible(((T.p % n) + n) % n);
     };
     div.addEventListener('pointerup', fin);
     div.addEventListener('pointercancel', fin);

@@ -32,7 +32,9 @@ Principes du parcours :
 - les flèches de la pile ramènent aux cartes précédentes; un nouveau choix remplace les cartes qui suivaient;
 - la ligne du temps montre le fil des choix et les chemins possibles.
 
-Scénarios : le contenu suit le gabarit des sources des scénarios. Au scénario 2, l'objet de départ est une photo 360 indicative (poupée 5.25, Collection ethnographique) et le parcours est partiel, à titre indicatif; au scénario 1, le parcours est à venir; au scénario 3, la carte interactive.
+Scénarios : la structure suit le gabarit des sources des scénarios; pour essayer la maquette, le contenu est à titre indicatif, avec des objets du domaine public ou dont l'utilisation est autorisée, et des textes pédagogiques marqués « Texte indicatif ». Au scénario 1, un parcours dans les gravures de Parry (1824) et les illustrations de Peary (1894); au scénario 2, une photo 360 (poupée 5.25, Collection ethnographique) comme objet de départ, avec trois zones liées à des sources indicatives; au scénario 3, la carte interactive.
+
+Au départ d'un scénario qui commence par un objet, l'objet s'affiche en grand, avec ses points numérotés; dès qu'une zone est choisie, il reprend sa taille et les images de la pile prennent la place.
 
 ## Utilisation
 

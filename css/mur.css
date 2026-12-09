@@ -849,4 +849,19 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
    et la place libérée agrandit les images de la pile. En 16:9, la notice a 520 px de large. */
 #objet-image { display: none; }
 .e169 #objet-description { padding: 16px 20px; }
-#pile-vide { font-size: var(--taille-sous-titre); }   /* au départ : où commencer (« Choisir une piste… »), bien lisible */
+
+/* ---------- Objet de départ en grand (9 décembre 2026) : jusqu'au premier choix, la photo 360 occupe la gauche de l'écran,
+   sur toute la hauteur (16:9 : 1 400 × 1 080 px; au mur : 3 × 3 écrans); le titre et la question restent à droite. Une
+   zone choisie (point ou bouton) la ramène à sa taille et la pile prend la place (js/etat.js). Ni la vidéo ni la carte
+   interactive ne sont touchées. ---------- */
+#scene.entree-grande #bas[data-entree="photo360"] #video-bloc { width: 300%; height: 300%; z-index: 6; }
+#scene.e169.entree-grande #bas[data-entree="photo360"] #video-bloc { width: 1400px; height: 1080px; }
+#scene.entree-grande .entree-tour img { object-position: 50% 50%; }
+#scene.entree-grande #pastilles { opacity: 0; visibility: hidden; }
+/* points de la photo 360 : sur leur vue, quand « Éléments » est activé */
+.entree-tour .point-tour { position: absolute; z-index: 2; transform: translate(-50%, -50%); display: none; opacity: 1; }
+#scene[data-elements="oui"] .entree-tour:not(.tourne) .point-tour.vue-active { display: flex; }
+#objet-description .indicatif { font-size: calc(var(--taille-texte) * 0.85); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--discret); }
+/* pendant que l'objet est en grand : le titre et la question dans le carré de droite, sans déborder sous l'objet */
+#scene.entree-grande #question-scenario { display: block; }
+#scene.e169.entree-grande #theme { margin: 0 -40px; padding: 0.45em 40px; }

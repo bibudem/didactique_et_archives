@@ -14,7 +14,7 @@
     "description": "Poupée en peau de phoque à tête en bois. Kugaaruk (Pelly Bay), Nunavut.",
     "dimensions": "H. 38 cm × l. 17 cm",
     "source": "Collection ethnographique, Université de Montréal, 5.25",
-    "texte_pedagogique": null,
+    "texte_pedagogique": "Cette poupée est faite de peau de phoque, avec une tête en bois. Comme le traîneau jouet, c'est un jouet d'enfant recueilli à Kugaaruk. Observe ses vêtements : de quoi sont-ils faits? À quoi servent-ils dans le froid?",
     "contextualisation": "Objet netsilingmiut (Inuit de Netsilik), de Kugaaruk (Pelly Bay), au Nunavut. Il fait partie des objets commandés ou collectés entre 1962 et 1965 par Asen Balikci pendant le tournage des films The Netsilik Eskimos, qui reconstituent le mode de vie des Inuit avant leur sédentarisation. À titre indicatif : le traîneau jouet 40.1 prendra cette place.",
     "themes": [
       "Vêtements et traitement des peaux"
@@ -34,7 +34,8 @@
       "culture inuit"
     ],
     "credit": "*Poupée* (*doll*) [objet]. Netsilingmiut, Kugaaruk (Pelly Bay), Nunavut, 20e siècle. Recueilli par Asen Balikci. Collection ethnographique, Université de Montréal, 5.25.",
-    "credit_court": "Netsilingmiut, Kugaaruk · Collection ethnographique UdeM"
+    "credit_court": "Netsilingmiut, Kugaaruk · Collection ethnographique UdeM",
+    "texte_indicatif": true
   },
   {
     "id": "20.500.14927/23239",
@@ -69,7 +70,10 @@
       "Arctique"
     ],
     "credit": "Parry, W. E. (1824). *Journal of a second voyage for the discovery...* (p. 358) [gravure]. Collections spéciales, Bibliothèques de l'Université de Montréal. [hdl.handle.net/20.500.14927/23239](https://hdl.handle.net/20.500.14927/23239).",
-    "credit_court": "Parry, 1824 · Collections spéciales UdeM"
+    "credit_court": "Parry, 1824 · Collections spéciales UdeM",
+    "texte_pedagogique": "Une maison de glace et un chien attelé, en 1824. Pourquoi construire une maison avec de la glace ou de la neige? À quoi sert le chien?",
+    "texte_indicatif": true,
+    "contextualisation": "Gravure du journal de voyage de l'explorateur W. E. Parry (1824) : un regard extérieur."
   },
   {
     "id": "20.500.14927/23240",
@@ -104,7 +108,10 @@
       "neige"
     ],
     "credit": "Parry, W. E. (1824). *Journal of a second voyage for the discovery...* (p. 530) [gravure]. Collections spéciales, Bibliothèques de l'Université de Montréal. [hdl.handle.net/20.500.14927/23240](https://hdl.handle.net/20.500.14927/23240).",
-    "credit_court": "Parry, 1824 · Collections spéciales UdeM"
+    "credit_court": "Parry, 1824 · Collections spéciales UdeM",
+    "texte_pedagogique": "Des enfants dansent, vêtus de parkas de fourrure. Que nous apprend cette image sur les jeux et la vie des enfants?",
+    "texte_indicatif": true,
+    "contextualisation": "Gravure du journal de voyage de l'explorateur W. E. Parry (1824) : un regard extérieur."
   },
   {
     "id": "20.500.14927/23244",
@@ -139,7 +146,10 @@
       "baie McCormick"
     ],
     "credit": "Peary, R. E. (1894). *My arctic journal : a year among ice-fields and eskimos* (p. 166) [illustration]. Collections spéciales, Bibliothèques de l'Université de Montréal. [hdl.handle.net/20.500.14927/23244](https://hdl.handle.net/20.500.14927/23244).",
-    "credit_court": "Peary, 1894 · Collections spéciales UdeM"
+    "credit_court": "Peary, 1894 · Collections spéciales UdeM",
+    "texte_pedagogique": "Le tupiq est une tente. On voit ici une famille, son tupiq et un iceberg. En quelle saison utilise-t-on une tente plutôt qu'une maison de neige?",
+    "texte_indicatif": true,
+    "contextualisation": "Illustration de My Arctic Journal (1894), de Josephine Diebitsch Peary et Robert E. Peary : un regard extérieur."
   },
   {
     "id": "20.500.14927/23245",
@@ -175,8 +185,9 @@
     ],
     "credit": "Peary, R. E. (1894). *My arctic journal : a year among ice-fields and eskimos* (p. 144) [illustration]. Collections spéciales, Bibliothèques de l'Université de Montréal. [hdl.handle.net/20.500.14927/23245](https://hdl.handle.net/20.500.14927/23245).",
     "credit_court": "Peary, 1894 · Collections spéciales UdeM",
-    "texte_pedagogique": null,
-    "contextualisation": "Illustration « An April Journey », tirée de My Arctic Journal (1894) de Josephine Diebitsch Peary et Robert E. Peary : un regard extérieur."
+    "texte_pedagogique": "Cette illustration de 1894, « An April Journey », montre un voyage en traîneau sur la glace. Compare-la avec la gravure de 1824 : qu'est-ce qui a changé? Qu'est-ce qui est pareil?",
+    "contextualisation": "Illustration « An April Journey », tirée de My Arctic Journal (1894) de Josephine Diebitsch Peary et Robert E. Peary : un regard extérieur.",
+    "texte_indicatif": true
   },
   {
     "id": "20.500.14927/23246",
@@ -211,7 +222,10 @@
       "XIXe siècle"
     ],
     "credit": "Hall, C. F. (1879); Ellis, H.; Parry, W. E. (1824); McKeevor, T. (1819). *Lunettes de neige* [illustrations]. Collections spéciales, Bibliothèques de l'Université de Montréal. [hdl.handle.net/20.500.14927/23246](https://hdl.handle.net/20.500.14927/23246).",
-    "credit_court": "Hall, Ellis, Parry, McKeevor · Collections spéciales UdeM"
+    "credit_court": "Hall, Ellis, Parry, McKeevor · Collections spéciales UdeM",
+    "texte_pedagogique": "Le qajaq et l'umiak sont deux embarcations inuit. Observe leur taille : combien de personnes chacune peut-elle porter?",
+    "texte_indicatif": true,
+    "contextualisation": "Illustrations tirées de récits de voyageurs et d'explorateurs : un regard extérieur."
   },
   {
     "id": "20.500.14927/23247",
@@ -246,7 +260,10 @@
       "paysage arctique"
     ],
     "credit": "Parry, W. E. (1824). *Journal of a second voyage for the discovery...* (p. 270) [gravure]. Collections spéciales, Bibliothèques de l'Université de Montréal. [hdl.handle.net/20.500.14927/23247](https://hdl.handle.net/20.500.14927/23247).",
-    "credit_court": "Parry, 1824 · Collections spéciales UdeM"
+    "credit_court": "Parry, 1824 · Collections spéciales UdeM",
+    "texte_pedagogique": "Voici l'intérieur d'une maison de neige, en 1824 : une lampe, une marmite, un séchoir. À quoi sert la lampe dans la maison?",
+    "texte_indicatif": true,
+    "contextualisation": "Gravure du journal de voyage de l'explorateur W. E. Parry (1824) : un regard extérieur."
   },
   {
     "id": "20.500.14927/23248",
@@ -281,7 +298,10 @@
       "embarcation"
     ],
     "credit": "Parry, W. E. (1824). *Journal of a second voyage for the discovery...* (p. 160) [gravure]. Collections spéciales, Bibliothèques de l'Université de Montréal. [hdl.handle.net/20.500.14927/23248](https://hdl.handle.net/20.500.14927/23248).",
-    "credit_court": "Parry, 1824 · Collections spéciales UdeM"
+    "credit_court": "Parry, 1824 · Collections spéciales UdeM",
+    "texte_pedagogique": "Un chasseur harponne un phoque. Le phoque donne la nourriture, l'huile de la lampe et la peau des vêtements. Que fait-on avec chaque partie de l'animal?",
+    "texte_indicatif": true,
+    "contextualisation": "Gravure du journal de voyage de l'explorateur W. E. Parry (1824) : un regard extérieur."
   },
   {
     "id": "20.500.14927/23249",
@@ -313,7 +333,10 @@
       "chien de traîneau"
     ],
     "credit": "Parry, W. E. (1824). *Journal of a second voyage for the discovery...* (p. 274) [gravure]. Collections spéciales, Bibliothèques de l'Université de Montréal. [hdl.handle.net/20.500.14927/23249](https://hdl.handle.net/20.500.14927/23249).",
-    "credit_court": "Parry, 1824 · Collections spéciales UdeM"
+    "credit_court": "Parry, 1824 · Collections spéciales UdeM",
+    "texte_pedagogique": "En été, on vit sous la tente. Cette gravure montre des tentes, un qajaq et un chien. Qu'est-ce qui change dans la vie quotidienne entre l'hiver et l'été?",
+    "texte_indicatif": true,
+    "contextualisation": "Gravure du journal de voyage de l'explorateur W. E. Parry (1824) : un regard extérieur."
   },
   {
     "id": "20.500.14927/23250",
@@ -348,7 +371,10 @@
       "neige"
     ],
     "credit": "Parry, W. E. (1824). *Journal of a second voyage for the discovery...* (p. 172) [gravure]. Collections spéciales, Bibliothèques de l'Université de Montréal. [hdl.handle.net/20.500.14927/23250](https://hdl.handle.net/20.500.14927/23250).",
-    "credit_court": "Parry, 1824 · Collections spéciales UdeM"
+    "credit_court": "Parry, 1824 · Collections spéciales UdeM",
+    "texte_pedagogique": "Un homme porte son qajaq; une femme, un enfant et un chien l'accompagnent. Pourquoi transporter le qajaq sur la terre ferme?",
+    "texte_indicatif": true,
+    "contextualisation": "Gravure du journal de voyage de l'explorateur W. E. Parry (1824) : un regard extérieur."
   },
   {
     "id": "20.500.14927/23251",
@@ -384,7 +410,8 @@
     ],
     "credit": "Parry, W. E. (1824). *Journal of a second voyage for the discovery...* (p. 290) [gravure]. Collections spéciales, Bibliothèques de l'Université de Montréal. [hdl.handle.net/20.500.14927/23251](https://hdl.handle.net/20.500.14927/23251).",
     "credit_court": "Parry, 1824 · Collections spéciales UdeM",
-    "texte_pedagogique": null,
-    "contextualisation": "Gravure du journal de voyage de l'explorateur W. E. Parry : un regard extérieur, à comparer à l'estampe inuit de la source B."
+    "texte_pedagogique": "Cette gravure de 1824 montre des gens assis sur un traîneau tiré par des chiens. Combien de chiens vois-tu? Comment sont-ils attachés au traîneau?",
+    "contextualisation": "Gravure du journal de voyage de l'explorateur W. E. Parry : un regard extérieur, à comparer à l'estampe inuit de la source B.",
+    "texte_indicatif": true
   }
 ]

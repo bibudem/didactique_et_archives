@@ -158,8 +158,7 @@
         Mur.entree.charger({ type: s.entree.type, src: E.entree.modele || E.entree.image, titre: ent.titre, points: s.points || [] });
       }
       $('entree-commandes').hidden = s.entree.type === 'photo360';   // photo 360 : on la fait tourner du doigt; ni zoom ni plein écran
-      // pile vide au départ : chaque zone de l'entrée pose sa carte; une phrase indique où commencer
-      if (parcours && !parcours.depart) vide = 'Choisir une piste en bas à gauche : ses images s’afficheront ici.';
+      if (parcours && !parcours.depart) vide = '';   // pile vide au départ : chaque zone de l'entrée pose sa carte
     } else {
       sansEntree();
       // entrée à venir : vidéo absente, ou modèle 3D ou photographie pas encore choisis (entree.objet = null)
@@ -174,16 +173,26 @@
       }
     }
     Mur.pile.charger({ objets: E.objets, titre: s.titre, parcours, vide, main: true });
-    // sans vidéo agrandie (vidéo à venir, mode édition, tableau blanc ouvert) : la boîte passe aussitôt à gauche
-    if (!scene.classList.contains('video-grande')) boiteAGauche(true);
-    // entrée par un objet, sans carte de départ : la notice de l'objet s'ouvre (le texte pédagogique d'abord)
-    if (ent && !(parcours && parcours.depart) && !scene.classList.contains('edition')) afficherObjet(s.entree.objet);
+    /* Entrée par un objet, sans carte de départ (9 décembre 2026) : l'objet s'affiche en grand, avec le titre et la question
+       du scénario à droite; dès qu'une zone est choisie (point ou bouton), il reprend sa taille et la pile prend la place */
+    if (ent && !(parcours && parcours.depart) && !scene.classList.contains('edition')) agrandirEntree();
+    // sans vidéo ni objet agrandis (vidéo à venir, mode édition, tableau blanc ouvert) : la boîte passe aussitôt à gauche
+    if (!scene.classList.contains('video-grande') && !scene.classList.contains('entree-grande')) boiteAGauche(true);
     majRangee();
     document.dispatchEvent(new CustomEvent('mur:scenario'));   // mode édition (js/edition.js)
   }
 
+  function agrandirEntree() { scene.classList.add('entree-grande'); boiteAGauche(false); }
+  function reduireEntree() {
+    if (!scene.classList.contains('entree-grande')) return;
+    scene.classList.remove('entree-grande');
+    if (E.base === 'B') boiteAGauche(true);
+    noter('objet réduit');
+  }
+
   function sansEntree() {
     Mur.entree.vider();
+    scene.classList.remove('entree-grande');
     E.entree = null;
     $('bas').dataset.entree = scene.dataset.entree = 'video';
     $('entree-commandes').hidden = true;
@@ -541,6 +550,7 @@
     const titre = d.querySelector('.titre');
     const un = element('div', 'niveau-1');
     const texte = o.texte_pedagogique;
+    if (texte && o.texte_indicatif) un.appendChild(element('p', 'indicatif', 'Texte indicatif'));   // maquette : texte à remplacer
     un.appendChild(element('p', 'texte-pedagogique' + (texte ? '' : ' a-venir'), texte || 'Texte pédagogique à venir.'));
     const deux = element('div', 'niveau-2');
     if (o.contextualisation) deux.appendChild(element('p', 'contexte', o.contextualisation));
@@ -613,17 +623,18 @@
     const zones = $('rangee-elements');
     zones.textContent = '';
     const courante = Mur.pile.courante;
-    let liste = courante ? Mur.pile.liens(courante).map(z => ({ libelle: z.libelle, objet: z.vers })) : [];
-    if (!liste.length && Mur.entree.def) liste = (Mur.entree.def.points || []).map(p => ({ libelle: p.libelle, objet: p.objet }));
+    // numéros : ceux des points de l'image (carte du dessus : dans l'ordre; entrée : rang du point dans scenario-N.json)
+    let liste = courante ? Mur.pile.liens(courante).map((z, i) => ({ libelle: z.libelle, objet: z.vers, n: i + 1 })) : [];
+    if (!liste.length && Mur.entree.def) liste = (Mur.entree.def.points || []).map((p, i) => ({ libelle: p.libelle, objet: p.objet, n: i + 1 }));
     liste = liste.filter(z => z.objet && E.objets.has(z.objet));   // zones « à venir » (sans source liée) : cachées
     const montres = scene.dataset.elements === 'oui';
     $('btn-elements').hidden = !liste.length;
     zones.hidden = !(montres && liste.length);
     $('btn-elements').setAttribute('aria-pressed', montres ? 'true' : 'false');
-    for (const [i, z] of (montres ? liste : []).entries()) {
+    for (const z of (montres ? liste : [])) {
       const b = element('button', 'bouton zone-bouton');
       b.type = 'button';
-      b.appendChild(element('span', 'zone-numero', String(i + 1)));
+      b.appendChild(element('span', 'zone-numero', String(z.n)));
       b.appendChild(element('span', 'texte', z.libelle));
       b.setAttribute('aria-label', z.libelle + ' : ' + Mur.pile.libelle(z.objet));
       b.addEventListener('click', () => Mur.pile.choisir(z.objet, z.libelle));
@@ -790,6 +801,7 @@
       // carte du dessus changée : sa notice s'ouvre (9 décembre 2026; auparavant, seulement si une notice était déjà ouverte)
       rappels: { notice: ouvrirObjet, agrandir: agrandirCarte, accueil: allerAccueil, scenario: revenirAuScenario,
                  carte: id => {
+                   reduireEntree();   // une zone est choisie : l'objet de départ reprend sa taille
                    if (E.base === 'B' && (!E.courant || E.courant.id !== id) && (E.courant || !scene.classList.contains('edition'))) afficherObjet(id);
                    majRangee();
                  } }
