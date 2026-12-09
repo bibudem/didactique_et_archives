@@ -9,8 +9,8 @@
      couches affichées); un thème ouvre, au-dessus de la rangée, ses couches à cocher; une couche cochée ajoute ses classes,
      en colonnes. Le panneau prend la place de son contenu, sans dépasser le tiers du bas de l'écran; un X, en haut à
      droite, le ferme.
-   - « Réinitialiser », à droite des thèmes, quand une couche a changé : toutes les couches de tous les thèmes reviennent
-     à l'état d'ouverture de la carte (celui que donne son fichier index.html).
+   - « Réinitialiser », à droite des thèmes, dès qu'une couche est cochée : toutes les couches de tous les thèmes sont
+     décochées (remise à zéro); le fond de carte reste.
    - Thème sombre de la page; le fond de carte (OpenStreetMap) n'est pas une couche à cocher. */
 (function () {
   'use strict';
@@ -138,13 +138,12 @@
     const compter = g => (g.children || []).filter(c => c.layer && map.hasLayer(c.layer)).length;
     const boutons = [];
     let choisi = null;
-    // état d'ouverture de la carte : les couches que son index.html affiche au chargement (pour « Réinitialiser »)
-    const depart = new Map();
-    for (const g of w.overlaysTree) for (const c of g.children || []) if (c.layer) depart.set(c.layer, map.hasLayer(c.layer));
-    const change = () => [...depart].some(([l, ouverte]) => map.hasLayer(l) !== ouverte);
+    // toutes les couches des thèmes (pour « Réinitialiser » : remise à zéro)
+    const couchesThemes = [];
+    for (const g of w.overlaysTree) for (const c of g.children || []) if (c.layer) couchesThemes.push(c.layer);
     const majComptes = () => {
       boutons.forEach(([x, g]) => { const k = compter(g); const s = x.querySelector('.mur-compte'); s.textContent = k; s.hidden = !k; });
-      reinit.hidden = themes.hidden || !change();
+      reinit.hidden = themes.hidden || !couchesThemes.some(l => map.hasLayer(l));
     };
     // rangées des classes : la hauteur que laisse le panneau, en rangées de 0,52 bouton
     const rangs = () => {
@@ -184,7 +183,7 @@
       rangs();
     };
     reinit.addEventListener('click', () => {
-      depart.forEach((ouverte, l) => { if (ouverte && !map.hasLayer(l)) map.addLayer(l); else if (!ouverte && map.hasLayer(l)) map.removeLayer(l); });
+      couchesThemes.forEach(l => { if (map.hasLayer(l)) map.removeLayer(l); });
       majComptes();
       afficher();
     });

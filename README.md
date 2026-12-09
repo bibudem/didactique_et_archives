@@ -39,7 +39,7 @@ Au départ d'un scénario qui commence par un objet, l'objet s'affiche en grand,
 
 Vidéos insérées : le lecteur de l'ONF garde son titre et ses commandes; la rangée et la source en filigrane prennent une bande sous le lecteur. La vidéo d'ouverture démarre avec le son si le navigateur le permet; sinon, sans le son, et « Activer le son » (haut-parleur barré, à gauche de la pause) ou un toucher sur la vidéo le rend. Sans un geste de la personne, Chrome peut refuser le son ([politique de lecture automatique](https://developer.chrome.com/blog/autoplay)); au mur, un navigateur géré peut l'autoriser pour le site (par exemple, la stratégie [AutoplayAllowlist](https://learn.microsoft.com/en-ie/deployedge/microsoft-edge-browser-policies/autoplayallowlist) de Microsoft Edge).
 
-Carte interactive (scénario 3) : « Couches » ajoute les thèmes à la rangée; un thème ouvre ses couches à cocher dans un panneau, que le X, en haut à droite, ferme. « Réinitialiser » s'affiche dès qu'une couche a changé : toutes les couches de tous les thèmes reviennent à l'état d'ouverture de la carte.
+Carte interactive (scénario 3) : « Couches » ajoute les thèmes à la rangée; un thème ouvre ses couches à cocher dans un panneau, que le X, en haut à droite, ferme. « Réinitialiser » s'affiche dès qu'une couche est cochée (déjà le cas à l'ouverture de la carte) : toutes les couches de tous les thèmes sont décochées; le fond de carte reste.
 
 ## Utilisation
 
