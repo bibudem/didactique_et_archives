@@ -4,9 +4,9 @@
    - Les flèches, dans la rangée du bas (9 décembre 2026; auparavant, de part et d'autre de la carte), reviennent aux cartes
      précédentes et repartent vers les suivantes.
    - Jusqu'à cinq cartes précédentes s'étalent en désordre autour de la carte du dessus; en toucher une la ramène dessus.
-   - La notice de la carte du dessus s'ouvre dans la zone de droite (js/etat.js). Toucher l'image affiche ses éléments
-     (points et étiquettes) pendant 7 secondes; avant ce toucher, rien n'est affiché sur l'image. Les mêmes éléments sont
-     des boutons dans la rangée du bas, avec le plein écran de l'image (js/etat.js).
+   - La notice de la carte du dessus s'ouvre dans la zone de droite (js/etat.js). « Éléments », dans la rangée du bas,
+     affiche les points numérotés de l'image et, dans la rangée, un bouton par point, avec le même numéro et le libellé
+     (js/etat.js). Toucher l'image les affiche aussi, pendant 7 secondes; avant, rien n'est affiché sur l'image.
    - Une image ne revient jamais dans le fil des choix : un élément qui mène à une image déjà dans le fil n'est pas
      affiché; un point de l'entrée qui y mène ramène à sa carte.
    - Ligne du temps (zone du bas) : le fil des choix. Une pastille par carte, espacées également; la ligne ne se
@@ -148,7 +148,7 @@
       b.style.left = (100 * z.x) + '%';
       b.style.top = (100 * z.y) + '%';
       if (z.x > 0.7) b.classList.add('a-gauche');   // étiquette à gauche du point, près du bord droit
-      b.appendChild(element('span', 'zone-point'));
+      b.appendChild(element('span', 'zone-point', String(j + 1)));   // numéro : le même que le bouton de la zone, dans la rangée du bas
       b.appendChild(element('span', 'zone-etiquette', z.libelle));
       b.setAttribute('aria-label', z.libelle + ' : ' + (z.vers ? libelle(z.vers) : 'sans lien'));
       if (suivante && suivante.id === z.vers) b.classList.add('choisie');   // élément qui a mené à la carte suivante

@@ -111,6 +111,7 @@
     const od = depart && E.objets.get(depart);
     noter('scénario choisi', { scenario: sc.numero, titre: s.titre, objet: depart, detail: od ? (od.titre_court || od.titre || '') : '' });
     reduireVideo();
+    scene.dataset.elements = 'non';   // nouveau scénario : les éléments ne s'affichent qu'à la demande (« Éléments »)
     boiteAGauche(false);   // le titre seul, à droite, jusqu'à ce que l'entrée prenne sa taille
     fermerObjet();
     E.base = 'B';
@@ -587,7 +588,10 @@
 
   /* Rangée de commandes (9 décembre 2026) : en bas à gauche, à droite du menu du coin, toujours au même endroit; rien
      d'autre à toucher dans la page, à part les images et le fil des choix. Son contenu suit l'état :
-     - zones de la carte du dessus (sinon, celles de l'entrée), en boutons; une zone sans source liée : « à venir »;
+     - « Éléments » : affiche les points numérotés de la carte du dessus et, dans la rangée, un bouton par point, avec le
+       même numéro et le libellé (sinon, les zones de l'entrée, numérotées comme dans le gabarit); une zone sans source
+       liée : « à venir ». On repère d'abord le point sur l'image, puis on touche son numéro, à portée de main. Une
+       nouvelle carte arrive sans ses points : on l'observe d'abord;
      - flèches de la pile (cartes précédentes et suivantes), plein écran de la carte du dessus;
      - « Source » (deuxième niveau de la notice) et « Suite » (la suite de la notice, si elle dépasse). */
   function majRangee() {
@@ -597,16 +601,21 @@
     const actif = E.base === 'B' && E.vue === 'B' && !!s && !(s.entree && s.entree.type === 'carte-interactive');
     r.hidden = !actif;
     if (!actif) return;
-    const zones = $('rangee-zones');
+    const zones = $('rangee-elements');
     zones.textContent = '';
     const courante = Mur.pile.courante;
+    if (courante !== E.dessus) { E.dessus = courante; scene.dataset.elements = 'non'; }   // nouvelle carte : d'abord l'observer
     let liste = courante ? Mur.pile.liens(courante).map(z => ({ libelle: z.libelle, objet: z.vers })) : [];
     if (!liste.length && Mur.entree.def) liste = (Mur.entree.def.points || []).map(p => ({ libelle: p.libelle, objet: p.objet }));
-    for (const z of liste) {
+    const montres = scene.dataset.elements === 'oui';
+    $('btn-elements').hidden = !liste.length;
+    zones.hidden = !(montres && liste.length);
+    $('btn-elements').setAttribute('aria-pressed', montres ? 'true' : 'false');
+    for (const [i, z] of (montres ? liste : []).entries()) {
       const ok = !!(z.objet && E.objets.has(z.objet));
       const b = element('button', 'bouton zone-bouton' + (ok ? '' : ' a-venir'));
       b.type = 'button';
-      b.appendChild(element('span', 'zone-repere'));
+      b.appendChild(element('span', 'zone-numero', String(i + 1)));
       b.appendChild(element('span', 'texte', z.libelle));
       if (ok) {
         b.setAttribute('aria-label', z.libelle + ' : ' + Mur.pile.libelle(z.objet));
@@ -818,6 +827,11 @@
     $('rangee-pile').append($('btn-precedente'), $('btn-suivante'));
     $('rangee-notice').prepend($('video-plein-barre'));   // plein écran de la vidéo, lui aussi dans la rangée
     $('btn-agrandir-carte').addEventListener('click', () => { if (Mur.pile.courante) agrandirCarte(Mur.pile.courante); });
+    $('btn-elements').addEventListener('click', () => {
+      scene.dataset.elements = scene.dataset.elements === 'oui' ? 'non' : 'oui';
+      noter(scene.dataset.elements === 'oui' ? 'éléments affichés' : 'éléments cachés', { objet: Mur.pile.courante || '' });
+      majRangee();
+    });
     $('btn-source').addEventListener('click', () => {
       scene.dataset.niveau = scene.dataset.niveau === '2' ? '1' : '2';
       $('objet-description').scrollTop = 0;
