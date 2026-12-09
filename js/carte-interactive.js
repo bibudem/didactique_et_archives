@@ -1,0 +1,186 @@
+/* carte-interactive.js — habillage de la carte interactive du scénario 3 (9 décembre 2026).
+   La carte (donnees/carte-interactive/index.html, exportation qgis2web) s'ouvre dans un cadre, sur le même site : la page y
+   ajoute ses styles et sa légende, sans modifier ses fichiers. Elle lit les objets que la carte expose : map (carte Leaflet),
+   overlaysTree (arbre des couches, avec leurs libellés et leurs légendes), zoomControl, et les commandes « Sources » et
+   échelle.
+   - Toutes les commandes de la carte en une rangée, en bas à gauche, à droite du menu du coin de la page : + et −,
+     « Sources », « Couches ». Rien d'autre à toucher ailleurs (l'échelle, en bas à droite, se lit seulement).
+   - Légende par parties (dévoilement progressif) : « Couches » ajoute les thèmes à la rangée (la pastille compte les
+     couches affichées); un thème ouvre, au-dessus de la rangée, ses couches à cocher; une couche cochée ajoute ses classes,
+     en colonnes. Le panneau prend la place de son contenu, sans dépasser le tiers du bas de l'écran.
+   - Thème sombre de la page; le fond de carte (OpenStreetMap) n'est pas une couche à cocher. */
+(function () {
+  'use strict';
+  const Mur = window.Mur = window.Mur || {};
+
+  /* Mesures en unités du bouton (--b) : la légende garde ses proportions au mur (boutons de 114 px) comme en 16:9 (42 px) */
+  const CSS = `
+:root { --gris:#272727; --texte:#f1f1f1; --discret:#aaaaaa; --filet:#3a3a3a; --lien:#3ea6ff; --fond-bouton:rgba(39,39,39,0.94); --bande:calc(100vh / 3); }
+.leaflet-container, .mur-barre, .mur-panneau { font-family: "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif; }
+.leaflet-control-layers { display: none !important; }
+.leaflet-bottom.leaflet-right .leaflet-control-scale { margin: 0 var(--marge) var(--marge) 0 !important; }
+.leaflet-control-scale-line { background: rgba(15,15,15,.75) !important; color: var(--texte) !important; border-color: var(--texte) !important; }
+.mur-barre { position: absolute; z-index: 1000; left: var(--gauche); bottom: var(--marge); display: flex; align-items: center; gap: calc(var(--b) * .2); }
+.mur-barre .leaflet-control { margin: 0 !important; float: none !important; clear: none !important; }
+.mur-barre .leaflet-bar { display: flex; border: 0 !important; border-radius: calc(var(--b) * .2) !important; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,.5) !important; }
+.mur-barre .leaflet-bar a { width: var(--b) !important; height: var(--b) !important; line-height: var(--b) !important; font-size: calc(var(--b) * .62) !important;
+  background: var(--fond-bouton) !important; color: var(--texte) !important; border: 0 !important; border-right: 1px solid var(--filet) !important; border-radius: 0 !important; }
+.mur-barre .leaflet-bar a:last-child { border-right: 0 !important; }
+.mur-bouton, .mur-barre .bouton-sources { display: flex; align-items: center; gap: calc(var(--b) * .2); height: var(--b) !important; padding: 0 calc(var(--b) * .33) !important;
+  border: 0 !important; border-radius: calc(var(--b) * .2) !important; background: var(--fond-bouton) !important; color: var(--texte) !important;
+  font: 500 calc(var(--b) * .38)/1 "Segoe UI", Roboto, Inter, Arial, sans-serif !important; box-shadow: 0 2px 10px rgba(0,0,0,.5) !important; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
+.mur-bouton svg { width: calc(var(--b) * .52); height: calc(var(--b) * .52); }
+.mur-bouton[aria-pressed="true"] { background: var(--texte) !important; color: #0f0f0f !important; }
+.mur-themes { display: flex; gap: calc(var(--b) * .2); }
+.mur-themes[hidden], .mur-panneau[hidden], .mur-compte[hidden] { display: none; }
+.mur-compte { min-width: calc(var(--b) * .52); height: calc(var(--b) * .52); padding: 0 calc(var(--b) * .14); border-radius: calc(var(--b) * .26); background: var(--lien); color: #0f0f0f;
+  font-size: calc(var(--b) * .31); display: inline-grid; place-items: center; }
+.mur-panneau { position: absolute; z-index: 1000; left: var(--gauche); bottom: calc(var(--marge) + var(--b) + var(--b) * .2); width: max-content;
+  max-width: calc(100% - var(--gauche) - var(--marge)); max-height: calc(var(--bande) - 2 * var(--marge) - var(--b) - var(--b) * .2);
+  display: flex; gap: calc(var(--b) * .43); align-items: flex-start; padding: calc(var(--b) * .14) calc(var(--b) * .33) calc(var(--b) * .2);
+  background: var(--gris); color: var(--texte); border-radius: calc(var(--b) * .2); box-shadow: 0 4px 18px rgba(0,0,0,.6); overflow: auto; }
+.mur-couches { display: flex; flex-direction: column; flex: none; }
+.mur-couches label { display: flex; align-items: center; gap: calc(var(--b) * .24); min-height: calc(var(--b) * 1.05); padding-right: calc(var(--b) * .2);
+  font-size: calc(var(--b) * .38); cursor: pointer; touch-action: manipulation; }
+.mur-couches input { width: calc(var(--b) * .52); height: calc(var(--b) * .52); margin: 0; flex: none; accent-color: var(--lien); }
+.mur-panneau .icone-legende { display: inline-grid; place-items: center; min-width: calc(var(--b) * .57); height: calc(var(--b) * .57); padding: 2px; border-radius: 4px; background: #e9e9e9; flex: none; }
+.mur-panneau .icone-legende img { display: block; max-height: calc(var(--b) * .48); }
+.mur-classes { display: flex; gap: calc(var(--b) * .52); padding-left: calc(var(--b) * .43); border-left: 1px solid var(--filet); }
+.mur-classes:empty { display: none; }
+.mur-bloc h3 { margin: calc(var(--b) * .19) 0 calc(var(--b) * .1); height: calc(var(--b) * .43); line-height: calc(var(--b) * .43); font-size: calc(var(--b) * .31);
+  font-weight: 600; color: var(--discret); letter-spacing: .04em; text-transform: uppercase; }
+.mur-bloc table { display: block; border-collapse: collapse; }
+.mur-bloc tbody { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rangs, 10), calc(var(--b) * .52)); column-gap: calc(var(--b) * .52); }
+.mur-bloc tr { display: flex; align-items: center; gap: calc(var(--b) * .19); height: calc(var(--b) * .52); white-space: nowrap; font-size: calc(var(--b) * .33); }
+.mur-bloc td { padding: 0; }
+.mur-bloc td img, .mur-bloc td svg { display: block; max-height: calc(var(--b) * .45); background: #e9e9e9; border-radius: 3px; padding: 1px; }
+.mur-bloc a { color: var(--lien); }
+`;
+
+  function element(doc, tag, classe, html) {
+    const e = doc.createElement(tag);
+    if (classe) e.className = classe;
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+
+  // La carte expose map et overlaysTree une fois son script exécuté : attendre au plus 10 secondes
+  function attendre(w, fin) {
+    let n = 0;
+    const essai = () => {
+      if (w.map && w.overlaysTree && w.L) fin();
+      else if (++n < 100) setTimeout(essai, 100);
+      else console.warn('Carte interactive : map ou overlaysTree introuvable; la carte garde ses propres commandes.');
+    };
+    essai();
+  }
+
+  /* cadre : l'iframe de la carte; coin : le menu du coin de la page (sa place et sa taille règlent celles de la rangée) */
+  function habiller(cadre, coin) {
+    let w, doc;
+    try { w = cadre.contentWindow; doc = cadre.contentDocument; } catch (e) { return; }   // autre site : rien à faire
+    if (!w || !doc || doc.getElementById('mur-styles')) return;
+    attendre(w, () => construire(w, doc, coin));
+  }
+
+  function construire(w, doc, coin) {
+    const L = w.L, map = w.map;
+    // mesures prises sur le menu du coin (pixels de la page, comme ceux du cadre)
+    const bouton = coin ? coin.querySelector('#btn-coin') : null;
+    const b = bouton ? bouton.offsetWidth : 42;
+    const marge = coin ? parseFloat(getComputedStyle(coin).bottom) || 12 : 12;
+    const gauche = (coin ? coin.offsetLeft : 4) + b + Math.round(b * 0.2);
+    const st = doc.createElement('style');
+    st.id = 'mur-styles';
+    st.textContent = CSS + `:root { --b: ${b}px; --marge: ${marge}px; --gauche: ${gauche}px; }`;
+    doc.head.appendChild(st);
+
+    const mc = map.getContainer();
+    // échelle : en bas à droite (elle se lit seulement)
+    const echelle = doc.querySelector('.leaflet-control-scale');
+    const basDroite = doc.querySelector('.leaflet-bottom.leaflet-right');
+    if (echelle && basDroite) basDroite.appendChild(echelle);
+    // rangée : zoom, Sources, Couches, puis les thèmes
+    const barre = element(doc, 'div', 'mur-barre');
+    barre.setAttribute('role', 'toolbar');
+    barre.setAttribute('aria-label', 'Commandes de la carte');
+    if (w.zoomControl && w.zoomControl.getContainer) barre.appendChild(w.zoomControl.getContainer());
+    const sources = doc.querySelector('.bouton-sources');
+    if (sources) barre.appendChild(sources.closest('.leaflet-control') || sources);
+    const btn = element(doc, 'button', 'mur-bouton',
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="m2 13 10 5 10-5"/><path d="m2 17.5 10 5 10-5" opacity=".6"/></svg><span>Couches</span>');
+    btn.type = 'button';
+    btn.setAttribute('aria-expanded', 'false');
+    const themes = element(doc, 'div', 'mur-themes');
+    themes.hidden = true;
+    barre.append(btn, themes);
+    mc.appendChild(barre);
+    const panneau = element(doc, 'div', 'mur-panneau');
+    panneau.hidden = true;
+    mc.appendChild(panneau);
+    [barre, panneau].forEach(e => { L.DomEvent.disableClickPropagation(e); L.DomEvent.disableScrollPropagation(e); });
+
+    const html = h => { const d = doc.createElement('div'); d.innerHTML = h; return [...d.childNodes]; };
+    const texte = h => { const d = doc.createElement('div'); d.innerHTML = h; return d.textContent.trim(); };
+    const compter = g => (g.children || []).filter(c => c.layer && map.hasLayer(c.layer)).length;
+    const boutons = [];
+    let choisi = null;
+    const majComptes = () => boutons.forEach(([x, g]) => { const k = compter(g); const s = x.querySelector('.mur-compte'); s.textContent = k; s.hidden = !k; });
+    // rangées des classes : la hauteur que laisse le panneau, en rangées de 0,52 bouton
+    const rangs = () => {
+      const max = parseFloat(w.getComputedStyle(panneau).maxHeight) || 280;
+      panneau.style.setProperty('--rangs', Math.max(4, Math.floor((max - b * 0.34 - b * 0.72) / (b * 0.52))));
+    };
+    const afficher = () => {
+      panneau.textContent = '';
+      panneau.hidden = !choisi;
+      if (!choisi) return;
+      const couches = element(doc, 'div', 'mur-couches');
+      const classes = element(doc, 'div', 'mur-classes');
+      for (const c of choisi.children || []) {
+        if (!c.layer) continue;
+        const lab = doc.createElement('label');
+        const cb = doc.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = map.hasLayer(c.layer);
+        lab.append(cb, ...html(c.label));
+        couches.appendChild(lab);
+        if (cb.checked && (c.children || []).length) {
+          const bloc = element(doc, 'div', 'mur-bloc');
+          const h = doc.createElement('h3');
+          h.textContent = texte(c.label);
+          bloc.appendChild(h);
+          c.children.forEach(s => bloc.append(...html(s.label)));
+          classes.appendChild(bloc);
+        }
+        cb.addEventListener('change', () => { if (cb.checked) map.addLayer(c.layer); else map.removeLayer(c.layer); majComptes(); afficher(); });
+      }
+      panneau.append(couches, classes);
+      rangs();
+    };
+    for (const g of w.overlaysTree) {
+      const nom = texte(g.label);
+      if (/fond de carte/i.test(nom)) continue;   // OpenStreetMap : toujours affiché
+      const x = element(doc, 'button', 'mur-bouton', '<span></span><span class="mur-compte" hidden></span>');
+      x.type = 'button';
+      x.setAttribute('aria-pressed', 'false');
+      x.firstChild.textContent = nom;
+      x.addEventListener('click', () => {
+        choisi = choisi === g ? null : g;
+        boutons.forEach(([y, h]) => y.setAttribute('aria-pressed', String(h === choisi)));
+        afficher();
+      });
+      boutons.push([x, g]);
+      themes.appendChild(x);
+    }
+    majComptes();
+    btn.addEventListener('click', () => {
+      themes.hidden = !themes.hidden;
+      btn.setAttribute('aria-expanded', String(!themes.hidden));
+      btn.querySelector('span').textContent = themes.hidden ? 'Couches' : 'Fermer';
+      if (themes.hidden) { choisi = null; boutons.forEach(([y]) => y.setAttribute('aria-pressed', 'false')); afficher(); }
+    });
+  }
+
+  Mur.carteInteractive = { habiller };
+})();

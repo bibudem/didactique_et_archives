@@ -9,7 +9,6 @@
   window.MUR_PARAMS = location.protocol === 'blob:' ? location.hash.slice(1) : location.search;
 </script>
 <title>Mur de visualisation — Didactique et archives patrimoniales</title>
-<link rel="stylesheet" href="lib/leaflet.css">
 <link rel="stylesheet" href="css/mur.css">
 </head>
 <body>
@@ -49,16 +48,9 @@
         <div id="visionneuse" role="img" aria-label="Image de l'objet choisi"></div>
         <p id="message-image" hidden></p>
       </div>
-      <!-- notice, mots-clés, objets associés : ce qui dépasse s'efface en fondu, et le « v » fait défiler la suite -->
+      <!-- notice en deux niveaux (9 décembre 2026) : titre court et texte pédagogique; « Source » (rangée du bas) : contextualisation,
+           crédit complet, notice et mots-clés. Ce qui dépasse s'efface en fondu; « Suite » (rangée du bas) amène la suite -->
       <div id="bloc-description" class="bloc-objet defilant"><div id="objet-description" class="defile"></div><div class="cache-haut" aria-hidden="true"></div><div class="cache-bas" aria-hidden="true"></div><button type="button" class="icone defiler" aria-label="Faire défiler vers le bas" title="Faire défiler vers le bas"><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5"/></svg></button></div>
-      <div id="bloc-mots" class="bloc-objet defilant"><div id="objet-mots" class="defile">
-        <h2>Mots-clés</h2>
-        <ul id="liste-mots"></ul>
-      </div><div class="cache-haut" aria-hidden="true"></div><div class="cache-bas" aria-hidden="true"></div><button type="button" class="icone defiler" aria-label="Faire défiler vers le bas" title="Faire défiler vers le bas"><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5"/></svg></button></div>
-      <div id="bloc-associes" class="bloc-objet defilant"><div id="objet-associes" class="defile">
-        <h2>Objets associés</h2>
-        <div id="liste-associes"></div>
-      </div><div class="cache-haut" aria-hidden="true"></div><div class="cache-bas" aria-hidden="true"></div><button type="button" class="icone defiler" aria-label="Faire défiler vers le bas" title="Faire défiler vers le bas"><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5"/></svg></button></div>
     </section>
 
     <!-- Carte interactive (scénario 3) : la carte de donnees/carte-interactive/, dans un cadre, sur toute la page -->
@@ -94,6 +86,17 @@
           <button type="button" id="btn-tableau" class="coin-action"><span class="icone seule"><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="11.5" rx="1.5"/><path d="M12 16v3.5M8.5 19.5h7M7 12l3-3 2.5 2 4-4"/></svg></span><span class="coin-libelle">Tableau blanc</span></button>
         </div>
         <button type="button" id="btn-coin" class="icone seule" aria-label="Menu : Accueil et Tableau blanc" title="Menu : Accueil et Tableau blanc" aria-expanded="false" aria-controls="coin-menu"><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path class="ouvrir" d="M5 7.5h14M5 12h14M5 16.5h14"/><path class="fermer" d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5"/></svg></button>
+      </div>
+      <!-- Rangée de commandes (9 décembre 2026) : toujours en bas à gauche, à droite du menu du coin; son contenu suit l'état
+           (zones de la source, flèches de la pile, plein écran, « Source » de la notice, suite de la notice; js/etat.js) -->
+      <div id="rangee" role="toolbar" aria-label="Commandes" hidden>
+        <div id="rangee-zones" class="rangee-groupe"></div>
+        <div id="rangee-pile" class="rangee-groupe"></div>
+        <div id="rangee-notice" class="rangee-groupe">
+          <button type="button" id="btn-agrandir-carte" class="icone seule" aria-label="Affichage plein écran" title="Affichage plein écran" hidden><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+          <button type="button" id="btn-source" class="bouton" aria-pressed="false" hidden>Source</button>
+          <button type="button" id="btn-suite" class="icone seule" aria-label="Suite de la notice" title="Suite de la notice" hidden><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5"/></svg></button>
+        </div>
       </div>
       <!-- Parcours (?parcours=1, js/parcours.js) : télécharger le parcours de l'appareil en CSV ou en JSON, ou l'effacer -->
       <div id="parcours-panneau" role="dialog" aria-label="Parcours" hidden>
@@ -172,13 +175,12 @@
 <script src="js/toucher.js"></script>
 <script src="lib/openseadragon.min.js"></script>
 <script src="lib/model-viewer-umd.min.js"></script>
-<script src="lib/leaflet.js"></script>
 <script src="js/iiif.js"></script>
 <script src="js/visionneuse.js"></script>
 <script src="js/pile.js"></script>
 <script src="js/video.js"></script>
 <script src="js/tableau-blanc.js"></script>
-<script src="js/carte.js"></script>
+<script src="js/carte-interactive.js"></script>
 <script src="js/entree.js"></script>
 <script src="js/filigrane.js"></script>
 <script src="js/ouverture.js"></script>

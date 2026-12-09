@@ -99,13 +99,14 @@
     scene.dataset.etat = E.vue;
     scene.dataset.base = E.base;
     majConsignes();
+    majRangee();
   }
 
   function choisirScenario(sc) {
     const s = sc && sc.donnees;
     if (!s) return;
     E.scenario = Object.assign({ numero: sc.numero }, s);
-    // départ : l'image de départ du fil, ou la carte de l'entrée (scénario 2), pour le CSV du parcours (14 novembre 2026)
+    // départ : l'objet de l'entrée, ou l'image de départ du fil, pour le CSV du parcours (14 novembre 2026)
     const depart = (s.entree && s.entree.objet) || (s.parcours && s.parcours.depart) || '';
     const od = depart && E.objets.get(depart);
     noter('scénario choisi', { scenario: sc.numero, titre: s.titre, objet: depart, detail: od ? (od.titre_court || od.titre || '') : '' });
@@ -144,22 +145,20 @@
       // nom de l'entrée : titre_entree (scenario-N.json), sinon le titre de l'objet
       Mur.video.charger({ libelle: s.titre_entree || ent.titre, src: null, absente: '' });
       Mur.filigrane.bas.poser({ court: s.credit_court, complet: s.credit });   // source en filigrane sur l'entrée
-      $('bas').dataset.entree = scene.dataset.entree = s.entree.type;   // modèle 3D : plus de place (css/mur.css)
-      if (s.entree.type === 'carte') {   // carte comparative (js/carte.js) : carte ancienne de l'EDSR sur une carte récente
-        E.entree = { carte: true, champs: champsLocaux(ent) };
-        Mur.entree.charger({ type: 'carte', titre: ent.titre, carte: Object.assign({}, s.carte, { points: s.points_carte || {}, objets: E.objets }) });
-        // la carte ancienne en plein écran, puis à sa place (js/carte.js); pas en mode édition
-        if (!scene.classList.contains('edition') && Mur.carte) Mur.carte.introduire(); else if (Mur.carte) Mur.carte.inviter();
+      $('bas').dataset.entree = scene.dataset.entree = s.entree.type;   // modèle 3D, photo 360 : plus de place (css/mur.css)
+      if (s.entree.type === 'photo360') {   // photo 360 (js/entree.js) : les vues de l'objet; ses zones, en boutons dans la rangée du bas
+        E.entree = { image: adresse(ent.image), champs: champsLocaux(ent) };
+        Mur.entree.charger({ type: 'photo360', vues: (ent.vues_360 || [ent.image]).map(adresse), titre: ent.titre, points: s.points || [] });
       } else {
         E.entree = { modele: ent.modele3d ? adresse(ent.modele3d) : null, image: ent.modele3d ? null : adresse(ent.image), champs: champsLocaux(ent) };
         Mur.entree.charger({ type: s.entree.type, src: E.entree.modele || E.entree.image, titre: ent.titre, points: s.points || [] });
       }
-      $('entree-commandes').hidden = s.entree.type === 'carte';   // carte comparative fixe : ni zoom ni plein écran
+      $('entree-commandes').hidden = s.entree.type === 'photo360';   // photo 360 : on la fait tourner du doigt; ni zoom ni plein écran
       if (parcours && !parcours.depart) vide = '';   // pile vide au départ, sans texte : chaque point de l'entrée pose sa carte
     } else {
       sansEntree();
       // entrée à venir : vidéo absente, ou modèle 3D ou photographie pas encore choisis (entree.objet = null)
-      const nom = !s.entree ? 'Vidéo' : s.entree.type === 'modele3d' ? 'Modèle 3D' : s.entree.type === 'carte' ? 'Carte' : 'Photographie';
+      const nom = !s.entree ? 'Vidéo' : s.entree.type === 'modele3d' ? 'Modèle 3D' : s.entree.type === 'photo360' ? 'Photo 360' : 'Photographie';
       // libellé : le nom de la vidéo (titre_video)
       // la vidéo du scénario joue en boucle : elle continue de jouer, réduite (soir du 12 novembre 2026)
       Mur.video.charger({ libelle: s.titre_video || nom, src: adresse(s.video), secours: secours(s.video), repeter: true, sousTitres: s.textes.sousTitres,
@@ -169,13 +168,12 @@
         agrandirVideo();       // en plus grand pendant 20 secondes
       }
     }
-    // carte comparative (scénario 2) : pas de fil ni de carte de départ; la pile ne reçoit que les images des points de la
-    // carte, sans éléments
-    const pile = s.entree && s.entree.type === 'carte' && parcours ? { depart: null, cartes: {} } : parcours;
-    Mur.pile.charger({ objets: E.objets, titre: s.titre, parcours: pile, vide, main: !(s.entree && s.entree.type === 'carte') });
-    // sans vidéo agrandie (vidéo à venir, mode édition, tableau blanc ouvert) : la boîte passe aussitôt à gauche; carte
-    // comparative : quand la carte de Jaillot est arrivée à sa place (événement mur:entree-prete de js/carte.js)
-    if (!(E.entree && E.entree.carte) && !scene.classList.contains('video-grande')) boiteAGauche(true);
+    Mur.pile.charger({ objets: E.objets, titre: s.titre, parcours, vide, main: true });
+    // sans vidéo agrandie (vidéo à venir, mode édition, tableau blanc ouvert) : la boîte passe aussitôt à gauche
+    if (!scene.classList.contains('video-grande')) boiteAGauche(true);
+    // entrée par un objet, sans carte de départ : la notice de l'objet s'ouvre (le texte pédagogique d'abord)
+    if (ent && !(parcours && parcours.depart) && !scene.classList.contains('edition')) afficherObjet(s.entree.objet);
+    majRangee();
     document.dispatchEvent(new CustomEvent('mur:scenario'));   // mode édition (js/edition.js)
   }
 
@@ -186,12 +184,16 @@
     $('entree-commandes').hidden = true;
   }
 
-  /* Carte interactive (8 décembre 2026) : la page de la carte (exportation qgis2web, même site) s'ouvre telle quelle dans
-     un cadre qui couvre toute la page; ses fichiers ne sont pas modifiés. Le menu du coin reste par-dessus (css/mur.css).
+  /* Carte interactive (8 décembre 2026) : la page de la carte (exportation qgis2web, même site) s'ouvre dans un cadre qui
+     couvre toute la page; ses fichiers ne sont pas modifiés : la page y ajoute ses styles et sa légende (9 décembre 2026).
+     Le menu du coin reste par-dessus (css/mur.css).
      Chaque ouverture recharge la carte : chaque équipe part de la vue de départ. */
   function ouvrirCarteInteractive(page) {
     const sec = $('carte-interactive');
-    sec.querySelector('iframe').src = page;
+    const cadre = sec.querySelector('iframe');
+    // commandes de la carte regroupées en bas à gauche, à droite du menu du coin, et légende par thème (js/carte-interactive.js)
+    cadre.addEventListener('load', () => { if (Mur.carteInteractive) Mur.carteInteractive.habiller(cadre, $('coin')); }, { once: true });
+    cadre.src = page;
     sec.hidden = false;
   }
   function fermerCarteInteractive() {
@@ -222,8 +224,8 @@
   }
 
   /* Titre et question du scénario (soir du 12 novembre 2026) : d'abord le titre seul, à droite, dans le carré; dès que l'entrée
-     a pris sa taille (vidéo réduite après ses 20 secondes en grand, carte de Jaillot arrivée à sa place, ou aussitôt sans
-     vidéo agrandie), la boîte passe à gauche, avec la question, et y reste (css/mur.css, data-gauche). */
+     a pris sa taille (vidéo réduite après ses 20 secondes en grand, ou aussitôt sans vidéo agrandie), la boîte passe à
+     gauche, avec la question, et y reste (css/mur.css, data-gauche). */
   function boiteAGauche(oui) {
     scene.dataset.gauche = oui ? 'oui' : 'non';
     if (oui) ajuster($('carre-gauche'));
@@ -235,6 +237,7 @@
     if (oui) reduireVideo();
     if (scene.classList.contains('video-plein') !== !!oui) noter(oui ? 'vidéo en plein écran' : 'vidéo : plein écran quitté');
     scene.classList.toggle('video-plein', !!oui);
+    majRangee();
     const b = $('btn-plein-video');
     const nom = oui ? 'Quitter le plein écran' : 'Affichage plein écran';
     b.setAttribute('aria-label', nom);
@@ -284,7 +287,7 @@
   // source : 'entree', 'objet', ou { image | service | modele, champs } (carte du parcours)
   function ouvrirPlein(source) {
     const c = source === 'entree' ? E.entree : source === 'objet' ? E.courant : source;
-    if (!c || !(c.service || c.modele || c.image)) return;   // la carte comparative (scénario 2) ne passe pas en plein écran
+    if (!c || !(c.service || c.modele || c.image)) return;
     noter('plein écran', { objet: source === 'objet' ? E.courant.id : source === 'entree' ? ((E.scenario && E.scenario.entree && E.scenario.entree.objet) || '') : (c.id || ''),
                            titre: c.champs && c.champs.titre });
     reduireVideo();
@@ -378,6 +381,8 @@
     detruireViewer();
     E.courant = null;
     scene.dataset.objet = 'non';
+    scene.dataset.niveau = '1';
+    majRangee();
   }
 
   function messageImage(texte) {
@@ -392,12 +397,12 @@
     const jeton = ++E.jeton;
     if (!E.courant || E.courant.id !== id) noter('notice ouverte', { objet: id, titre: o.titre });   // pas deux fois la même notice de suite
     scene.dataset.objet = 'oui';
+    scene.dataset.niveau = '1';   // nouvelle notice : le texte pédagogique d'abord
     ajuster($('carre-gauche'));   // titre et question du scénario, à gauche, dans la boîte inversée
     E.courant = { id, service: null, champs: { titre: o.titre } };
     remplirDescription(id, E.courant.champs, 'lecture');
-    remplirMots(o);
-    remplirAssocies();
     document.querySelectorAll('#visualisation .defile').forEach(d => { d.scrollTop = 0; });   // nouvelle notice : en haut
+    majRangee();
     detruireViewer();
     // source en filigrane sur l'image ou le modèle 3D, si objets.json donne un crédit (objet conservé dans le dépôt du site)
     Mur.filigrane.objet.poser(o.credit || o.credit_court ? { court: o.credit_court, complet: o.credit } : null);
@@ -406,6 +411,7 @@
       const src = adresse(o.image);
       E.courant = { id, service: null, image: src, champs: o.notice === false ? { titre: ch.titre, sansNotice: true } : ch };
       remplirDescription(id, ch, o.notice === false ? 'sans-notice' : undefined);   // "notice": false (objets.json) : titre seul
+      if (o.notice !== false) niveaux(o);
       messageImage('Chargement de l\'image…');
       E.viewer = Mur.visionneuse.ouvrirImage($('visionneuse'), src, APERCU);
       E.viewer.addOnceHandler('open', () => { if (jeton === E.jeton) messageImage(null); });
@@ -417,6 +423,7 @@
       const src = adresse(o.modele3d);
       E.courant = { id, service: null, modele: src, champs: ch };
       remplirDescription(id, ch);
+      niveaux(o);
       messageImage('Chargement du modèle 3D…');
       E.modele = creerModele($('visionneuse'), src, o.titre);
       if (E.modele) {
@@ -434,7 +441,7 @@
       const svc = Mur.iiif.service(m);
       E.courant = { id, service: svc, champs: ch };
       remplirDescription(id, ch);
-      remplirMots(o, ch);
+      niveaux(o, ch);
       if (!svc) { messageImage('Aucune image dans le manifeste.'); return; }
       E.viewer = Mur.visionneuse.ouvrir($('visionneuse'), svc, APERCU);
       E.viewer.addOnceHandler('open', () => { if (jeton === E.jeton) messageImage(null); });
@@ -515,10 +522,34 @@
     d.appendChild(dl);
   }
 
+  /* Notice en deux niveaux (9 décembre 2026; dévoilement progressif) : sous le titre, d'abord le texte pédagogique
+     (« texte_pedagogique », donnees/objets.json); « Source », dans la rangée du bas, affiche plutôt la contextualisation
+     (« contextualisation »), le crédit complet, la notice et les mots-clés. Les objets associés sont retirés : les zones
+     de la carte, en boutons dans la rangée, mènent déjà aux sources liées. */
+  function niveaux(o, ch) {
+    const d = $('objet-description');
+    const titre = d.querySelector('.titre');
+    const un = element('div', 'niveau-1');
+    const texte = o.texte_pedagogique;
+    un.appendChild(element('p', 'texte-pedagogique' + (texte ? '' : ' a-venir'), texte || 'Texte pédagogique à venir.'));
+    const deux = element('div', 'niveau-2');
+    if (o.contextualisation) deux.appendChild(element('p', 'contexte', o.contextualisation));
+    if (o.credit) { const c = element('p', 'credit-complet'); c.innerHTML = reference(o.credit); deux.appendChild(c); }
+    [...d.children].forEach(e => { if (e !== titre) deux.appendChild(e); });   // notice de l'EDSR ou du fichier de données, puis mots-clés
+    // les notes pédagogique et de contextualisation de l'EDSR (« [placeholder] » pour l'instant) : remplacées par les deux niveaux
+    deux.querySelectorAll('dt').forEach(dt => {
+      if (!/^Note (pédagogique|de contextualisation)$/.test(dt.textContent)) return;
+      if (dt.nextElementSibling && dt.nextElementSibling.tagName === 'DD') dt.nextElementSibling.remove();
+      dt.remove();
+    });
+    const mots = remplirMots(o, ch);
+    if (mots.children.length) { deux.appendChild(element('h4', 'sous-titre', 'Mots-clés')); deux.appendChild(mots); }
+    d.append(un, deux);
+  }
+
   // Mots-clés : ceux du fichier de données, puis ceux de la notice de l'EDSR (« Mot-clé (s) »), sans doublon
   function remplirMots(o, ch) {
-    const ul = $('liste-mots');
-    ul.textContent = '';
+    const ul = element('ul', 'mots');
     const vus = new Set();
     const edsr = ((ch && ch.entrees) || []).filter(e => e.etiquette === 'Mot-clé (s)' || e.etiquette === 'Mots-clés').flatMap(e => e.valeurs);
     for (const m of (o.mots_cles || []).concat(edsr)) {
@@ -527,6 +558,7 @@
       vus.add(cle);
       ul.appendChild(element('li', null, m.trim()));
     }
+    return ul;
   }
 
   function vignette(id, conteneur, hauteur) {
@@ -553,27 +585,45 @@
     }).catch(() => {});
   }
 
-  /* Objets associés : les cartes liées aux éléments de la carte ouverte; toucher l'une d'elles la pose sur la pile */
-  function remplirAssocies() {
-    const div = $('liste-associes');
-    div.textContent = '';
-    const liens = E.courant ? Mur.pile.liens(E.courant.id) : [];
-    if (!liens.length) { div.appendChild(element('p', 'aucun', 'Aucun objet associé.')); return; }
-    for (const z of liens) {
-      const b = element('button', 'associe');
+  /* Rangée de commandes (9 décembre 2026) : en bas à gauche, à droite du menu du coin, toujours au même endroit; rien
+     d'autre à toucher dans la page, à part les images et le fil des choix. Son contenu suit l'état :
+     - zones de la carte du dessus (sinon, celles de l'entrée), en boutons; une zone sans source liée : « à venir »;
+     - flèches de la pile (cartes précédentes et suivantes), plein écran de la carte du dessus;
+     - « Source » (deuxième niveau de la notice) et « Suite » (la suite de la notice, si elle dépasse). */
+  function majRangee() {
+    const r = $('rangee');
+    if (!r) return;
+    const s = E.scenario;
+    const actif = E.base === 'B' && E.vue === 'B' && !!s && !(s.entree && s.entree.type === 'carte-interactive');
+    r.hidden = !actif;
+    if (!actif) return;
+    const zones = $('rangee-zones');
+    zones.textContent = '';
+    const courante = Mur.pile.courante;
+    let liste = courante ? Mur.pile.liens(courante).map(z => ({ libelle: z.libelle, objet: z.vers })) : [];
+    if (!liste.length && Mur.entree.def) liste = (Mur.entree.def.points || []).map(p => ({ libelle: p.libelle, objet: p.objet }));
+    for (const z of liste) {
+      const ok = !!(z.objet && E.objets.has(z.objet));
+      const b = element('button', 'bouton zone-bouton' + (ok ? '' : ' a-venir'));
       b.type = 'button';
-      const v = element('span', 'vignette');
-      const t = element('span', 'texte');
-      t.appendChild(element('span', 'nom', Mur.pile.libelle(z.vers)));
-      t.appendChild(element('span', 'commun', 'Élément de l\'image : ' + z.libelle));
-      b.append(v, t);
-      b.title = (E.objets.get(z.vers) || {}).titre || z.vers;
-      b.addEventListener('click', () => Mur.pile.choisir(z.vers, z.libelle));
-      div.appendChild(b);
-      vignette(z.vers, v, 260);
+      b.appendChild(element('span', 'zone-repere'));
+      b.appendChild(element('span', 'texte', z.libelle));
+      if (ok) {
+        b.setAttribute('aria-label', z.libelle + ' : ' + Mur.pile.libelle(z.objet));
+        b.addEventListener('click', () => Mur.pile.choisir(z.objet, z.libelle));
+      } else {
+        b.disabled = true;
+        b.appendChild(element('span', 'etat', 'à venir'));
+      }
+      zones.appendChild(b);
     }
+    $('btn-agrandir-carte').hidden = !courante;
+    $('video-plein-barre').hidden = !(s.video && $('bas').dataset.entree === 'video' && $('video-absente').hidden);
+    const notice = scene.dataset.objet === 'oui';
+    $('btn-source').hidden = !notice;
+    $('btn-source').setAttribute('aria-pressed', scene.dataset.niveau === '2' ? 'true' : 'false');
+    $('btn-suite').hidden = !(notice && $('bloc-description').classList.contains('suite'));
   }
-
 
   function remplirEncadre(ch) {
     const d = $('plein-encadre');
@@ -606,10 +656,11 @@
       const typeEntree = jouable && sc.donnees.entree ? sc.donnees.entree.type : null;
       const modele3d = typeEntree === 'modele3d';
       const imageSeule = typeEntree === 'image';   // entrée par une image : icône d'image
-      const carteEntree = typeEntree === 'carte' || typeEntree === 'carte-interactive';   // entrée par une carte (comparative ou interactive) : icône de carte pliée
+      const carteEntree = typeEntree === 'carte-interactive';   // entrée par la carte interactive : icône de carte pliée
+      const tour = typeEntree === 'photo360';   // entrée par une photo 360 : flèche qui tourne autour
       if (jouable) {
         v.type = 'button';
-        v.setAttribute('aria-label', (modele3d || imageSeule || carteEntree ? 'Ouvrir le scénario ' : 'Lire le scénario ') + sc.numero + ' : ' + titre);
+        v.setAttribute('aria-label', (modele3d || imageSeule || carteEntree || tour ? 'Ouvrir le scénario ' : 'Lire le scénario ') + sc.numero + ' : ' + titre);
         v.addEventListener('click', () => choisirScenario(sc));
       }
       // image : lien permanent d'un objet (image IIIF de l'EDSR) ou fichier du dépôt (medias/…)
@@ -630,13 +681,15 @@
         lecture.setAttribute('aria-hidden', 'true');
         lecture.innerHTML = carteEntree
           ? '<svg viewBox="0 0 24 24" focusable="false"><path d="M3 6.2 8.6 4l6.8 2.4L21 4.2v13.6L15.4 20l-6.8-2.4L3 19.8Z" opacity=".55"/><path d="M8.6 4v13.6l6.8 2.4V6.4Z"/></svg>'
+          : tour
+          ? '<svg viewBox="0 0 24 24" focusable="false" class="trait"><path d="M3.5 12.5c0 2.5 3.8 4.5 8.5 4.5s8.5-2 8.5-4.5"/><path d="m17.6 19.3 3-2.3-3.4-1.6"/><path d="M12 4v8M9 6.5l3-2.5 3 2.5" opacity=".7"/></svg>'
           : modele3d
           ? '<svg viewBox="0 0 24 24" focusable="false"><path d="M12 3.2 19.6 7.6 12 12 4.4 7.6Z"/><path d="M4.4 8.7 11.4 12.8V20.9L4.4 16.8Z" opacity=".72"/><path d="M19.6 8.7 12.6 12.8V20.9L19.6 16.8Z" opacity=".46"/></svg>'
           : imageSeule
             ? '<svg viewBox="0 0 24 24" focusable="false"><path fill-rule="evenodd" d="M3 5h18v14H3ZM5 7v10h14V7Z"/><path d="M6.5 15.5 10 11l3 3.6 2-2.1 2.5 3Z"/><circle cx="15.3" cy="9.7" r="1.5"/></svg>'
             : '<svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z"/></svg>';
         if (imageSeule) lecture.classList.add('modele');
-        if (modele3d || carteEntree) lecture.classList.add('modele');
+        if (modele3d || carteEntree || tour) lecture.classList.add('modele');
         v.append(lecture);   // l'icône dit le type d'entrée (lecture, cube, image) : pas de mention en bas à droite
       }
       carte.appendChild(v);
@@ -722,8 +775,12 @@
                   ligne: $('ligne-temps'), progression: $('ligne-progression'), pastilles: $('pastilles') },
       adresse,
       // carte du dessus changée : la notice ouverte suit la carte
+      // carte du dessus changée : sa notice s'ouvre (9 décembre 2026; auparavant, seulement si une notice était déjà ouverte)
       rappels: { notice: ouvrirObjet, agrandir: agrandirCarte, accueil: allerAccueil, scenario: revenirAuScenario,
-                 carte: id => { if (E.courant && E.courant.id !== id && E.base === 'B') afficherObjet(id); } }
+                 carte: id => {
+                   if (E.base === 'B' && (!E.courant || E.courant.id !== id) && (E.courant || !scene.classList.contains('edition'))) afficherObjet(id);
+                   majRangee();
+                 } }
     });
     Mur.video.init({
       elements: { hote: $('video-hote'), absente: $('video-absente'), libelle: $('video-libelle'), bouton: $('btn-lecture'), progression: $('video-progression') }
@@ -735,8 +792,6 @@
       rappels: { fermee: () => { if (E.vue === 'C') { noter('tableau blanc fermé'); E.vue = E.base; appliquer(); } } }   // fenêtre fermée à la main
     });
     // vidéo agrandie : un toucher ailleurs dans la page la ramène à sa taille (le toucher garde son effet)
-    // carte comparative (scénario 2) : la carte de Jaillot est à sa place (js/carte.js) : la boîte passe à gauche
-    document.addEventListener('mur:entree-prete', () => { if (E.base === 'B' && E.entree && E.entree.carte) boiteAGauche(true); });
     document.addEventListener('pointerdown', e => {
       if (scene.classList.contains('video-grande') && !e.target.closest('#video-bloc')) reduireVideo();
     }, true);
@@ -759,14 +814,26 @@
     $('btn-tableau').addEventListener('click', () => { replier(); afficherTableau(); });
     $('btn-parcours').addEventListener('click', replier);   // le panneau « Parcours » s'ouvre (js/parcours.js)
     $('btn-reduire').addEventListener('click', reduireTableau);
+    // rangée de commandes : les flèches de la pile y prennent place (js/pile.js ne fait plus que les montrer ou les cacher)
+    $('rangee-pile').append($('btn-precedente'), $('btn-suivante'));
+    $('rangee-notice').prepend($('video-plein-barre'));   // plein écran de la vidéo, lui aussi dans la rangée
+    $('btn-agrandir-carte').addEventListener('click', () => { if (Mur.pile.courante) agrandirCarte(Mur.pile.courante); });
+    $('btn-source').addEventListener('click', () => {
+      scene.dataset.niveau = scene.dataset.niveau === '2' ? '1' : '2';
+      $('objet-description').scrollTop = 0;
+      $('objet-description').dispatchEvent(new Event('scroll'));   // la suite se mesure de nouveau (« Suite »)
+      noter(scene.dataset.niveau === '2' ? 'notice : source' : 'notice : texte', { objet: E.courant ? E.courant.id : '' });
+      majRangee();
+    });
+    $('btn-suite').addEventListener('click', () => { const b = $('bloc-description').querySelector('.defiler'); if (b) b.click(); });
     $('btn-centrer-entree').addEventListener('click', () => Mur.entree.reinitialiser());
     $('btn-zoom-plus-entree').addEventListener('click', () => Mur.entree.zoomer(1.5));
     $('btn-zoom-moins-entree').addEventListener('click', () => Mur.entree.zoomer(1 / 1.5));
-    /* Notice, mots-clés, objets associés : aucun texte ni objet coupé par le bord du bloc. Les lignes de texte (et les
-       mots-clés et objets associés, chacun d'un bloc) sont mesurées; une bande de la couleur du fond couvre, à partir de
-       la première ligne coupée, ce qui ne tient pas en entier (en bas, et en haut après un défilement). Quand il reste de
-       la suite, un chevron (« v ») apparaît au bas du bloc; le toucher amène la première ligne cachée en haut du bloc. */
-    const ENTIERS = 'li, .associe';   // mots-clés et objets associés : jamais coupés entre deux lignes
+    /* Notice : aucun texte coupé par le bord du bloc. Les lignes de texte (et les mots-clés, chacun d'un bloc) sont
+       mesurées; un masque efface, à partir de la première ligne coupée, ce qui ne tient pas en entier (en bas, et en haut
+       après un défilement). Quand il reste de la suite, « Suite » apparaît dans la rangée du bas (9 décembre 2026;
+       auparavant, un chevron au bas du bloc); le toucher amène la première ligne cachée en haut du bloc. */
+    const ENTIERS = 'li';   // mots-clés : jamais coupés entre deux lignes
     function lignes(d) {
       const res = [];
       d.querySelectorAll(ENTIERS).forEach(e => res.push(e.getBoundingClientRect()));
@@ -782,6 +849,7 @@
       const maj = () => {
         const suite = d.scrollTop + d.clientHeight < d.scrollHeight - 2;
         bloc.classList.toggle('suite', suite);
+        if (bloc.id === 'bloc-description') $('btn-suite').hidden = !(scene.dataset.objet === 'oui' && suite);
         const r = bloc.getBoundingClientRect(), k = r.height / bloc.offsetHeight || 1;   // k : échelle de la page
         let coupeBas = Infinity, coupeHaut = -Infinity;
         for (const q of lignes(d)) {
@@ -798,7 +866,6 @@
       d.addEventListener('scroll', maj, { passive: true });
       if (window.ResizeObserver) new ResizeObserver(maj).observe(d);
       new MutationObserver(maj).observe(d, { childList: true, subtree: true, characterData: true });
-      d.addEventListener('load', maj, true);   // vignettes des objets associés
       // « v » : la première ligne cachée passe en haut du bloc (rien ne revient deux fois)
       bloc.querySelector('.defiler').addEventListener('click', () => {
         const r = bloc.getBoundingClientRect(), k = r.height / bloc.offsetHeight || 1;
@@ -811,9 +878,7 @@
     $('btn-plein-entree').addEventListener('click', () => ouvrirPlein('entree'));
     $('btn-plein-video').addEventListener('click', () => videoPleinEcran(!scene.classList.contains('video-plein')));
     Mur.entree.init({ elements: { hote: $('entree-hote') },
-                      rappels: { repere: (id, libelle) => { if (E.base === 'B') Mur.pile.choisir(id, libelle); },
-                                 poser: (ids, libelle) => { if (E.base === 'B') Mur.pile.poser(ids, libelle); },   // carte comparative
-                                 agrandir: agrandirCarte } });
+                      rappels: { repere: (id, libelle) => { if (E.base === 'B') Mur.pile.choisir(id, libelle); } } });
     $('btn-fermer').addEventListener('click', fermerPlein);
     $('btn-reinitialiser').addEventListener('click', reinitialiserVue);
     $('btn-zoom-plus-plein').addEventListener('click', () => zoomer(1.5));
@@ -933,7 +998,7 @@
                 get scenarios() { return E.scenarios; }, get objets() { return E.objets; },
                 get numero() { return E.scenario ? E.scenario.numero : null; },
                 get donneesScenario() { const sc = E.scenario && E.scenarios.scenarios.find(x => x.numero === E.scenario.numero); return sc ? sc.donnees : null; },
-                get entree() { return E.entree; }, reference, adresse,
+                get entree() { return E.entree; }, reference, adresse, majRangee,
                 ouvrirScenario: n => choisirScenario(E.scenarios.scenarios.find(x => x.numero === n)) };
   Mur.etat.pret = demarrer();
 })();

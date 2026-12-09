@@ -50,6 +50,9 @@
   }
   const parcours = () => parcoursDe(donnees());
   const estModele = () => { const s = donnees(); return !!(s && s.entree && s.entree.type === 'modele3d' && s.entree.objet); };
+  // entrée par un objet (modèle 3D ou photo 360) : ses zones mènent aux premières images; photo 360 : zones en boutons seulement
+  const estTour = () => { const s = donnees(); return !!(s && s.entree && s.entree.type === 'photo360' && s.entree.objet); };
+  const aDesZones = () => estModele() || estTour();
   // objets d'entrée (modèle 3D, photographie) : ils ne sont pas des cartes
   const entrees = () => new Set(Mur.etat.scenarios.scenarios.map(x => x.donnees && x.donnees.entree && x.donnees.entree.objet).filter(Boolean));
   // Images d'un scénario : la liste « objets » du fichier, plus toutes celles que le parcours et les points nomment
@@ -127,7 +130,7 @@
   function actualiser() {
     if (Mur.etat.numero != null) {
       pile(ED.selection);
-      if (estModele()) Mur.entree.points(donnees().points || []);
+      if (aDesZones()) { Mur.entree.points(donnees().points || []); Mur.etat.majRangee(); }   // zones en boutons dans la rangée du bas (js/etat.js)
     }
     rendre();
   }
@@ -316,13 +319,13 @@
     const vus = new Set(), file = [...departs];
     while (file.length) { const i = file.pop(); if (vus.has(i)) continue; vus.add(i); (p.cartes[i] || []).forEach(z => { if (z.vers) file.push(z.vers); }); }
     const notes = [];
-    if (!departs.length) notes.push(['alerte', 'Aucun départ : choisir l\'image de départ' + (estModele() ? ', ou lier des points du modèle 3D.' : '.')]);
+    if (!departs.length) notes.push(['alerte', 'Aucun départ : choisir l\'image de départ' + (aDesZones() ? ', ou lier les zones de l\'objet de départ.' : '.')]);
     const isolees = imgs.filter(i => !vus.has(i));
     if (isolees.length) notes.push(['alerte', 'Aucun chemin n\'atteint : ' + isolees.map(libelle).join(' · ')]);
     const sansLien = [];
     Object.entries(p.cartes).forEach(([i, zs]) => zs.forEach(z => { if (!z.vers) sansLien.push(libelle(i) + ' (« ' + z.libelle + ' »)'); }));
     if (sansLien.length) notes.push(['alerte', 'Éléments sans image liée : ' + sansLien.join(' · ')]);
-    (s.points || []).forEach((q, n) => { if (!q.objet) notes.push(['alerte', 'Point ' + (n + 1) + ' du modèle sans image liée.']); });
+    (s.points || []).forEach((q, n) => { if (!q.objet) notes.push([estTour() ? 'info' : 'alerte', (estTour() ? 'Zone ' : 'Point ') + (n + 1) + (estTour() ? ' de l\'objet sans image liée (« à venir »).' : ' du modèle sans image liée.')]); });
     if (estModele() && (s.points || []).length !== imgs.length) notes.push(['info', (s.points || []).length + ' points sur le modèle pour ' + imgs.length + ' images.']);
     const fins = imgs.filter(i => !(p.cartes[i] || []).some(z => z.vers));
     if (fins.length) notes.push(['info', 'Sans élément vers une autre image (fin du chemin) : ' + fins.map(libelle).join(' · ')]);
@@ -336,8 +339,8 @@
     };
     departs.forEach(d => suivre([d]));
     if (court < Infinity) {
-      const parPoints = !p.depart && estModele();   // entrée par le modèle : les autres points restent à portée
-      notes.push([court >= 6 ? 'ok' : parPoints ? 'info' : 'alerte', 'Fil le plus court' + (parPoints ? ' depuis un point du modèle' : '') + ' : ' + court + ' image' + (court > 1 ? 's' : '') + (court >= 6 ? '.' : ' (moins de 6).')]);
+      const parPoints = !p.depart && aDesZones();   // entrée par un objet : les autres zones restent à portée
+      notes.push([court >= 6 ? 'ok' : parPoints ? 'info' : 'alerte', 'Fil le plus court' + (parPoints ? (estTour() ? ' depuis une zone de l\'objet' : ' depuis un point du modèle') : '') + ' : ' + court + ' image' + (court > 1 ? 's' : '') + (court >= 6 ? '.' : ' (moins de 6).')]);
     }
     notes.push(['info', imgs.length + ' images dans le scénario, dont ' + imgs.filter(i => vus.has(i)).length + ' atteintes depuis le départ.']);
     return notes;
@@ -489,13 +492,15 @@
       });
       if (!zs.length) se.appendChild(el('p', 'edition-aide', 'Aucun élément : cette image termine le chemin.'));
     } else {
-      section('Carte du dessus', 'Aucune carte sur la pile : « Poser » une image de la liste des images du scénario' + (estModele() ? ', ou toucher un point du modèle.' : '.'));
+      section('Carte du dessus', 'Aucune carte sur la pile : « Poser » une image de la liste des images du scénario' + (estModele() ? ', ou toucher un point du modèle.' : estTour() ? ', ou toucher une zone de l\'objet dans la rangée du bas.' : '.'));
     }
 
-    // Points du modèle 3D
-    if (estModele()) {
+    // Points du modèle 3D, ou zones de la photo 360 (boutons de la rangée du bas, sans place sur l'image)
+    if (aDesZones()) {
       const pts = s.points || (s.points = []);
-      const sp = section('Points du modèle 3D (' + pts.length + ')', '« Ajouter un point », puis cliquer sur le modèle à l\'endroit voulu (un glissement tourne le modèle).');
+      const sp = estTour()
+        ? section('Zones de l\'objet (' + pts.length + ')', 'Chaque zone devient un bouton de la rangée du bas; sans image liée, elle reste « à venir ».')
+        : section('Points du modèle 3D (' + pts.length + ')', '« Ajouter un point », puis cliquer sur le modèle à l\'endroit voulu (un glissement tourne le modèle).');
       pts.forEach((q, j) => {
         const r = el('div', 'rang-element');
         r.appendChild(el('span', 'rang-numero', String(j + 1)));
@@ -504,7 +509,8 @@
         r.appendChild(bouton('Retirer', () => { avant(); pts.splice(j, 1); apres('Point retiré.'); }, 'point-retirer-' + j));
         sp.appendChild(r);
       });
-      sp.appendChild(bouton(ED.ajoutPoint ? 'Cliquer sur le modèle… (annuler)' : 'Ajouter un point', () => {
+      if (estTour()) sp.appendChild(bouton('Ajouter une zone', () => { avant(); pts.push({ libelle: 'zone ' + (pts.length + 1), objet: null }); apres('Zone ajoutée : écrire son libellé et choisir son image.'); }, 'ajout-point'));
+      else sp.appendChild(bouton(ED.ajoutPoint ? 'Cliquer sur le modèle… (annuler)' : 'Ajouter un point', () => {
         modeAjoutPoint(!ED.ajoutPoint);
         ED.message = ED.ajoutPoint ? 'Cliquer sur le modèle 3D à l\'endroit du nouveau point.' : '';
         rendre();
@@ -514,8 +520,8 @@
     // Images du scénario
     const imgs = images();
     const si = section('Images du scénario (' + imgs.length + ')', null, 2);
-    si.appendChild(ligne('Départ', choixImage(p.depart, null, estModele() ? '— aucun : les points du modèle —' : '— choisir —', v => {
-      avant(); p.depart = v; apres('Départ : ' + (v ? '« ' + libelle(v) + ' »' : 'les points du modèle') + ' (« Tester le parcours » part de là).');
+    si.appendChild(ligne('Départ', choixImage(p.depart, null, aDesZones() ? '— aucun : les zones de l\'objet —' : '— choisir —', v => {
+      avant(); p.depart = v; apres('Départ : ' + (v ? '« ' + libelle(v) + ' »' : 'les zones de l\'objet') + ' (« Tester le parcours » part de là).');
     }, 'depart')));
     const liste = el('ul', 'edition-images');
     imgs.forEach(i => {

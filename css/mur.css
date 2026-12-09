@@ -67,7 +67,7 @@ p { margin: 0; }
 .bouton:hover { background: var(--fond-bouton-survol); }
 .bouton:active { transform: translateY(2px); }
 .bouton:disabled { color: var(--eteint); background: rgba(255, 255, 255, 0.05); cursor: default; transform: none; }
-.bouton:focus-visible, .icone:focus-visible, .carte-image:focus-visible, .zone:focus-visible, .associe:focus-visible, .pastille:focus-visible, .vignette-video:focus-visible { outline: 8px solid var(--lien); outline-offset: 4px; }
+.bouton:focus-visible, .icone:focus-visible, .carte-image:focus-visible, .zone:focus-visible, .pastille:focus-visible, .vignette-video:focus-visible { outline: 8px solid var(--lien); outline-offset: 4px; }
 .lien-discret { font: inherit; font-size: var(--taille-texte); color: var(--discret); background: none; border: 0; text-decoration: underline; padding: 0.4em 0; cursor: pointer; }
 
 /* ---------- Zone « Parcours thématique » ---------- */
@@ -191,11 +191,11 @@ p { margin: 0; }
 /* Notice ouverte (soir du 12 novembre 2026, à la demande de l'équipe) : le titre et la question du scénario reviennent à gauche,
    dans la même boîte, inversée : la boîte grise contre le bord gauche, la boîte blanche du titre qui dépasse vers la droite.
    Au mur, la rangée 1 des colonnes 1 et 2 (2 360 × 720 px; la boîte blanche va jusqu'à la colonne 3); en 16:9, la colonne de
-   gauche (548 × 548 px; au scénario 2, 548 × 336 px, au-dessus de la carte). Les textes diminuent s'il le faut (js/etat.js). */
+   gauche (548 × 548 px; au scénario 2, 548 × 336 px, au-dessus de la photo 360). Les textes diminuent s'il le faut (js/etat.js). */
 #carre-gauche { display: none; position: absolute; z-index: 1; left: 0; top: 0; box-sizing: border-box; width: 2360px; height: 720px; padding: 60px 120px;
   background: var(--fondu); grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto minmax(min-content, 1fr); }
 /* La boîte passe à gauche dès que l'entrée a pris sa taille (data-gauche, js/etat.js) : vidéo réduite après ses 20 secondes
-   en grand (scénarios 1 et 3), carte de Jaillot arrivée à sa place (scénario 2); ou dès qu'une notice s'ouvre */
+   en grand, ou aussitôt sans vidéo agrandie; ou dès qu'une notice s'ouvre */
 #scene[data-base="B"]:is([data-objet="oui"], [data-gauche="oui"]) #carre-gauche { display: grid; }
 #carre-gauche .titre { grid-row: 2; position: relative; margin: 0 -320px 0 -120px; padding: 0.45em 320px 0.45em 120px; background: #fff; color: #111;
   font-size: calc(var(--t) * 2.4); line-height: 1.15; font-weight: 600; text-wrap: pretty; }
@@ -204,8 +204,8 @@ p { margin: 0; }
 #carre-gauche .question:empty { display: none; }
 .e169 #carre-gauche { top: 12px; width: 548px; height: 548px; padding: 40px; }
 .e169 #carre-gauche .titre { margin: 0 -96px 0 -40px; padding: 0.45em 96px 0.45em 40px; }
-#scene.e169[data-entree="carte"] #carre-gauche { height: 336px; padding: 24px 40px; }
-#scene.e169[data-entree="carte"] #carre-gauche .question { padding-top: 12px; }
+#scene.e169[data-entree="photo360"] #carre-gauche { height: 336px; padding: 24px 40px; }
+#scene.e169[data-entree="photo360"] #carre-gauche .question { padding-top: 12px; }
 /* carré : la boîte du titre au centre; la question dessous (si elle est longue, la boîte monte d'autant) */
 #scene[data-base="B"] #question { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto minmax(min-content, 1fr); gap: 0; }
 #scene[data-base="B"] #theme { grid-row: 2; }
@@ -247,7 +247,7 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
 .fleche[hidden] { display: none; }
 .icone.fleche:disabled { opacity: 0.35; background: var(--fond-bouton); }
 
-#bloc-description { grid-area: 1 / 2; }
+#bloc-description { grid-area: 1 / 2 / 3 / 3; }   /* au mur : toute la hauteur de la zone, à droite de l'image */
 #objet-description { padding: var(--marge) 72px; display: flex; flex-direction: column; gap: 0.45em; }
 #objet-description > * { flex-shrink: 0; }   /* le titre reste entier; une longue notice défile */
 #objet-description .titre { margin: 0; font-size: var(--taille-sous-titre); line-height: 1.2; font-weight: 600; color: var(--texte); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
@@ -259,13 +259,18 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
 #objet-description .etat-lecture { font-size: var(--taille-texte); color: var(--discret); }
 #objet-description .erreur { color: #ff6b6b; }
 
-#bloc-mots { grid-area: 2 / 1; border-top: 4px solid var(--fond); }
-#objet-mots { padding: var(--marge); }
-#liste-mots { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 14px; }
-#liste-mots li { font-size: var(--taille-texte); padding: 0.25em 0.7em; color: var(--texte); background: var(--gris-2); border-radius: var(--rayon-puce); }
-
-#bloc-associes { grid-area: 2 / 2; border-top: 4px solid var(--fond); border-left: 4px solid var(--fond); }
-#objet-associes { padding: var(--marge) 72px; }
+/* Notice en deux niveaux (9 décembre 2026; js/etat.js) : sous le titre, d'abord le texte pédagogique; « Source » (rangée
+   du bas) affiche plutôt la contextualisation, le crédit complet, la notice et les mots-clés. Les blocs « Mots-clés » et
+   « Objets associés » sont retirés : la notice prend toute la place sous l'image. */
+#objet-description .texte-pedagogique { font-size: var(--taille-texte); line-height: 1.45; }
+#objet-description .texte-pedagogique.a-venir { color: var(--eteint); }
+#objet-description .niveau-1, #objet-description .niveau-2 { display: flex; flex-direction: column; gap: 0.45em; }
+#scene:not([data-niveau="2"]) #objet-description .niveau-2, #scene[data-niveau="2"] #objet-description .niveau-1 { display: none; }
+#objet-description .credit-complet { font-size: var(--taille-texte); color: var(--discret); overflow-wrap: anywhere; }
+#objet-description .credit-complet a { color: inherit; text-decoration: underline; text-underline-offset: 0.15em; }
+#objet-description .sous-titre { margin: 0.3em 0 0; font-size: var(--taille-texte); font-weight: 600; color: var(--discret); }
+#objet-description .mots { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 14px; }
+#objet-description .mots li { font-size: var(--taille-texte); padding: 0.25em 0.7em; color: var(--texte); background: var(--gris-2); border-radius: var(--rayon-puce); }
 /* Notice, mots-clés et objets associés : on fait défiler du doigt ce qui dépasse. Aucune ligne ni objet coupé : une bande
    de la couleur du fond couvre ce qui ne tient pas en entier (js/etat.js); quand il reste de la suite, un chevron apparaît
    et amène la suite en haut du bloc. */
@@ -280,19 +285,7 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
 .cache-bas { top: 100%; bottom: 0; }
 .cache-haut { top: 0; height: 0; }
 .defilant .defiler { position: absolute; z-index: 2; left: calc(50% - var(--bouton) / 2); bottom: calc(var(--bouton) * -0.1); display: none; }   /* chevron seul, sans cercle, au ras du bas */
-.defilant.suite .defiler { display: flex; }
-#liste-associes { display: flex; flex-direction: column; gap: 24px; }
-.associe {
-  display: flex; align-items: center; gap: 0.7em; padding: 14px; width: 100%;
-  font: inherit; font-size: var(--taille-texte); text-align: left; color: var(--texte);
-  background: transparent; border: 0; border-radius: 22px; cursor: pointer; touch-action: manipulation;
-}
-.associe:hover { background: var(--gris-2); }
-.associe .vignette { flex: none; width: calc(var(--t) * 5); height: calc(var(--t) * 3.6); border-radius: 16px; background: var(--gris-2); overflow: hidden; }
-.associe .vignette img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.associe .texte { display: flex; flex-direction: column; gap: 0.25em; min-width: 0; }
-.associe .nom { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.associe .commun { color: var(--discret); }
+.defilant .defiler { display: none !important; }   /* la suite : « Suite », dans la rangée du bas (js/etat.js) */
 .aucun { color: var(--discret); font-size: var(--taille-texte); }
 
 /* ---------- Zone « Vidéo/Tableau blanc » ---------- */
@@ -309,16 +302,16 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
 /* Vidéo en plein écran, en tout temps (icône en bas à droite de la vidéo) : elle couvre tout le mur et continue de jouer */
 #scene.video-plein #video-bloc { width: 900%; height: 300%; z-index: 12; box-shadow: none; }
 #video-plein-barre { position: absolute; right: 24px; bottom: 36px; z-index: 4; }
-#bas:not([data-entree="video"]) #video-plein-barre, #video-absente:not([hidden]) ~ #video-plein-barre { display: none; }   /* vidéo absente ou illisible */
+#bas:not([data-entree="video"]) #video-plein-barre, #rangee #video-plein-barre[hidden] { display: none; }   /* vidéo absente ou illisible */
 #btn-plein-video .reduire, #scene.video-plein #btn-plein-video .agrandir { display: none; }
 #scene.video-plein #btn-plein-video .reduire { display: inline; }
-/* Scénario 2 (entrée par un modèle 3D) : le modèle a plus de place, en permanence (au mur, 2 × 2 écrans : colonnes 1 et 2,
+/* Entrée par un modèle 3D ou une photo 360 (scénario 2) : l'objet a plus de place, en permanence (au mur, 2 × 2 écrans : colonnes 1 et 2,
    rangées 2 et 3; en 16:9, 1 080 × 720 px). La ligne du temps passe à sa droite (le titre est sur l'entrée, en bas à gauche); les images du parcours
    se placent à côté (au mur) ou au-dessus, plus petites et décalées vers la droite (en 16:9) : elles chevauchent le coin
    du modèle, en haut à droite. */
-#bas:is([data-entree="modele3d"], [data-entree="carte"]) #video-bloc { width: 200%; height: 200%; }
-#bas:is([data-entree="modele3d"], [data-entree="carte"]) #video-commandes { grid-column: 3 / 10; }
-#scene:is([data-entree="modele3d"], [data-entree="carte"]) #pile, #scene:is([data-entree="modele3d"], [data-entree="carte"]) #pile-vide { left: calc(2560px + var(--marge)); }
+#bas:is([data-entree="modele3d"], [data-entree="photo360"]) #video-bloc { width: 200%; height: 200%; }
+#bas:is([data-entree="modele3d"], [data-entree="photo360"]) #video-commandes { grid-column: 3 / 10; }
+#scene:is([data-entree="modele3d"], [data-entree="photo360"]) #pile, #scene:is([data-entree="modele3d"], [data-entree="photo360"]) #pile-vide { left: calc(2560px + var(--marge)); }
 /* Scénario choisi (état B), au mur : la vidéo garde aussi 2 × 2 écrans (colonnes 1 et 2, rangées 2 et 3), comme le modèle 3D;
    la pile se place à sa droite (colonnes 3 à 6), les commandes et la ligne du temps sur les colonnes 3 à 9 */
 #scene:not(.e169)[data-base="B"]:not(.video-plein) #video-bloc { width: 200%; height: 200%; }
@@ -361,69 +354,8 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
 .point-entree.atteinte { color: var(--fond); background: var(--clair); }
 .point-entree:not([data-visible]) { opacity: 0.35; }   /* point caché derrière le modèle (model-viewer) */
 .entree-image .point-entree { opacity: 1; }
-/* Carte comparative (js/carte.js, scénario 2) : carte ancienne géoréférencée sur une carte récente, fixe (ni zoom ni
-   déplacement); rideau; points propres à chaque carte (sépia : carte ancienne; gris : carte récente), avec le nom du lieu;
-   icône de carte en bas à droite : la carte ancienne en plein écran (12 novembre 2026) */
-#entree-hote .carte-comparee { position: absolute; inset: 0; --point-carte: 96px; font-size: var(--taille-texte); }
-#visionneuse-plein .carte-comparee { position: relative; width: 100%; height: 100%; --point-carte: 110px; font-size: var(--taille-texte); }
-.carte-comparee { isolation: isolate; }   /* les plans de Leaflet (z-index jusqu'à 1000) restent sous les boutons du plein écran */
-.carte-comparee .carte-fond { position: absolute; inset: 0; background: #aad3df; }
-.carte-comparee .leaflet-container { font: inherit; background: #aad3df; }
-.carte-comparee .leaflet-control-attribution { font-size: 26px; line-height: 1.4; padding: 2px 10px; background: rgba(255, 255, 255, 0.85); color: #222; }
-.carte-comparee .leaflet-control-attribution a { color: #0b57a4; }
-/* poignée du rideau : un peu au-dessus du milieu, entre les points (scenario-2.json, vue.cadre) */
-.carte-rideau { --poignee-haut: 38%; position: absolute; top: 0; bottom: 0; width: 6px; margin-left: -3px; z-index: 900; background: #fff; box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.45); pointer-events: none; }
-.carte-poignee { position: absolute; top: var(--poignee-haut); left: 50%; transform: translate(-50%, -50%); width: var(--bouton); height: var(--bouton); padding: 0;
-  border-radius: 50%; border: 5px solid #fff; background: var(--fond-bouton); color: #fff; box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.35);
-  display: flex; align-items: center; justify-content: center; pointer-events: auto; cursor: ew-resize; touch-action: none; }
-.carte-poignee.active, .carte-poignee:hover { background: var(--fond-bouton-survol); }
-.carte-poignee svg { width: 62%; height: 62%; fill: currentColor; }
-.carte-poignee:focus-visible { outline: 8px solid var(--lien); outline-offset: 4px; }
-.point-carte { display: flex; align-items: center; justify-content: center; border-radius: 50%; cursor: pointer; touch-action: manipulation;
-  font-size: var(--taille-texte); font-weight: 600; color: #fff; transition: opacity 0.2s;
-  border: 5px solid rgba(255, 255, 255, 0.9); box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.4); background: var(--fond-bouton); }
-.point-carte.ancienne { background: rgba(122, 76, 32, 0.92); border-color: #f3e3c3; }   /* sépia : points de la carte ancienne */
-.point-carte.atteinte { color: var(--fond); background: var(--clair); }
-.point-carte .nom { position: absolute; left: calc(100% + 12px); top: 50%; transform: translateY(-50%); padding: 0.15em 0.55em; border-radius: var(--rayon-puce);
-  background: rgba(0, 0, 0, 0.72); color: #fff; font-weight: 600; white-space: nowrap; }   /* nom du lieu, à droite du point */
-.point-carte.nom-a-gauche .nom { left: auto; right: calc(100% + 12px); }
-.carte-comparee .carte-fond { touch-action: none; }   /* carte fixe : pas de zoom du navigateur au pincement */
-/* zoom exact (fractionnaire) : chaque tuile déborde d'un pixel sur sa voisine, en mode de fusion normal (celui de Leaflet,
-   plus-lighter, éclaircit ce chevauchement) : pas de fines lignes entre les tuiles */
-.carte-comparee .leaflet-container img.leaflet-tile { mix-blend-mode: normal; width: 257px !important; height: 257px !important; }
-.carte-ouvrir { position: absolute; right: var(--marge); bottom: calc(var(--marge) + 1.6em); z-index: 1000; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5); }   /* icône de carte, au-dessus de l'attribution */
-.carte-ouvrir svg { width: 58%; height: 58%; fill: currentColor; stroke: none; }
-/* Fond de carte récente (12 novembre 2026, soir) : en gris, pour s'accorder à la gravure; à gauche du rideau, le même fond
-   prend la teinte du papier de la carte ancienne (plan « teinte » de js/carte.js, découpé au rideau) */
-.carte-comparee .leaflet-tile-pane { filter: grayscale(1) contrast(0.9) brightness(1.06); }
-.carte-comparee .leaflet-teinte-pane { filter: grayscale(0.7) sepia(0.18) contrast(0.95) brightness(1.03); }   /* moins jaune : garde un peu des couleurs et les contours gris (soir du 12 novembre 2026; auparavant, grayscale(1) sepia(0.6) brightness(1.05)) */
-/* Points : cachés jusqu'au toucher de la carte (7 secondes), qu'indique une main */
-.carte-comparee.points-caches .point-carte { opacity: 0 !important; pointer-events: none !important; }
-.carte-comparee .carte-main { left: 25%; top: 58%; z-index: 950; }
-.carte-comparee:not(.points-caches) .carte-main { opacity: 0; visibility: hidden; }
-/* Bulle d'invitation, à droite de la poignée du rideau : 5 secondes, en bougeant un peu (js/carte.js) */
-.carte-invite { position: absolute; top: var(--poignee-haut); left: calc(var(--bouton) / 2 + 30px); padding: 0.45em 0.85em; border-radius: var(--rayon-puce);
-  background: #fff; color: #1d2126; font-size: var(--taille-texte); font-weight: 600; white-space: nowrap; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
-  transform: translateY(-50%); opacity: 0; visibility: hidden; transition: opacity 0.5s, visibility 0.5s; pointer-events: none; }
-.carte-invite::before { content: ""; position: absolute; right: 100%; top: 50%; margin-top: -0.6em; border: 0.6em solid transparent; border-right-color: #fff; }
-.carte-rideau.invite .carte-invite { opacity: 1; visibility: visible; animation: carte-invite 1s ease-in-out infinite; }
-@keyframes carte-invite { 0%, 100% { transform: translate(0, -50%); } 50% { transform: translate(14px, -50%); } }
-/* rideau dans la moitié droite (au départ, au scénario 2 : au bord droit de la carte ancienne) : bulle à gauche de la poignée */
-.carte-rideau.a-droite .carte-invite { left: auto; right: calc(var(--bouton) / 2 + 30px); }
-.carte-rideau.a-droite .carte-invite::before { right: auto; left: 100%; border-right-color: transparent; border-left-color: #fff; }
-.carte-rideau.a-droite.invite .carte-invite { animation-name: carte-invite-gauche; }
-@keyframes carte-invite-gauche { 0%, 100% { transform: translate(0, -50%); } 50% { transform: translate(-14px, -50%); } }
-/* Ouverture du scénario 2 : la carte ancienne en plein écran, sur la page floue et pâlie, puis à sa place (js/carte.js) */
-.carte-intro { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 40; background: rgba(15, 15, 15, 0.35); transition: background 1.2s; }
-.carte-intro.glisse { background: transparent; pointer-events: none; }
-.carte-intro-image { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: #fff; box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6); opacity: 0;
-  transition: opacity 0.8s, transform 2.4s cubic-bezier(0.45, 0, 0.25, 1), box-shadow 2.4s; }
-.carte-intro.pret .carte-intro-image { opacity: 1; }
-.carte-intro.glisse .carte-intro-image { box-shadow: none; }
-.carte-intro.efface .carte-intro-image { opacity: 0; }
-#scene.carte-intro-active #parcours, #scene.carte-intro-active #visualisation, #scene.carte-intro-active #bas { filter: blur(18px); opacity: 0.3; pointer-events: none; }
-/* Main qui touche : sur l'image de la carte du dessus (scénarios 1 et 3) et sur la carte comparative (scénario 2); elle
-   invite à toucher, et se cache pendant que les éléments ou les points sont affichés */
+/* Main qui touche : sur l'image de la carte du dessus; elle invite à toucher, et se cache pendant que les éléments sont
+   affichés */
 .main-toucher { position: absolute; z-index: 3; width: calc(var(--bouton) * 1.15); height: calc(var(--bouton) * 1.15); margin: calc(var(--bouton) * -0.575) 0 0 calc(var(--bouton) * -0.575);
   border-radius: 50%; background: var(--fond-bouton); color: #fff; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center;
   pointer-events: none; transition: opacity 0.3s, visibility 0.3s; animation: main-toucher 1.6s ease-in-out infinite; }
@@ -437,7 +369,6 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
 .carte-image .fin-chemin { position: absolute; z-index: 3; left: 50%; top: 82%; transform: translate(-50%, -50%); padding: 0.35em 1.2em;
   border-radius: var(--rayon-puce); background: var(--fond-bouton); color: #fff; font-size: var(--taille-sous-titre); font-weight: 600;
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5); pointer-events: none; }
-.carte-absente { margin: 0; padding: var(--marge); color: var(--discret); }
 #video-absente { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: var(--marge); text-align: center; color: var(--discret); font-size: var(--taille-texte); background: var(--gris); }
 #video-commandes { grid-area: 1 / 2 / 2 / 10; display: flex; align-items: center; gap: 72px; padding: 0 96px; }
 /* Titre de la vidéo, du modèle 3D ou de la carte : en haut à gauche de la vidéo ou de l'entrée, sur une bande sombre et
@@ -558,14 +489,14 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
 #scene:not([data-etat="C"]) #consignes, #scene:not([data-etat="C"]) #tableau { visibility: hidden; }
 
 /* ---------- Carte interactive (scénario 3, 8 décembre 2026) ----------
-   La carte de donnees/carte-interactive/index.html (exportation qgis2web), telle quelle, dans un cadre qui couvre
-   toute la page : ses couches, sa légende et ses commandes restent les siennes. Seul le menu du coin (z-index 8) et son
+   La carte de donnees/carte-interactive/index.html (exportation qgis2web) dans un cadre qui couvre toute la page; ses
+   fichiers ne sont pas modifiés. La page y ajoute ses styles : commandes en une rangée en bas à gauche, à droite du menu
+   du coin, et légende par thème (js/carte-interactive.js, 9 décembre 2026). Seul le menu du coin (z-index 8) et son
    panneau « Parcours » (9) restent par-dessus. Le tableau blanc (état C) et le plein écran (état D) la masquent. */
 #carte-interactive { grid-area: 1 / 1 / -1 / -1; position: relative; z-index: 7; background: var(--fond); }
 #carte-interactive[hidden] { display: none; }
 #carte-interactive iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 #scene:is([data-etat="C"], [data-etat="D"]) #carte-interactive { visibility: hidden; }
-#scene[data-entree="carte-interactive"] :is(#coin, #parcours-panneau) { bottom: calc(var(--marge) + 48px); }   /* au-dessus de l'échelle de la carte, en bas à gauche */
 
 /* ---------- État D : affichage plein écran ---------- */
 #plein { grid-area: 1 / 1 / 4 / 10; position: relative; z-index: 10; background: transparent; display: grid; grid-template-columns: repeat(9, 1280px); grid-template-rows: repeat(3, 720px); }
@@ -605,12 +536,12 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
    ===================================================================================== */
 #scene.e169 { width: 1920px; height: 1080px; grid-template-columns: 1280px 640px; grid-template-rows: 720px 360px; --marge: 12px; --rayon: 8px; --rayon-puce: 8px; --coin-gauche: 4px; }
 .e169 #parcours { grid-area: 1 / 1 / 2 / 2; }
-.e169 #visualisation { grid-area: 1 / 2 / 2 / 3; grid-template-columns: 640px; grid-template-rows: 270px 165px 135px 150px; }
+.e169 #visualisation { grid-area: 1 / 2 / 2 / 3; grid-template-columns: 640px; grid-template-rows: 300px 420px; }
 .e169 #bas { grid-area: 2 / 1 / 3 / 3; grid-template-columns: 640px 1280px; grid-template-rows: 360px; }
 .e169 #plein { grid-area: 1 / 1 / 3 / 3; grid-template-columns: 640px 640px 640px; grid-template-rows: 720px 360px; }
 .e169 #grille-ecrans { display: none; }
 
-.e169 .bouton:focus-visible, .e169 .icone:focus-visible, .e169 .carte-image:focus-visible, .e169 .zone:focus-visible, .e169 .associe:focus-visible, .e169 .pastille:focus-visible, .e169 .vignette-video:focus-visible { outline-width: 3px; outline-offset: 2px; }
+.e169 .bouton:focus-visible, .e169 .icone:focus-visible, .e169 .carte-image:focus-visible, .e169 .zone:focus-visible, .e169 .pastille:focus-visible, .e169 .vignette-video:focus-visible { outline-width: 3px; outline-offset: 2px; }
 
 .e169 #accueil { grid-template-columns: repeat(3, 1fr); column-gap: 24px; padding: 0 24px; }
 .e169 .carte { margin: 0; width: auto; gap: 12px; padding-bottom: 56px; }   /* toute la largeur de la colonne; au-dessus du menu du coin (soir du 12 novembre 2026 : toute la hauteur de l'écran) */
@@ -619,7 +550,7 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
 
 .e169 #scenario { --decalage: 14px; }
 .e169 .zone-point { border-width: 2px; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35); }
-/* 16:9 : la pile de cartes; au scénario 2, à droite (sur le coin supérieur droit de la carte comparative) */
+/* 16:9 : la pile de cartes; au scénario 2, à droite (sur le coin supérieur droit de la photo 360) */
 .e169 #pile { left: 560px; top: var(--marge); bottom: 16px; }   /* à droite de la colonne de gauche (boîte du titre quand la notice est ouverte) */
 .e169 #pile-vide { left: 560px; top: var(--marge); bottom: 16px; }
 .e169 .carte-pile { border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6); }
@@ -630,21 +561,12 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
 .e169 #objet-image { grid-row: 1; }
 .e169 #bloc-description { grid-row: 2; }
 .e169 #objet-description { padding: 10px 16px; }
-.e169 #bloc-mots { grid-row: 3; border-top-width: 2px; }
-.e169 #objet-mots { padding: 8px 16px; }
-.e169 #bloc-associes { grid-row: 4; border-top-width: 2px; border-left: 0; }
-.e169 #objet-associes { padding: 8px 16px; }
 .e169 #visualisation h2 { margin-bottom: 0.3em; }
-.e169 #liste-mots { gap: 4px; }
-.e169 #liste-mots li { padding: 0.12em 0.55em; }
-.e169 #liste-associes { gap: 4px; }
-.e169 .associe { padding: 4px; gap: 0.5em; border-radius: 8px; }
-.e169 .associe .vignette { width: calc(var(--t) * 3.6); height: calc(var(--t) * 2.5); border-radius: 4px; }
 
 .e169 #video-bloc { grid-area: 1 / 1 / 2 / 2; }
-.e169 #bas:is([data-entree="modele3d"], [data-entree="carte"]) #video-bloc { width: 1080px; height: 720px; }
-.e169 #bas:is([data-entree="modele3d"], [data-entree="carte"]) #video-commandes { grid-column: 2 / 3; margin-left: 440px; }   /* à droite du modèle 3D (1 080 px) */
-#scene.e169:is([data-entree="modele3d"], [data-entree="carte"]) #pile, #scene.e169:is([data-entree="modele3d"], [data-entree="carte"]) #pile-vide { left: 560px; right: var(--marge); bottom: 230px; }   /* images au-dessus du modèle, décalées vers la droite : elles chevauchent son coin en haut à droite */
+.e169 #bas:is([data-entree="modele3d"], [data-entree="photo360"]) #video-bloc { width: 1080px; height: 720px; }
+.e169 #bas:is([data-entree="modele3d"], [data-entree="photo360"]) #video-commandes { grid-column: 2 / 3; margin-left: 440px; }   /* à droite du modèle 3D (1 080 px) */
+#scene.e169:is([data-entree="modele3d"], [data-entree="photo360"]) #pile, #scene.e169:is([data-entree="modele3d"], [data-entree="photo360"]) #pile-vide { left: 560px; right: var(--marge); bottom: 230px; }   /* images au-dessus du modèle, décalées vers la droite : elles chevauchent son coin en haut à droite */
 #scene.e169 { --ombre-bas: 18px -18px 48px 2px rgba(0, 0, 0, 0.95); }
 #scene.e169.video-plein #video-bloc { width: 300%; height: 300%; }
 .e169 #video-plein-barre { right: 8px; bottom: 12px; }
@@ -656,18 +578,6 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
 .e169 .coin-action { gap: 8px; }
 .e169 .lecture-video:focus-visible { outline-width: 3px; outline-offset: 2px; }
 .e169 .point-entree { border-width: 2px; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35); }
-.e169 #entree-hote .carte-comparee { --point-carte: 30px; }
-.e169 #visionneuse-plein .carte-comparee { --point-carte: 34px; }
-.e169 .carte-comparee .leaflet-control-attribution { font-size: 11px; padding: 0 5px; }
-.e169 .carte-rideau { width: 3px; margin-left: -1.5px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45); }
-.e169 .carte-poignee, .e169 .point-carte { border-width: 2px; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.4); }
-.e169 .point-carte .nom { left: calc(100% + 5px); }
-.e169 .point-carte.nom-a-gauche .nom { left: auto; right: calc(100% + 5px); }
-.e169 .carte-ouvrir { right: 8px; bottom: 26px; }
-.e169 .carte-ouvrir:focus-visible { outline-width: 3px; outline-offset: 2px; }
-.e169 .carte-invite { left: calc(var(--bouton) / 2 + 16px); }
-.e169 .carte-rideau.a-droite .carte-invite { left: auto; right: calc(var(--bouton) / 2 + 16px); }
-.e169 .carte-intro-image { box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6); }
 .e169 .main-toucher svg { stroke-width: 1.8; }
 .e169 #entree-commandes { bottom: 10px; }
 /* le texte ne dépasse jamais le coin de la zone du haut (bord gauche de la zone grise, à 1 280 px) */
@@ -685,7 +595,6 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
 .e169 #salle-formulaire { gap: 6px; }
 .e169 #salle-formulaire input { border-width: 1px; }
 .e169 #tableau { grid-area: 1 / 2 / 2 / 3; }
-.e169 #tableau-commandes { width: 160px; padding: 0 10px; }
 
 .e169 #visionneuse-plein { grid-area: 1 / 1 / 3 / 4; }
 .e169 #plein-encadre { grid-area: 2 / 1 / 3 / 2; padding: 14px 18px; border-radius: 8px; max-height: 336px; }
@@ -764,7 +673,7 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 #scene.eviter-3-4 #accueil > .carte:nth-child(3) { grid-column: 7 / 9; }
 #scene.eviter-3-4[data-base="A"] #video-commandes { grid-column: 3 / 5; }
 #scene.eviter-3-4 #pile, #scene.eviter-3-4 #pile-vide,
-#scene.eviter-3-4:is([data-entree="modele3d"], [data-entree="carte"]) #pile, #scene.eviter-3-4:is([data-entree="modele3d"], [data-entree="carte"]) #pile-vide { left: calc(4 * 1280px + var(--marge)); }
+#scene.eviter-3-4:is([data-entree="modele3d"], [data-entree="photo360"]) #pile, #scene.eviter-3-4:is([data-entree="modele3d"], [data-entree="photo360"]) #pile-vide { left: calc(4 * 1280px + var(--marge)); }
 #scene.eviter-3-4 #visionneuse-plein { grid-area: 1 / 5 / 4 / 10; }
 #scene.eviter-3-4.video-plein #video-hote video { object-position: calc(100% * 5 / 6) 50%; }   /* vidéo 16:9 (3 840 px de large) : colonnes 6 à 8 */
 /* scénario choisi : la vidéo garde les colonnes 1 et 2, rangées 2 et 3, comme le modèle 3D du scénario 2 */
@@ -872,5 +781,61 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 #notices .a-verifier .manque { color: #b25500; }
 #notices a { color: #0b57d0; }
 
-/* Scénario 2, carte comparative : pas de fil (ni ligne du temps, ni éléments sur les images) */
-#scene[data-entree="carte"] #ligne-temps { display: none; }
+/* =====================================================================================
+   Rangée de commandes (9 décembre 2026) : tout ce qui se touche se regroupe en bas à gauche, à droite du menu du coin,
+   à portée de main, toujours au même endroit, pour que l'enseignant n'ait pas à se déplacer (rien à gauche et à droite à
+   la fois). Le contenu de la rangée suit l'état (js/etat.js) : zones de la source en boutons, flèches de la pile, plein
+   écran de la carte, « Source » et « Suite » de la notice. Même règle pour l'ouverture (pause, fermer), le plein écran
+   (zoom, réinitialiser, fermer), le tableau blanc (« Réduire », dans les consignes) et la carte interactive.
+   ===================================================================================== */
+#rangee { position: absolute; left: calc(var(--coin-gauche, 24px) + var(--bouton) + var(--rangee-ecart)); bottom: var(--marge); z-index: 8;
+  display: flex; align-items: center; gap: calc(var(--rangee-ecart) * 2); max-width: calc(100% - var(--coin-gauche, 24px) - var(--bouton) - 2 * var(--rangee-ecart));
+  --rangee-ecart: 24px; }
+.rangee-groupe { display: flex; align-items: center; gap: var(--rangee-ecart); }
+.rangee-groupe:empty, .rangee-groupe:not(:has(> :not([hidden]))) { display: none; }
+#rangee .bouton, #rangee .icone.seule { box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5); }
+#rangee .fleche { position: static; }   /* flèches de la pile : dans la rangée (js/pile.js ne fait plus que les montrer) */
+.zone-bouton { display: inline-flex; align-items: center; gap: 0.5em; padding-left: 0.6em; }
+.zone-bouton .zone-repere { flex: none; width: 1em; height: 1em; border-radius: 50%; border: 0.18em solid rgba(255, 255, 255, 0.85); }   /* comme le point de la zone sur l'image */
+.zone-bouton .etat { color: var(--eteint); }
+.zone-bouton.a-venir .zone-repere { border-color: var(--eteint); }
+.zone-bouton.a-venir .etat::before { content: "· "; }
+#btn-source[aria-pressed="true"] { color: #0f0f0f; background: var(--texte); }
+#scene.video-plein #rangee, #bas:has(#parcours-panneau:not([hidden])) #rangee { visibility: hidden; }
+.carte-actions { display: none; }   /* plein écran de la carte : dans la rangée */
+.e169 #rangee { --rangee-ecart: 8px; }
+.e169 #rangee .bouton { padding: 0.35em 0.9em; }
+/* source en filigrane de la vidéo ou de l'entrée : à droite, juste au-dessus de la rangée (son titre est en haut à gauche;
+   les cartes de la pile chevauchent le haut à droite de l'entrée) */
+#video-bloc .filigrane, .e169 #video-bloc .filigrane { left: auto; right: 0; top: auto; bottom: calc(2 * var(--marge) + var(--bouton)); }
+#video-bloc .filigrane :is(.filigrane-court, .filigrane-complet) { border-radius: 0.45em 0 0 0.45em; }
+/* plein écran de la vidéo : son bouton est dans la rangée (js/etat.js); en plein écran, il reste seul, par-dessus la vidéo */
+#rangee #video-plein-barre { position: static; }
+#scene.video-plein #rangee { z-index: 13; }
+#scene.video-plein #rangee #video-plein-barre { visibility: visible; }
+/* ouverture : pause et fermer en bas à gauche, à la place du menu du coin; la source passe en bas à droite */
+#ouverture-commandes { left: var(--coin-gauche, 24px); right: auto; }
+.e169 #ouverture-commandes { left: var(--coin-gauche); right: auto; bottom: 12px; }
+#ouverture .filigrane { left: auto; right: 0; }
+#ouverture .filigrane :is(.filigrane-court, .filigrane-complet) { border-radius: 0.45em 0 0 0; }
+/* plein écran (état D) : zoom, réinitialiser et fermer en bas à gauche, où est la rangée; la notice abrégée passe à droite */
+#plein-commandes { grid-area: 3 / 1 / 4 / 4; justify-self: start; margin: 0 0 var(--marge) calc(var(--coin-gauche, 24px) + var(--bouton) + 24px); }
+#plein-encadre { grid-area: 3 / 8 / 4 / 10; }
+.e169 #plein-commandes { grid-area: 2 / 1 / 3 / 2; justify-self: start; align-self: end; margin: 0 0 12px calc(var(--coin-gauche) + var(--bouton) + 8px); }
+.e169 #plein-encadre { grid-area: 2 / 3 / 3 / 4; }
+/* tableau blanc : un seul « Réduire », celui des consignes, en bas à gauche */
+#tableau-commandes { display: none; }
+
+/* ---------- Photo 360 (js/entree.js, 9 décembre 2026) : même place que le modèle 3D; on la fait tourner du doigt ---------- */
+#entree-hote .entree-tour { position: absolute; inset: 0; overflow: hidden; background: #c3c6ca; cursor: grab; touch-action: none; }   /* fond gris des photos */
+#entree-hote .entree-tour.tourne { cursor: grabbing; }
+.entree-tour img { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% - var(--marge) - var(--bouton) - var(--marge)); object-fit: contain; object-position: 40% 50%;
+  pointer-events: none; user-select: none; -webkit-user-drag: none; transition: opacity 0.15s linear; }
+.entree-tour.tourne img { transition: none; }
+.tour-invite { position: absolute; left: 40%; bottom: calc(2 * var(--marge) + var(--bouton)); transform: translateX(-50%); z-index: 2; display: flex; align-items: center; gap: 0.5em;
+  padding: 0.3em 0.8em; border-radius: var(--rayon-puce); background: rgba(0, 0, 0, 0.72); color: #fff; font-size: var(--taille-texte); white-space: nowrap;
+  pointer-events: none; transition: opacity 0.4s, visibility 0.4s; }
+.tour-invite.cachee { opacity: 0; visibility: hidden; }
+.tour-invite svg { width: 1.6em; height: 1.6em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.vignette-video .lecture svg.trait { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }   /* icône de la photo 360, à l'accueil */
+

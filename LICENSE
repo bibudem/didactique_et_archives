@@ -25,7 +25,6 @@ SOFTWARE.
 Composants tiers, chacun sous sa propre licence
 
 Page (lib/) :
-- Leaflet 1.9.4 : BSD 2-Clause (lib/LICENSE-leaflet.txt)
 - model-viewer 4.4.0 : Apache 2.0 (lib/LICENSE-model-viewer.txt)
 - OpenSeadragon 4.1.1 : BSD 3-Clause (lib/LICENSE-openseadragon.txt)
 

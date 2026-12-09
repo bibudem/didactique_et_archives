@@ -1,12 +1,14 @@
 /* pile.js — zone « Parcours thématique » d'un scénario : une pile de cartes, et le fil des choix dans la zone du bas.
    - Chaque carte montre une image, la plus grande possible dans la zone, avec 1 à 3 éléments à toucher (« zones »).
    - Toucher un élément pose par-dessus une autre carte, liée à cet élément : la personne suit ainsi le scénario.
-   - Les flèches, à gauche et à droite de la carte, reviennent aux cartes précédentes et repartent vers les suivantes.
+   - Les flèches, dans la rangée du bas (9 décembre 2026; auparavant, de part et d'autre de la carte), reviennent aux cartes
+     précédentes et repartent vers les suivantes.
    - Jusqu'à cinq cartes précédentes s'étalent en désordre autour de la carte du dessus; en toucher une la ramène dessus.
-   - Toucher l'image ouvre sa notice dans la zone de droite et affiche ses éléments (points et étiquettes) pendant
-     7 secondes; avant ce toucher, rien n'est affiché sur l'image. L'icône des quatre coins affiche l'image en plein écran.
+   - La notice de la carte du dessus s'ouvre dans la zone de droite (js/etat.js). Toucher l'image affiche ses éléments
+     (points et étiquettes) pendant 7 secondes; avant ce toucher, rien n'est affiché sur l'image. Les mêmes éléments sont
+     des boutons dans la rangée du bas, avec le plein écran de l'image (js/etat.js).
    - Une image ne revient jamais dans le fil des choix : un élément qui mène à une image déjà dans le fil n'est pas
-     affiché (ni dans les « Objets associés »); un point du modèle 3D qui y mène ramène à sa carte.
+     affiché; un point de l'entrée qui y mène ramène à sa carte.
    - Ligne du temps (zone du bas) : le fil des choix. Une pastille par carte, espacées également; la ligne ne se
      développe qu'au premier choix; toucher une pastille ramène à sa carte.
    Données : « parcours » de donnees/scenario-N.json :
@@ -18,8 +20,8 @@
   const P = { el: {}, rappels: {}, objets: new Map(), cartes: {}, hist: [], i: -1, titre: '', jeton: 0, cache: new Map(), graine: 0, places: [] };
   const CRANS = 8;   // la ligne du temps compte au moins 8 places : les pastilles ne s'entassent pas au début
   const ETIQUETTES = 7000;   // durée d'affichage des étiquettes, après un toucher sur l'image
-  // main qui touche (index tendu, deux arcs), sur l'image de la carte du dessus : invite à la toucher (la même que sur la
-  // carte comparative, js/carte.js); cachée pendant que les éléments sont affichés
+  // main qui touche (index tendu, deux arcs), sur l'image de la carte du dessus : invite à la toucher; cachée pendant que
+  // les éléments sont affichés
   const MAIN = '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path class="arcs" d="M6.3 6.6a5 5 0 0 1 8.4-3.1M8.6 7.6a2.6 2.6 0 0 1 4-2.2"/>'
     + '<path d="M10.6 13.4V7.7a1.3 1.3 0 0 1 2.6 0v5.1l3.6.5a2 2 0 0 1 1.7 2.2l-.6 4.2a2 2 0 0 1-2 1.7h-4.6a2 2 0 0 1-1.6-.8l-3.1-4.1a1.3 1.3 0 0 1 2-1.6Z"/></svg>';
   const SVG = '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">';
@@ -50,7 +52,7 @@
     P.titre = o.titre || '';
     P.cartes = (o.parcours && o.parcours.cartes) || {};
     P.vide = o.vide || '';
-    P.main = o.main !== false;   // main sur l'image du dessus (pas au scénario 2 : la main est sur la carte comparative)
+    P.main = o.main !== false;   // main sur l'image du dessus
     P.hist = [];
     P.i = -1;
     tirerDisposition();   // nouveau parcours : nouvelle disposition de la pile en désordre
@@ -77,21 +79,6 @@
     P.hist.push({ id: vers, libelle: texte || null });
     P.i = P.hist.length - 1;
     noter('carte posée', { objet: vers, titre: libelle(vers), detail: texte || '' });
-    rendre(true);
-  }
-
-  // Images posées d'un coup, sans fil (points de la carte comparative du scénario 2, js/carte.js) : chacune va sur le
-  // dessus de la pile, dans l'ordre donné (la dernière sur le dessus); une image déjà posée remonte sur le dessus, et
-  // aucune carte n'est retirée (12 novembre 2026)
-  function poser(ids, texte) {
-    const liste = (Array.isArray(ids) ? ids : [ids]).filter(id => P.objets.has(id));
-    if (!liste.length) return;
-    liste.forEach(id => {
-      P.hist = P.hist.filter(h => h.id !== id);
-      P.hist.push({ id, libelle: texte || null });
-    });
-    P.i = P.hist.length - 1;
-    noter('images posées', { objet: liste.join(' '), titre: liste.map(libelle).join(' · '), detail: texte || '' });
     rendre(true);
   }
 
@@ -297,8 +284,8 @@
       const angle = (hasard(3 * k + 3) - 0.5) * 2 * ANGLE;
       c.style.transform = 'translate(calc(-50% + ' + dx.toFixed(1) + 'px), calc(-50% + ' + dy.toFixed(1) + 'px)) rotate(' + angle.toFixed(1) + 'deg) scale(' + e + ')';
     });
-    // flèches : de part et d'autre de la carte du dessus, à mi-hauteur de l'image
-    if (dessus) {
+    // flèches : dans la rangée du bas (css/mur.css, #rangee, depuis le 9 décembre 2026); sinon, de part et d'autre de la carte
+    if (dessus && !P.el.precedente.closest('#rangee')) {
       const cadre = dessus.querySelector('.carte-image');
       const legende = dessus.querySelector('.carte-legende');
       const lc = cadre.offsetWidth, hc = cadre.offsetHeight + (legende ? legende.offsetHeight : 0);
@@ -532,7 +519,7 @@
   }
 
   Mur.pile = {
-    init, charger, vider, choisir, poser, aller, libelle, edition, rafraichir,
+    init, charger, vider, choisir, aller, libelle, edition, rafraichir,
     get fil() { return P.hist.map(h => h.id); },
     get indice() { return P.i; },
     liens: id => { const k = P.hist.findIndex((h, j) => j <= P.i && h.id === id); return elements(id, k >= 0 ? k : P.i); },

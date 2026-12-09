@@ -1,5 +1,42 @@
 [
   {
+    "id": "ethno-5.25",
+    "depot": "site",
+    "image": "medias/poupee-5.25-face.jpg",
+    "vues_360": [
+      "medias/poupee-5.25-face.jpg",
+      "medias/poupee-5.25-dos.jpg"
+    ],
+    "titre": "Poupée (doll)",
+    "titre_court": "Poupée (5.25)",
+    "collectivite": "Netsilingmiut (Inuit de Netsilik)",
+    "date": "20e siècle",
+    "description": "Poupée en peau de phoque à tête en bois. Kugaaruk (Pelly Bay), Nunavut.",
+    "dimensions": "H. 38 cm × l. 17 cm",
+    "source": "Collection ethnographique, Université de Montréal, 5.25",
+    "texte_pedagogique": null,
+    "contextualisation": "Objet netsilingmiut (Inuit de Netsilik), de Kugaaruk (Pelly Bay), au Nunavut. Il fait partie des objets commandés ou collectés entre 1962 et 1965 par Asen Balikci pendant le tournage des films The Netsilik Eskimos, qui reconstituent le mode de vie des Inuit avant leur sédentarisation. À titre indicatif : le traîneau jouet 40.1 prendra cette place.",
+    "themes": [
+      "Vêtements et traitement des peaux"
+    ],
+    "mots_cles": [
+      "poupée",
+      "jouet",
+      "enfance",
+      "enfant",
+      "vêtement traditionnel",
+      "parka",
+      "Inuit",
+      "Netsilingmiut",
+      "Kugaaruk",
+      "Pelly Bay",
+      "Nunavut",
+      "culture inuit"
+    ],
+    "credit": "*Poupée* (*doll*) [objet]. Netsilingmiut, Kugaaruk (Pelly Bay), Nunavut, 20e siècle. Recueilli par Asen Balikci. Collection ethnographique, Université de Montréal, 5.25.",
+    "credit_court": "Netsilingmiut, Kugaaruk · Collection ethnographique UdeM"
+  },
+  {
     "id": "20.500.14927/23239",
     "manifeste": "https://collections-speciales.bib.umontreal.ca/server/iiif/0df4df2e-4692-4fbb-97ba-29bc8c670f4e/manifest",
     "depot": "edsr",
@@ -137,7 +174,9 @@
       "paysage arctique"
     ],
     "credit": "Peary, R. E. (1894). *My arctic journal : a year among ice-fields and eskimos* (p. 144) [illustration]. Collections spéciales, Bibliothèques de l'Université de Montréal. [hdl.handle.net/20.500.14927/23245](https://hdl.handle.net/20.500.14927/23245).",
-    "credit_court": "Peary, 1894 · Collections spéciales UdeM"
+    "credit_court": "Peary, 1894 · Collections spéciales UdeM",
+    "texte_pedagogique": null,
+    "contextualisation": "Illustration « An April Journey », tirée de My Arctic Journal (1894) de Josephine Diebitsch Peary et Robert E. Peary : un regard extérieur."
   },
   {
     "id": "20.500.14927/23246",
@@ -344,176 +383,8 @@
       "vie quotidienne"
     ],
     "credit": "Parry, W. E. (1824). *Journal of a second voyage for the discovery...* (p. 290) [gravure]. Collections spéciales, Bibliothèques de l'Université de Montréal. [hdl.handle.net/20.500.14927/23251](https://hdl.handle.net/20.500.14927/23251).",
-    "credit_court": "Parry, 1824 · Collections spéciales UdeM"
-  },
-  {
-    "id": "20.500.14927/24936",
-    "manifeste": "https://collections-speciales.bib.umontreal.ca/server/iiif/de997807-3475-4211-9933-97e3be80f93b/manifest",
-    "depot": "edsr",
-    "titre": "Lac de la Cache, Saguenay County, Québec, 22K10 E",
-    "titre_court": "Lac de la Cache, carte topographique (1962)",
-    "themes": [],
-    "mots_cles": [
-      "Lac de la Cache",
-      "Saguenay",
-      "carte topographique"
-    ],
-    "credit": "Canada. Direction des levés et de la cartographie. (1962). *Lac de la Cache, Saguenay County, Québec, 22K10 E* [carte]. Collections spéciales, Bibliothèques de l'Université de Montréal. [hdl.handle.net/20.500.14927/24936](https://hdl.handle.net/20.500.14927/24936).",
-    "credit_court": "Canada, 1962 · Collections spéciales UdeM"
-  },
-  {
-    "id": "20.500.14927/24937",
-    "manifeste": "https://collections-speciales.bib.umontreal.ca/server/iiif/641fcfaa-76c6-4cda-b1f3-4c733ae3a80b/manifest",
-    "depot": "edsr",
-    "titre": "Carte de l'Acadie contenant tous les ports, havres, sondes & mouillages qui sont le long de ses côtes, les bois, montagnes, lacs & marais qui sont dans la profondeur de ses terres & touttes les rivierres qui en descendent : avec une partie de la Colonie francoise du Canada au dessus & au dessous de Quebec sur les bords du Fleuve de St. Laurent 1702",
-    "titre_court": "Carte de l'Acadie (1702), feuille 1",
-    "themes": [],
-    "mots_cles": [
-      "Acadie",
-      "Nouvelle-Écosse",
-      "fleuve Saint-Laurent",
-      "carte"
-    ],
-    "credit": "Franquelin, J. B. L. (1939). *Carte de l'Acadie contenant tous les ports, havres, sondes & mouillages qui sont le long de ses côtes, les bois, montagnes, lacs & marais qui sont dans la profondeur de ses terres & touttes les rivierres qui en descendent : avec une partie de la Colonie francoise du Canada au dessus & au dessous de Quebec sur les bords du Fleuve de St. Laurent 1702* [carte; copie de C. Baudouin, feuille 1 de 4]. Collections spéciales, Bibliothèques de l'Université de Montréal. [hdl.handle.net/20.500.14927/24937](https://hdl.handle.net/20.500.14927/24937).",
-    "credit_court": "Franquelin, 1939 · Collections spéciales UdeM"
-  },
-  {
-    "id": "20.500.14927/24938",
-    "manifeste": "https://collections-speciales.bib.umontreal.ca/server/iiif/1b668662-381e-4cd4-a419-885edaae0c9c/manifest",
-    "depot": "edsr",
-    "titre": "Carte de l'Acadie contenant tous les ports, havres, sondes & mouillages qui sont le long de ses côtes, les bois, montagnes, lacs & marais qui sont dans la profondeur de ses terres & touttes les rivierres qui en descendent : avec une partie de la Colonie francoise du Canada au dessus & au dessous de Quebec sur les bords du Fleuve de St. Laurent 1702",
-    "titre_court": "Carte de l'Acadie (1702), feuille 2",
-    "themes": [],
-    "mots_cles": [
-      "Acadie",
-      "Nouvelle-Écosse",
-      "golfe du Saint-Laurent",
-      "carte"
-    ],
-    "credit": "Franquelin, J. B. L. (1939). *Carte de l'Acadie contenant tous les ports, havres, sondes & mouillages qui sont le long de ses côtes, les bois, montagnes, lacs & marais qui sont dans la profondeur de ses terres & touttes les rivierres qui en descendent : avec une partie de la Colonie francoise du Canada au dessus & au dessous de Quebec sur les bords du Fleuve de St. Laurent 1702* [carte; copie de C. Baudouin, feuille 2 de 4]. Collections spéciales, Bibliothèques de l'Université de Montréal. [hdl.handle.net/20.500.14927/24938](https://hdl.handle.net/20.500.14927/24938).",
-    "credit_court": "Franquelin, 1939 · Collections spéciales UdeM"
-  },
-  {
-    "id": "20.500.14927/24939",
-    "manifeste": "https://collections-speciales.bib.umontreal.ca/server/iiif/f8243a4c-6713-40a9-a360-672a3ad6da5d/manifest",
-    "depot": "edsr",
-    "titre": "Carte de l'Acadie contenant tous les ports, havres, sondes & mouillages qui sont le long de ses côtes, les bois, montagnes, lacs & marais qui sont dans la profondeur de ses terres & touttes les rivierres qui en descendent : avec une partie de la Colonie francoise du Canada au dessus & au dessous de Quebec sur les bords du Fleuve de St. Laurent 1702",
-    "titre_court": "Carte de l'Acadie (1702), feuille 3",
-    "themes": [],
-    "mots_cles": [
-      "Acadie",
-      "Nouvelle-Écosse",
-      "carte"
-    ],
-    "credit": "Franquelin, J. B. L. (1939). *Carte de l'Acadie contenant tous les ports, havres, sondes & mouillages qui sont le long de ses côtes, les bois, montagnes, lacs & marais qui sont dans la profondeur de ses terres & touttes les rivierres qui en descendent : avec une partie de la Colonie francoise du Canada au dessus & au dessous de Quebec sur les bords du Fleuve de St. Laurent 1702* [carte; copie de C. Baudouin, feuille 3 de 4]. Collections spéciales, Bibliothèques de l'Université de Montréal. [hdl.handle.net/20.500.14927/24939](https://hdl.handle.net/20.500.14927/24939).",
-    "credit_court": "Franquelin, 1939 · Collections spéciales UdeM"
-  },
-  {
-    "id": "20.500.14927/24940",
-    "manifeste": "https://collections-speciales.bib.umontreal.ca/server/iiif/5e7eb38b-9699-4ad7-8908-d52d2f35920e/manifest",
-    "depot": "edsr",
-    "titre": "Carte de l'Acadie contenant tous les ports, havres, sondes & mouillages qui sont le long de ses côtes, les bois, montagnes, lacs & marais qui sont dans la profondeur de ses terres & touttes les rivierres qui en descendent : avec une partie de la Colonie francoise du Canada au dessus & au dessous de Quebec sur les bords du Fleuve de St. Laurent 1702",
-    "titre_court": "Carte de l'Acadie (1702), feuille 4",
-    "themes": [],
-    "mots_cles": [
-      "Acadie",
-      "Nouvelle-Écosse",
-      "carte"
-    ],
-    "credit": "Franquelin, J. B. L. (1939). *Carte de l'Acadie contenant tous les ports, havres, sondes & mouillages qui sont le long de ses côtes, les bois, montagnes, lacs & marais qui sont dans la profondeur de ses terres & touttes les rivierres qui en descendent : avec une partie de la Colonie francoise du Canada au dessus & au dessous de Quebec sur les bords du Fleuve de St. Laurent 1702* [carte; copie de C. Baudouin, feuille 4 de 4]. Collections spéciales, Bibliothèques de l'Université de Montréal. [hdl.handle.net/20.500.14927/24940](https://hdl.handle.net/20.500.14927/24940).",
-    "credit_court": "Franquelin, 1939 · Collections spéciales UdeM"
-  },
-  {
-    "id": "20.500.14927/24941",
-    "manifeste": "https://collections-speciales.bib.umontreal.ca/server/iiif/5d1fef66-d2ce-482a-b16f-8d23701d6453/manifest",
-    "depot": "edsr",
-    "titre": "Carte de l'Amérique du Nord",
-    "titre_court": "Carte de l'Amérique du Nord (Desceliers, 1550)",
-    "themes": [],
-    "mots_cles": [
-      "Amérique du Nord",
-      "Jacques Cartier",
-      "carte"
-    ],
-    "credit": "Desceliers, P. (s. d.). *Carte de l'Amérique du Nord* [carte; fac-similé d'une partie de la carte de 1550]. Collections spéciales, Bibliothèques de l'Université de Montréal. [hdl.handle.net/20.500.14927/24941](https://hdl.handle.net/20.500.14927/24941).",
-    "credit_court": "Desceliers, s. d. · Collections spéciales UdeM",
-    "image_edsr": "à venir"
-  },
-  {
-    "id": "20.500.14927/24942",
-    "manifeste": "https://collections-speciales.bib.umontreal.ca/server/iiif/e2e2b13d-cf6b-4c77-a828-b69ef45bc093/manifest",
-    "depot": "edsr",
-    "titre": "La Nouvelle France en 1719",
-    "titre_court": "La Nouvelle France en 1719",
-    "themes": [],
-    "mots_cles": [
-      "Nouvelle-France",
-      "Esquimaux",
-      "carte"
-    ],
-    "credit": "Châtelain, H. A. (1977). *La Nouvelle France en 1719* [carte; fac-similé de la carte publiée à Amsterdam en 1719]. Historic Urban Plans. Collections spéciales, Bibliothèques de l'Université de Montréal. [hdl.handle.net/20.500.14927/24942](https://hdl.handle.net/20.500.14927/24942).",
-    "credit_court": "Châtelain, 1977 · Collections spéciales UdeM"
-  },
-  {
-    "id": "20.500.14927/24944",
-    "manifeste": "https://collections-speciales.bib.umontreal.ca/server/iiif/eb23e53e-4373-412c-beee-b7fa4e80895a/manifest",
-    "depot": "edsr",
-    "titre": "Our America, backgrounds and development : growth of population 1790-1940",
-    "titre_court": "Our America : population, 1790-1940 (1949)",
-    "themes": [],
-    "mots_cles": [
-      "États-Unis",
-      "Géographie historique",
-      "Population",
-      "carte"
-    ],
-    "credit": "Blair, R. B. (1949). *Our America, backgrounds and development : growth of population 1790-1940* [carte]. Denoyer-Geppert Company. Collections spéciales, Bibliothèques de l'Université de Montréal. [hdl.handle.net/20.500.14927/24944](https://hdl.handle.net/20.500.14927/24944).",
-    "credit_court": "Blair, 1949 · Collections spéciales UdeM"
-  },
-  {
-    "id": "20.500.14927/24945",
-    "manifeste": "https://collections-speciales.bib.umontreal.ca/server/iiif/4720d853-4df5-4dd9-a30b-c87329b43ffe/manifest",
-    "depot": "edsr",
-    "titre": "Partie de la Nouvelle France : dédié à Monseigneur le Marquis de Seignelay et Lonré",
-    "titre_court": "Partie de la Nouvelle France (Jaillot, 1685)",
-    "themes": [],
-    "mots_cles": [
-      "Nouvelle-France",
-      "carte"
-    ],
-    "credit": "Jaillot, A.-H. (1981). *Partie de la Nouvelle France : dédié à Monseigneur le Marquis de Seignelay et Lonré* [carte; fac-similé de l'édition de Paris, 1685]. Association des cartothèques canadiennes. Collections spéciales, Bibliothèques de l'Université de Montréal. [hdl.handle.net/20.500.14927/24945](https://hdl.handle.net/20.500.14927/24945).",
-    "credit_court": "Jaillot, 1981 · Collections spéciales UdeM"
-  },
-  {
-    "id": "20.500.14927/24946",
-    "manifeste": "https://collections-speciales.bib.umontreal.ca/server/iiif/b94ad750-78eb-4224-9c6f-ea3fc02ba314/manifest",
-    "depot": "edsr",
-    "titre": "Québec, Chibougamau sheet : portions of Lake St. John, Pontiac, Champlain, St. Maurice, Maskinongé, Berthier, Joliette, and Montcalm Counties and portions of Mistassini and Abitibi Districts",
-    "titre_court": "Feuille de Chibougamau (1922)",
-    "themes": [],
-    "mots_cles": [
-      "Chibougamau",
-      "Lac-Saint-Jean",
-      "Mistassini",
-      "carte topographique"
-    ],
-    "credit": "Chalifour, J. E. (1922). *Québec, Chibougamau sheet : portions of Lake St. John, Pontiac, Champlain, St. Maurice, Maskinongé, Berthier, Joliette, and Montcalm Counties and portions of Mistassini and Abitibi Districts* [carte]. Canada, Ministère de l'intérieur. Collections spéciales, Bibliothèques de l'Université de Montréal. [hdl.handle.net/20.500.14927/24946](https://hdl.handle.net/20.500.14927/24946).",
-    "credit_court": "Chalifour, 1922 · Collections spéciales UdeM"
-  },
-  {
-    "id": "20.500.14927/24947",
-    "manifeste": "https://collections-speciales.bib.umontreal.ca/server/iiif/b9cb8c08-84a1-4b83-a465-c5bdba1cb5e6/manifest",
-    "depot": "edsr",
-    "titre": "Québec, Chibougamau sheet : portions of Abitibi and Mistassini Territories : Abitibi, Lake St. John and Champlain Counties",
-    "titre_court": "Feuille de Chibougamau (1928)",
-    "themes": [],
-    "mots_cles": [
-      "Chibougamau",
-      "Abitibi",
-      "Mistassini",
-      "carte topographique"
-    ],
-    "credit": "Chalifour, J. E. (1928). *Québec, Chibougamau sheet : portions of Abitibi and Mistassini Territories : Abitibi, Lake St. John and Champlain Counties* [carte]. Canada, Ministère de l'intérieur. Collections spéciales, Bibliothèques de l'Université de Montréal. [hdl.handle.net/20.500.14927/24947](https://hdl.handle.net/20.500.14927/24947).",
-    "credit_court": "Chalifour, 1928 · Collections spéciales UdeM"
+    "credit_court": "Parry, 1824 · Collections spéciales UdeM",
+    "texte_pedagogique": null,
+    "contextualisation": "Gravure du journal de voyage de l'explorateur W. E. Parry : un regard extérieur, à comparer à l'estampe inuit de la source B."
   }
 ]

@@ -11,23 +11,27 @@ Une personne choisit un scénario, puis construit un parcours en touchant des im
 | Zone | Écrans | Contenu |
 | --- | --- | --- |
 | Parcours | Colonnes 1 à 6, rangées 1 et 2 | Pile de cartes du parcours; titre et question du scénario |
-| Notice | Colonnes 7 à 9, rangées 1 et 2 | Image et description de l'objet, lues dans son manifeste IIIF |
-| Bas | Colonnes 1 à 9, rangée 3 | Vidéo ou entrée du scénario, ligne du temps des choix, tableau blanc |
+| Notice | Colonnes 7 à 9, rangées 1 et 2 | Image et notice de l'objet, en deux niveaux : texte pédagogique, puis « Source » |
+| Bas | Colonnes 1 à 9, rangée 3 | Vidéo ou entrée du scénario, rangée de commandes, ligne du temps des choix, tableau blanc |
 
 | État | Déclencheur | Effet |
 | --- | --- | --- |
 | Ouverture | Ouverture de la page | Vidéo d'ouverture, puis le thème |
 | Accueil | Fin de la vidéo, ou « Accueil » | Les trois scénarios |
-| Scénario | Toucher un scénario | Vidéo ou entrée du scénario, puis la pile de cartes; au scénario 3, la carte interactive sur toute la page |
+| Scénario | Toucher un scénario | Vidéo ou objet de départ (photo 360), puis la pile de cartes; au scénario 3, la carte interactive sur toute la page |
 | Tableau blanc | « Tableau blanc » | Salle Excalidraw, dans une fenêtre à part |
 | Plein écran | Icône de plein écran | Image, modèle 3D ou vidéo au premier plan, avec zoom |
 
 Principes du parcours :
 
-- toucher une image ouvre sa notice et affiche ses éléments; toucher un élément pose l'image liée sur la pile;
+- tout ce qui se touche est regroupé en bas à gauche, dans une rangée à droite du menu du coin : zones de la source, flèches de la pile, plein écran, « Source » de la notice; l'enseignant n'a pas à se déplacer;
+- la notice de la carte du dessus s'ouvre d'elle-même : le texte pédagogique d'abord, puis, avec « Source », la contextualisation, le crédit complet, la notice et les mots-clés;
+- toucher une zone, en bouton dans la rangée ou sur l'image, pose l'image liée sur la pile; une zone sans source liée reste « à venir »;
 - une image ne revient jamais deux fois dans le même fil;
 - les flèches de la pile ramènent aux cartes précédentes; un nouveau choix remplace les cartes qui suivaient;
 - la ligne du temps montre le fil des choix et les chemins possibles.
+
+Scénarios : le contenu suit le gabarit des sources des scénarios. Au scénario 2, l'objet de départ est une photo 360 indicative (poupée 5.25, Collection ethnographique) et le parcours est partiel, à titre indicatif; au scénario 1, le parcours est à venir; au scénario 3, la carte interactive.
 
 ## Utilisation
 
@@ -70,9 +74,9 @@ Avec `?parcours=1`, la page note chaque geste et son heure dans le navigateur de
 
 | Fichier | Contenu |
 | --- | --- |
-| `donnees/objets.json` | Objets : identifiant (lien permanent), manifeste IIIF, titre court, thèmes, mots-clés, crédits |
+| `donnees/objets.json` | Objets : identifiant (lien permanent), manifeste IIIF ou image du site, vues de la photo 360 (`vues_360`), titre court, texte pédagogique (`texte_pedagogique`), contextualisation, thèmes, mots-clés, crédits |
 | `donnees/scenarios.json` | Thème, vidéo d'ouverture et liste des trois scénarios |
-| `donnees/scenario-N.json` | Parcours d'un scénario : image de départ, éléments de chaque image (`x`, `y`, `libelle`, `vers`), entrée, question |
+| `donnees/scenario-N.json` | Parcours d'un scénario : entrée (`video`, `modele3d`, `image`, `photo360` ou `carte-interactive`), zones de l'objet de départ (`points`), image de départ, éléments de chaque image (`x`, `y`, `libelle`, `vers`), question |
 | `donnees/carte-interactive/` | Carte interactive du scénario 3 (exportation qgis2web), affichée telle quelle dans un cadre |
 
 Les notices sont lues dans les manifestes IIIF (API Présentation 2.x) des Collections spéciales. Seuls les objets du domaine public ou dont l'utilisation est autorisée apparaissent dans `donnees/`. Les médias des scénarios ne font pas partie du répertoire GitHub.
@@ -83,10 +87,10 @@ Les notices sont lues dans les manifestes IIIF (API Présentation 2.x) des Colle
 index.html          page du mur et de l'écran 16:9
 trois-ecrans.html   trois pages 16:9 côte à côte
 css/mur.css         grille des écrans, zones et états
-js/                 états, pile de cartes, notices IIIF, vidéo, carte comparative, tableau blanc, édition, parcours
-lib/                OpenSeadragon, model-viewer, Leaflet et leurs licences
+js/                 états, rangée de commandes, pile de cartes, notices IIIF, vidéo, photo 360, carte interactive, tableau blanc, édition, parcours
+lib/                OpenSeadragon, model-viewer et leurs licences
 donnees/            objets, scénarios et carte interactive
-medias/             pistes WebVTT de test, image de l'accueil du scénario 3
+medias/             pistes WebVTT de test, photos de l'objet de départ du scénario 2, images de l'accueil
 guides/             guides d'utilisation
 outils/             gabarit du tableau blanc, conversion WebVTT
 ```
@@ -97,7 +101,6 @@ Site statique, sans traitement côté serveur, publié par GitHub Pages à parti
 
 - les manifestes et les images IIIF des Collections spéciales (`collections-speciales.bib.umontreal.ca`, `cantaloupe.bib.umontreal.ca`);
 - la salle Excalidraw (`excalidraw.com`);
-- les tuiles d'OpenStreetMap, pour la carte comparative du scénario 2;
 - les fonds et les services de la carte interactive du scénario 3, nommés par son bouton « Sources ».
 
 ## Licence
@@ -110,8 +113,6 @@ La licence ne s'applique pas aux contenus des collections (images, notices, mani
 
 - OpenSeadragon 4.1.1, licence BSD à 3 clauses.
 - model-viewer 4.4.0, licence Apache 2.0.
-- Leaflet 1.9.4, licence BSD à 2 clauses.
-- Tuiles de la carte comparative : © les contributeurs d'OpenStreetMap, données sous licence ODbL.
-- Coordonnées des lieux : Base de données toponymiques du Canada, Ressources naturelles Canada.
+- Objet de départ indicatif du scénario 2 : poupée, Netsilingmiut, Kugaaruk (Pelly Bay), recueillie par Asen Balikci; Collection ethnographique, Université de Montréal, 5.25.
 - Carte interactive du scénario 3 : Les bibliothèques de l'Université de Montréal (2026), avec QGIS et qgis2web; sources des couches dans la carte (bouton « Sources »); composants et licences dans [`LICENSE`](LICENSE).
 - Thème et scénarios : proposition d'Alice Billoux (2026).
