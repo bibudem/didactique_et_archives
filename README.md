@@ -82,7 +82,7 @@ Avec `?parcours=1`, la page note chaque geste et son heure dans le navigateur de
 | `donnees/scenario-N.json` | Parcours d'un scénario : entrée (`video`, `modele3d`, `image`, `photo360` ou `carte-interactive`), zones de l'objet de départ (`points`), image de départ, éléments de chaque image (`x`, `y`, `libelle`, `vers`), question |
 | `donnees/carte-interactive/` | Carte interactive du scénario 3 (exportation qgis2web), avec ses propres bibliothèques; affichée dans un cadre, où la page ajoute ses styles et sa légende sans modifier aucun de ses fichiers |
 
-Les notices sont lues dans les manifestes IIIF (API Présentation 2.x) des Collections spéciales. Seuls les objets du domaine public ou dont l'utilisation est autorisée apparaissent dans `donnees/`. Les médias des scénarios ne font pas partie du répertoire GitHub.
+Les notices sont lues dans les manifestes IIIF (API Présentation 2.x) des Collections spéciales. Seuls les objets du domaine public ou dont l'utilisation est autorisée apparaissent dans `donnees/`; les deux vidéos (ouverture et scénario 1) sont seulement insérées par le lecteur de leur site, à titre temporaire, à des fins pédagogiques (*Loi sur le droit d'auteur*, art. 29.5). Les médias des scénarios ne font pas partie du répertoire GitHub.
 
 ## Structure
 
@@ -104,6 +104,7 @@ Site statique, sans traitement côté serveur, publié par GitHub Pages à parti
 
 - les manifestes et les images IIIF des Collections spéciales (`collections-speciales.bib.umontreal.ca`, `cantaloupe.bib.umontreal.ca`);
 - la salle Excalidraw (`excalidraw.com`);
+- le lecteur de YouTube, pour la vidéo d'ouverture, et celui de l'ONF, pour le film du scénario 1, insérés sans copie hébergée (`youtube.com`, `nfb.ca`);
 - les fonds et les services de la carte interactive du scénario 3, nommés par son bouton « Sources ».
 
 ## Licence
@@ -116,6 +117,8 @@ La licence ne s'applique pas aux contenus des collections (images, notices, mani
 
 - OpenSeadragon 4.1.1, licence BSD à 3 clauses.
 - model-viewer 4.4.0, licence Apache 2.0.
+- Vidéo d'ouverture, temporaire, insérée par le lecteur de YouTube à des fins pédagogiques : tigris sakda (2020), *Ivakkak: the Return of the Inuit Dog*.
+- Film du scénario 1, temporaire, inséré par le lecteur de l'ONF à des fins pédagogiques : Office national du film du Canada, *Qimmiq: Canada's Arctic Dog*.
 - Objet de départ indicatif du scénario 2 : poupée, Netsilingmiut, Kugaaruk (Pelly Bay), recueillie par Asen Balikci; Collection ethnographique, Université de Montréal, 5.25.
 - Carte interactive du scénario 3 : Les bibliothèques de l'Université de Montréal (2026), avec QGIS et qgis2web; sources des couches dans la carte (bouton « Sources »); composants et licences dans [`LICENSE`](LICENSE).
 - Thème et scénarios : proposition d'Alice Billoux (2026).

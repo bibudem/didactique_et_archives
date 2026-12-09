@@ -76,7 +76,7 @@
         <!-- pastille de lecture sur la vidéo, comme sur la vignette du scénario : visible quand la vidéo est en pause -->
         <button type="button" id="btn-lecture" class="lecture-video" aria-label="Lire la vidéo" hidden><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
         <!-- vidéo en plein écran, en tout temps : icône en bas à droite de la vidéo (agrandir, puis réduire) -->
-        <div id="video-plein-barre" class="barre"><button type="button" id="btn-plein-video" class="icone" aria-label="Affichage plein écran" title="Affichage plein écran" aria-pressed="false"><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path class="agrandir" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="reduire" d="M9 4v5H4M15 4v5h5M15 20v-5h5M9 20v-5H4"/></svg></button></div></div>
+        <div id="video-plein-barre" class="barre"><button type="button" id="btn-plein-video" class="icone" aria-label="Vidéo en plein écran" title="Vidéo en plein écran" aria-pressed="false"><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path class="agrandir" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="agrandir plein" d="M10 9v6l5-3z"/><path class="reduire" d="M9 4v5H4M15 4v5h5M15 20v-5h5M9 20v-5H4"/></svg></button></div></div>
       <!-- Menu du coin, en bas à gauche, toujours au même endroit : « Accueil » et « Tableau blanc », boutons ronds;
            le bouton du coin le déploie (js/etat.js). « Parcours » : seulement avec ?parcours=1 (js/parcours.js) -->
       <div id="coin">
@@ -96,7 +96,7 @@
         </div>
         <div id="rangee-pile" class="rangee-groupe"></div>
         <div id="rangee-notice" class="rangee-groupe">
-          <button type="button" id="btn-agrandir-carte" class="icone seule" aria-label="Affichage plein écran" title="Affichage plein écran" hidden><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+          <button type="button" id="btn-agrandir-carte" class="icone seule" aria-label="Image en plein écran" title="Image en plein écran" hidden><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
           <button type="button" id="btn-source" class="bouton" aria-pressed="false" hidden>Source</button>
           <button type="button" id="btn-suite" class="icone seule" aria-label="Suite de la notice" title="Suite de la notice" hidden><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5"/></svg></button>
         </div>

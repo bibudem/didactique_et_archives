@@ -64,6 +64,7 @@
       this.paused = true; this.ended = false; this.duration = NaN; this.codeErreur = null;
       this.t = 0; this.joueur = null; this.pret = false; this.detruit = false; this.minuterie = null;
       this.boucle = !!source.boucle;
+      this.sourdine = this.boucle || !!source.sourdine;   // sans le son au départ (lecture automatique permise); muted = false le rend
       this.lireDesQuePret = this.boucle;
       this.racine = document.createElement('div');
       this.racine.className = 'youtube';
@@ -73,6 +74,7 @@
       f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
       const p = new URLSearchParams({ enablejsapi: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, iv_load_policy: 3, playsinline: 1, cc_load_policy: 0 });
       if (source.boucle) { p.set('mute', 1); p.set('loop', 1); p.set('playlist', id); }   // boucle : sans son, en boucle (vidéo d'introduction de l'accueil, retirée le 12 novembre 2026)
+      else if (source.sourdine) p.set('mute', 1);   // vidéo d'ouverture (9 décembre 2026) : sans le son jusqu'au premier toucher
       else if (source.repeter) { p.set('loop', 1); p.set('playlist', id); }   // vidéo du scénario : en boucle, avec le son
       if (location.origin && location.origin !== 'null') p.set('origin', location.origin);
       f.src = 'https://www.youtube.com/embed/' + id + '?' + p;
@@ -90,6 +92,12 @@
       }).catch(() => this.surErreur('API'));
     }
     get currentTime() { return this.t; }
+    get muted() { return this.sourdine; }
+    get error() { return this.codeErreur; }   // comme un élément <video> : null tant qu'il n'y a pas d'erreur
+    set muted(m) {
+      this.sourdine = !!m;
+      if (this.pret) { if (m) this.joueur.mute(); else this.joueur.unMute(); }
+    }
     set currentTime(t) {
       this.t = t;
       if (this.pret) this.joueur.seekTo(t, true);
@@ -115,7 +123,8 @@
     surPret() {
       if (this.detruit) return;
       this.pret = true;
-      if (!this.boucle && this.joueur.unMute) this.joueur.unMute();   // vidéo du scénario : avec le son
+      if (this.sourdine) { if (this.joueur.mute) this.joueur.mute(); }
+      else if (this.joueur.unMute) this.joueur.unMute();   // vidéo du scénario : avec le son
       this.majDuree();
       if (this.lireDesQuePret) this.joueur.playVideo();
     }
@@ -147,13 +156,37 @@
     surErreur(code) { this.codeErreur = code; this.envoyer('error'); }
   }
 
+  /* Film de l'ONF (9 décembre 2026) : inséré par le lecteur de l'ONF (onf.ca/film/…/embed/player/), sans copie hébergée.
+     Ce lecteur ne se pilote pas de l'extérieur : il garde ses propres commandes (lecture, pause, plein écran), et rien ne
+     le couvre. Même interface minimale qu'un élément <video> pour ce module : paused, ended, play(), pause(). */
+  const MOTIF_ONF = /(?:onf|nfb)\.ca\/film\/([\w-]+)/;
+  function idONF(src) { const m = MOTIF_ONF.exec(String(src || '')); return m ? m[1] : null; }
+  class LecteurIntegre extends EventTarget {
+    constructor(film, source) {
+      super();
+      this.integre = true; this.paused = true; this.ended = false; this.duration = NaN; this.currentTime = 0; this.muted = false;
+      this.error = null; this.dataset = {};
+      this.racine = document.createElement('div');
+      this.racine.className = 'youtube integre';
+      const f = document.createElement('iframe');
+      f.title = source.libelle;
+      f.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture');
+      f.setAttribute('allowfullscreen', '');
+      f.src = 'https://www.nfb.ca/film/' + film + '/embed/player/';
+      this.racine.appendChild(f);
+    }
+    play() { return Promise.resolve(); }
+    pause() {}
+    detruire() { this.racine.remove(); }
+  }
+
   /* source : { libelle, src, sousTitres (texte WebVTT), credit, creditCourt, boucle, repeter, absente } ou null.
      repeter : en boucle, avec le son (vidéos des scénarios, depuis le soir du 12 novembre 2026).
      L'élément <video> est recréé à chaque chargement : les pistes ajoutées par addTextTrack ne se retirent pas. */
   function charger(source) {
     if (V.video) {
       V.video.pause();
-      if (V.video.detruire) V.video.detruire();   // lecteur YouTube
+      if (V.video.detruire) V.video.detruire();   // lecteur YouTube ou de l'ONF
       else { V.video.removeAttribute('src'); V.video.load(); V.video.remove(); }
     }
     V.video = null;
@@ -173,7 +206,9 @@
       majBouton();
       return;
     }
+    const onf = yt ? null : idONF(source.src);
     if (yt) chargerYouTube(yt, source);
+    else if (onf) { V.video = new LecteurIntegre(onf, source); V.el.hote.appendChild(V.video.racine); }
     else chargerFichier(source);
     const v = V.video;
 
@@ -252,7 +287,7 @@
   function majBouton() {
     const v = V.video;
     // pastille de lecture : visible seulement quand une vidéo est chargée et en pause
-    V.el.bouton.hidden = !v || (!v.paused && !v.ended);
+    V.el.bouton.hidden = !v || v.integre || (!v.paused && !v.ended);   // film de l'ONF : son propre bouton de lecture
   }
 
   function aller(t) { if (V.video) V.video.currentTime = t; }
@@ -268,5 +303,6 @@
   }
   function pause() { if (V.video) V.video.pause(); }
 
-  Mur.video = { init, charger, lecture, pause, aller, lireVTT, surveiller: surveillerImage, get element() { return V.video; } };
+  Mur.video = { init, charger, lecture, pause, aller, lireVTT, surveiller: surveillerImage, get element() { return V.video; },
+                idYouTube, LecteurYouTube };   // vidéo d'ouverture YouTube (js/ouverture.js)
 })();

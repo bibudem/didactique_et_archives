@@ -82,6 +82,7 @@
     P.hist.push({ id: vers, libelle: texte || null });
     P.i = P.hist.length - 1;
     noter('carte posée', { objet: vers, titre: libelle(vers), detail: texte || '' });
+    if (P.rappels.choix) P.rappels.choix(vers);   // une zone est choisie : l'entrée agrandie reprend sa taille (js/etat.js)
     rendre(true);
   }
 

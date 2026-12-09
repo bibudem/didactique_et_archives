@@ -217,16 +217,14 @@
     sec.querySelector('iframe').removeAttribute('src');
   }
 
-  /* Scénarios 1 et 3 (entrée par une vidéo) : à l'ouverture, la vidéo s'affiche deux fois plus grande (au mur, 2 × 2 écrans;
-     en 16:9, 1 280 × 720 px), par-dessus le parcours et la ligne du temps, pendant 20 secondes, puis reprend sa taille.
-     La première carte du parcours n'apparaît qu'ensuite (css/mur.css). Un toucher ailleurs dans la page ramène aussitôt
-     la vidéo à sa taille. */
-  const VIDEO_GRANDE = 20000;
+  /* Scénario entré par une vidéo : à l'ouverture, la vidéo s'affiche deux fois plus grande (au mur, 2 × 2 écrans; en 16:9,
+     1 280 × 720 px), par-dessus le parcours et la ligne du temps, et y reste jusqu'au premier choix d'une zone (9 décembre
+     2026, comme l'objet de départ; auparavant, 20 secondes, ou un toucher ailleurs dans la page). La pile n'apparaît
+     qu'ensuite (css/mur.css). */
   function agrandirVideo() {
     clearTimeout(E.minuterieVideo);
     if (scene.classList.contains('edition')) return;   // mode édition (js/edition.js) : la pile reste visible
     scene.classList.add('video-grande');
-    E.minuterieVideo = setTimeout(reduireVideo, VIDEO_GRANDE);
   }
   function reduireVideo() {
     clearTimeout(E.minuterieVideo);
@@ -253,7 +251,7 @@
     scene.classList.toggle('video-plein', !!oui);
     majRangee();
     const b = $('btn-plein-video');
-    const nom = oui ? 'Quitter le plein écran' : 'Affichage plein écran';
+    const nom = oui ? 'Quitter le plein écran' : 'Vidéo en plein écran';
     b.setAttribute('aria-label', nom);
     b.title = nom;
     b.setAttribute('aria-pressed', oui ? 'true' : 'false');
@@ -800,8 +798,8 @@
       // carte du dessus changée : la notice ouverte suit la carte
       // carte du dessus changée : sa notice s'ouvre (9 décembre 2026; auparavant, seulement si une notice était déjà ouverte)
       rappels: { notice: ouvrirObjet, agrandir: agrandirCarte, accueil: allerAccueil, scenario: revenirAuScenario,
+                 choix: () => { reduireEntree(); reduireVideo(); },   // une zone est choisie : l'objet ou la vidéo de départ reprend sa taille
                  carte: id => {
-                   reduireEntree();   // une zone est choisie : l'objet de départ reprend sa taille
                    if (E.base === 'B' && (!E.courant || E.courant.id !== id) && (E.courant || !scene.classList.contains('edition'))) afficherObjet(id);
                    majRangee();
                  } }
@@ -816,9 +814,6 @@
       rappels: { fermee: () => { if (E.vue === 'C') { noter('tableau blanc fermé'); E.vue = E.base; appliquer(); } } }   // fenêtre fermée à la main
     });
     // vidéo agrandie : un toucher ailleurs dans la page la ramène à sa taille (le toucher garde son effet)
-    document.addEventListener('pointerdown', e => {
-      if (scene.classList.contains('video-grande') && !e.target.closest('#video-bloc')) reduireVideo();
-    }, true);
     // État C : après un toucher dans la page, la fenêtre du tableau blanc revient au premier plan (sauf dans les consignes)
     document.addEventListener('pointerup', e => {
       if (E.vue === 'C' && !e.target.closest('#consignes, #tableau')) setTimeout(Mur.tableauBlanc.premierPlan, 0);

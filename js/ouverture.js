@@ -12,7 +12,9 @@
    - la vidéo est un peu plus petite que l'écran (78 % de la hauteur; soir du 12 novembre 2026), en bas depuis le
      14 novembre 2026 : le titre, d'abord dessous, s'affiche au-dessus, sur le fond noir;
    - la source de la vidéo s'affiche en filigrane, en bas à gauche, comme sur les autres vidéos (js/filigrane.js);
-   - sans vidéo (version publiée : vidéo à venir), un écran sombre l'annonce; le titre suit le même horaire.
+   - sans vidéo (version publiée : vidéo à venir), un écran sombre l'annonce; le titre suit le même horaire;
+   - une adresse YouTube est lue par le lecteur de YouTube, inséré dans la page (9 décembre 2026; js/video.js) : aucune
+     copie de la vidéo n'est hébergée. Elle démarre sans le son (lecture automatique); le premier toucher rend le son.
    Ni en mode édition, ni avec ?ouverture=0 (js/etat.js). */
 (function () {
   'use strict';
@@ -45,13 +47,20 @@
 
     if (def.video) {
       el.absente.hidden = true;
-      const v = O.video = document.createElement('video');
-      v.preload = 'auto';
-      v.playsInline = true;
-      v.setAttribute('aria-label', def.libelle || 'Vidéo d\'ouverture');
-      v.src = def.video;   // version autonome : adresse blob: (js/etat.js, adresse())
-      el.hote.appendChild(v);
-      if (Mur.video && Mur.video.surveiller) Mur.video.surveiller(v);   // image figée pendant la lecture : affichage relancé (js/video.js)
+      const yt = Mur.video && Mur.video.idYouTube ? Mur.video.idYouTube(def.video) : null;
+      let v;
+      if (yt) {   // lecteur de YouTube, inséré (js/video.js)
+        v = O.video = new Mur.video.LecteurYouTube(yt, { libelle: def.libelle || 'Vidéo d\'ouverture', sourdine: true });
+        el.hote.appendChild(v.racine);
+      } else {
+        v = O.video = document.createElement('video');
+        v.preload = 'auto';
+        v.playsInline = true;
+        v.setAttribute('aria-label', def.libelle || 'Vidéo d\'ouverture');
+        v.src = def.video;   // version autonome : adresse blob: (js/etat.js, adresse())
+        el.hote.appendChild(v);
+        if (Mur.video && Mur.video.surveiller) Mur.video.surveiller(v);   // image figée pendant la lecture : affichage relancé (js/video.js)
+      }
       v.addEventListener('click', basculer);   // toucher la vidéo : pause, ou lecture
       v.addEventListener('timeupdate', () => horaire(v.currentTime));
       v.addEventListener('play', majBoutons);
@@ -60,19 +69,19 @@
       // vidéo illisible : le message, et le titre suit l'horloge
       // adresse blob: refusée (version autonome) : une seule reprise avec l'adresse data: (js/etat.js)
       v.addEventListener('error', () => {
-        if (def.secours && !v.dataset.secours) {   // une seule reprise
+        if (def.secours && v.dataset && !v.dataset.secours) {   // une seule reprise
           v.dataset.secours = '1';
           v.src = def.secours;
           v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
           return;
         }
         el.absente.hidden = false;
-        el.absente.textContent = 'Vidéo d\'ouverture illisible';
+        el.absente.textContent = 'Vidéo d\'ouverture illisible' + (v.codeErreur != null ? ' (YouTube, erreur ' + v.codeErreur + ')' : '');
         majBoutons();
         horloge();
       });
-      // avec le son d'abord; si le navigateur le refuse sans geste de la personne, sans le son
-      v.muted = false;
+      // avec le son d'abord; si le navigateur le refuse sans geste de la personne, sans le son (YouTube : sans le son d'abord)
+      if (!yt) v.muted = false;
       v.play().catch(() => { v.muted = true; return v.play(); }).catch(e => console.warn('Ouverture : lecture refusée :', e.message));
     } else {
       // vidéo à venir : l'horaire du titre suit l'horloge
@@ -118,6 +127,7 @@
   function basculer() {
     const v = O.video;
     if (!v) return;
+    if (!v.paused && !v.ended && v.muted) { v.muted = false; majBoutons(); return; }   // partie sans le son : le premier toucher rend le son
     // relance : le toucher permet le son (la vidéo partie sans le son le retrouve)
     if (v.paused || v.ended) { v.muted = false; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); }
     else v.pause();
@@ -141,6 +151,7 @@
     if (!el || el.racine.hidden) return;
     O.minuteries.forEach(clearInterval);
     O.minuteries = [];
+    if (O.video && O.video.detruire) { O.video.detruire(); O.video = null; }   // lecteur de YouTube
     if (O.video) { O.video.pause(); O.video.removeAttribute('src'); O.video.load(); O.video.remove(); O.video = null; }
     el.racine.classList.add('ferme');
     document.getElementById('scene').classList.remove('ouverture-active');

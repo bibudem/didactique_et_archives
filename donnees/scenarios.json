@@ -2,11 +2,11 @@
   "theme": "Les Inuit et les chiens",
   "source": "Billoux, 2026",
   "ouverture": {
-    "video": null,
-    "titre_video": null,
+    "video": "https://youtu.be/kywyyiiMjOA",
+    "titre_video": "Ivakkak: the Return of the Inuit Dog",
     "sous_titres": null,
-    "credit": null,
-    "credit_court": null,
+    "credit": "tigris sakda. (2020, 8 octobre). *Ivakkak: the Return of the Inuit Dog* [vidéo]. YouTube. [youtu.be/kywyyiiMjOA](https://youtu.be/kywyyiiMjOA). Insérée par le lecteur de YouTube, à titre temporaire, à des fins pédagogiques.",
+    "credit_court": "Ivakkak: the Return of the Inuit Dog · tigris sakda, 2020 · YouTube",
     "source": null,
     "titre_apres": 20,
     "titre_duree": 15
@@ -19,10 +19,10 @@
       "titre": "Le qimmiq, moteur de la mobilité et de la subsistance",
       "entree": "Entrée par la vidéo",
       "description": null,
-      "image": null,
+      "image": "20.500.14927/23251",
       "fichier": "donnees/scenario-1.json",
-      "credit": null,
-      "credit_court": null
+      "credit": "Parry, W. E. (1824). *Journal of a second voyage for the discovery...* (p. 290) [gravure]. Collections spéciales, Bibliothèques de l'Université de Montréal. [hdl.handle.net/20.500.14927/23251](https://hdl.handle.net/20.500.14927/23251).",
+      "credit_court": "Parry, 1824 · Collections spéciales UdeM"
     },
     {
       "id": "scenario-2",
