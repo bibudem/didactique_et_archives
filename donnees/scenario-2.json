@@ -5,213 +5,8 @@
   "parcours": {
     "depart": "20.500.14927/24945",
     "cartes": {
-      "20.500.14927/23243": [
-        {
-          "x": 0.46,
-          "y": 0.42,
-          "libelle": "maisons du village",
-          "vers": "20.500.14927/7816"
-        },
-        {
-          "x": 0.21,
-          "y": 0.71,
-          "libelle": "quai",
-          "vers": "20.500.14927/23242"
-        },
-        {
-          "x": 0.6,
-          "y": 0.82,
-          "libelle": "rivière Koksoak",
-          "vers": "20.500.14927/23241"
-        }
-      ],
-      "20.500.14927/7816": [
-        {
-          "x": 0.24,
-          "y": 0.21,
-          "libelle": "maisons",
-          "vers": "20.500.14927/6304"
-        },
-        {
-          "x": 0.55,
-          "y": 0.62,
-          "libelle": "grève de galets",
-          "vers": "20.500.14927/6153"
-        },
-        {
-          "x": 0.82,
-          "y": 0.42,
-          "libelle": "rivière Koksoak",
-          "vers": "20.500.14927/23243"
-        }
-      ],
-      "20.500.14927/23242": [
-        {
-          "x": 0.31,
-          "y": 0.61,
-          "libelle": "canots",
-          "vers": "20.500.14927/6161"
-        },
-        {
-          "x": 0.4,
-          "y": 0.46,
-          "libelle": "cabanes",
-          "vers": "20.500.14927/5447"
-        },
-        {
-          "x": 0.66,
-          "y": 0.24,
-          "libelle": "route",
-          "vers": "20.500.14927/23241"
-        }
-      ],
-      "20.500.14927/23241": [
-        {
-          "x": 0.3,
-          "y": 0.34,
-          "libelle": "piste d'atterrissage",
-          "vers": "20.500.14927/6161"
-        },
-        {
-          "x": 0.46,
-          "y": 0.5,
-          "libelle": "maisons du village",
-          "vers": "20.500.14927/23243"
-        },
-        {
-          "x": 0.86,
-          "y": 0.28,
-          "libelle": "rivière",
-          "vers": "20.500.14927/23242"
-        }
-      ],
-      "20.500.14927/6304": [
-        {
-          "x": 0.72,
-          "y": 0.36,
-          "libelle": "bâtiments du comptoir",
-          "vers": "20.500.14927/6370"
-        },
-        {
-          "x": 0.35,
-          "y": 0.32,
-          "libelle": "maisons espacées",
-          "vers": "20.500.14927/7816"
-        }
-      ],
-      "20.500.14927/6370": [
-        {
-          "x": 0.6,
-          "y": 0.25,
-          "libelle": "tente",
-          "vers": "20.500.14927/5447"
-        },
-        {
-          "x": 0.22,
-          "y": 0.48,
-          "libelle": "traîneau",
-          "vers": "20.500.14927/6161"
-        },
-        {
-          "x": 0.6,
-          "y": 0.47,
-          "libelle": "bagages",
-          "vers": "20.500.14927/6304"
-        }
-      ],
-      "20.500.14927/6153": [
-        {
-          "x": 0.66,
-          "y": 0.58,
-          "libelle": "cercle de tente",
-          "vers": "20.500.14927/23249"
-        },
-        {
-          "x": 0.25,
-          "y": 0.75,
-          "libelle": "cailloux roulés",
-          "vers": "20.500.14927/7816"
-        },
-        {
-          "x": 0.5,
-          "y": 0.1,
-          "libelle": "rivage de la baie d'Hudson",
-          "vers": "20.500.14927/24945"
-        }
-      ],
-      "20.500.14927/5447": [
-        {
-          "x": 0.7,
-          "y": 0.42,
-          "libelle": "tente de toile",
-          "vers": "20.500.14927/23249"
-        },
-        {
-          "x": 0.55,
-          "y": 0.82,
-          "libelle": "pierres",
-          "vers": "20.500.14927/6153"
-        },
-        {
-          "x": 0.31,
-          "y": 0.2,
-          "libelle": "tuyau du poêle",
-          "vers": "20.500.14927/7816"
-        }
-      ],
-      "20.500.14927/23249": [
-        {
-          "x": 0.63,
-          "y": 0.47,
-          "libelle": "tente d'été",
-          "vers": "20.500.14927/5447"
-        },
-        {
-          "x": 0.66,
-          "y": 0.83,
-          "libelle": "qajaq",
-          "vers": "20.500.14927/23242"
-        },
-        {
-          "x": 0.23,
-          "y": 0.7,
-          "libelle": "chien",
-          "vers": "20.500.14927/6161"
-        }
-      ],
-      "20.500.14927/6161": [
-        {
-          "x": 0.5,
-          "y": 0.43,
-          "libelle": "qamutiik",
-          "vers": "20.500.14927/23242"
-        },
-        {
-          "x": 0.14,
-          "y": 0.55,
-          "libelle": "lanières",
-          "vers": "20.500.14927/6370"
-        },
-        {
-          "x": 0.3,
-          "y": 0.12,
-          "libelle": "littoral de la mer d'Hudson",
-          "vers": "20.500.14927/24945"
-        }
-      ],
+      "20.500.14927/23249": [],
       "20.500.14927/24945": [
-        {
-          "x": 0.42,
-          "y": 0.33,
-          "libelle": "côte est de la baie d'Hudson",
-          "vers": "20.500.14927/6153"
-        },
-        {
-          "x": 0.564,
-          "y": 0.355,
-          "libelle": "Terre des Esquimaux",
-          "vers": "20.500.14927/23243"
-        },
         {
           "x": 0.495,
           "y": 0.628,
@@ -317,12 +112,6 @@
       ],
       "20.500.14927/24936": [
         {
-          "x": 0.225,
-          "y": 0.42,
-          "libelle": "secteur photographié du haut des airs",
-          "vers": "20.500.14927/24953"
-        },
-        {
           "x": 0.49,
           "y": 0.86,
           "libelle": "titre de la carte",
@@ -355,104 +144,6 @@
           "y": 0.3,
           "libelle": "carte de 1790",
           "vers": "20.500.14927/24942"
-        },
-        {
-          "x": 0.655,
-          "y": 0.49,
-          "libelle": "population rurale et urbaine",
-          "vers": "20.500.14927/23243"
-        }
-      ],
-      "20.500.14927/24953": [
-        {
-          "x": 0.5,
-          "y": 0.5,
-          "libelle": "même secteur en 1967",
-          "vers": "20.500.14927/24948"
-        },
-        {
-          "x": 0.1,
-          "y": 0.5,
-          "libelle": "photo voisine, à l'ouest",
-          "vers": "20.500.14927/24954"
-        }
-      ],
-      "20.500.14927/24954": [
-        {
-          "x": 0.5,
-          "y": 0.5,
-          "libelle": "même secteur en 1967",
-          "vers": "20.500.14927/24949"
-        },
-        {
-          "x": 0.9,
-          "y": 0.5,
-          "libelle": "photo voisine, à l'est",
-          "vers": "20.500.14927/24953"
-        }
-      ],
-      "20.500.14927/24948": [
-        {
-          "x": 0.5,
-          "y": 0.5,
-          "libelle": "même secteur en 1968",
-          "vers": "20.500.14927/24950"
-        },
-        {
-          "x": 0.1,
-          "y": 0.5,
-          "libelle": "photo voisine, à l'ouest",
-          "vers": "20.500.14927/24949"
-        }
-      ],
-      "20.500.14927/24949": [
-        {
-          "x": 0.5,
-          "y": 0.5,
-          "libelle": "même secteur en 1968",
-          "vers": "20.500.14927/24951"
-        },
-        {
-          "x": 0.9,
-          "y": 0.5,
-          "libelle": "photo voisine, à l'est",
-          "vers": "20.500.14927/24948"
-        }
-      ],
-      "20.500.14927/24950": [
-        {
-          "x": 0.5,
-          "y": 0.5,
-          "libelle": "même secteur en 1988",
-          "vers": "20.500.14927/24952"
-        },
-        {
-          "x": 0.9,
-          "y": 0.5,
-          "libelle": "photo voisine, à l'est",
-          "vers": "20.500.14927/24951"
-        }
-      ],
-      "20.500.14927/24951": [
-        {
-          "x": 0.5,
-          "y": 0.5,
-          "libelle": "même secteur en 1988",
-          "vers": "20.500.14927/24952"
-        },
-        {
-          "x": 0.1,
-          "y": 0.5,
-          "libelle": "photo voisine, à l'ouest",
-          "vers": "20.500.14927/24950"
-        }
-      ],
-      "20.500.14927/24952": [
-        {
-          "x": 0.5,
-          "y": 0.5,
-          "libelle": "carte du secteur, 1962",
-          "vers": "20.500.14927/24936"
         }
       ]
     }
@@ -858,129 +549,18 @@
         ]
       }
     ],
-    "recente": [
-      {
-        "libelle": "Kuujjuaq",
-        "nom": "Kuujjuaq",
-        "sous_titre": "Anciennement Fort-Chimo · Québec",
-        "lat": 58.107516,
-        "lon": -68.399563,
-        "objets": [
-          "20.500.14927/23243",
-          "20.500.14927/7816"
-        ],
-        "source": "Base de données toponymiques du Canada (Ressources naturelles Canada) : EJJIZ; ancien nom, EJJJA"
-      },
-      {
-        "libelle": "Kuujjuarapik",
-        "nom": "Kuujjuarapik",
-        "sous_titre": "Anciennement Poste-de-la-Baleine (Great Whale River) · Québec",
-        "lat": 55.2833333,
-        "lon": -77.75,
-        "objets": [
-          "20.500.14927/23241",
-          "20.500.14927/23242",
-          "20.500.14927/6153"
-        ],
-        "source": "Base de données toponymiques du Canada (Ressources naturelles Canada) : EJKNA; anciens noms, EHSSB et EGOJK"
-      },
-      {
-        "libelle": "Gjoa Haven",
-        "nom": "Gjoa Haven",
-        "sous_titre": "Nunavut",
-        "lat": 68.625,
-        "lon": -95.877778,
-        "objets": [
-          "20.500.14927/6304"
-        ],
-        "source": "Base de données toponymiques du Canada (Ressources naturelles Canada) : OAGHL"
-      },
-      {
-        "libelle": "Boothia",
-        "nom": "Boothia Peninsula",
-        "sous_titre": "Nunavut",
-        "lat": 71.0,
-        "lon": -94.0,
-        "objets": [
-          "20.500.14927/6303"
-        ],
-        "source": "Base de données toponymiques du Canada (Ressources naturelles Canada) : OACLL"
-      }
-    ]
+    "recente": []
   },
   "points_modele3d": [
-    {
-      "libelle": "mission",
-      "objet": "20.500.14927/6370",
-      "position": "7.738m 18.837m -11.518m",
-      "normale": "-0.239m -0.299m 0.924m"
-    },
-    {
-      "libelle": "maisons",
-      "objet": "20.500.14927/7816",
-      "position": "-0.934m 17.435m -8.928m",
-      "normale": "-0.285m 0.110m 0.952m"
-    },
-    {
-      "libelle": "comptoir",
-      "objet": "20.500.14927/6304",
-      "position": "6.111m 17.827m -2.449m",
-      "normale": "0.133m 0.015m 0.991m"
-    },
-    {
-      "libelle": "cercle de tente",
-      "objet": "20.500.14927/6153",
-      "position": "-1.193m 6.505m -3.381m",
-      "normale": "-0.779m 0.052m 0.625m"
-    },
     {
       "libelle": "campement d'été",
       "objet": "20.500.14927/23249",
       "position": "-6.906m 3.274m 1.168m",
       "normale": "-0.352m 0.794m 0.496m"
-    },
-    {
-      "libelle": "tente de toile",
-      "objet": "20.500.14927/5447",
-      "position": "-0.877m 2.932m 6.527m",
-      "normale": "-0.252m 0.292m 0.923m"
-    },
-    {
-      "libelle": "village",
-      "objet": "20.500.14927/23243",
-      "position": "-12.907m 3.344m 10.050m",
-      "normale": "-0.037m 0.999m -0.009m"
-    },
-    {
-      "libelle": "piste d'atterrissage",
-      "objet": "20.500.14927/23241",
-      "position": "-14.189m 0.586m -0.723m",
-      "normale": "-0.127m 0.939m 0.319m"
-    },
-    {
-      "libelle": "embarcations",
-      "objet": "20.500.14927/23242",
-      "position": "-23.575m 0.620m 8.391m",
-      "normale": "-0.588m 0.800m 0.116m"
-    },
-    {
-      "libelle": "traîneau remisé",
-      "objet": "20.500.14927/6161",
-      "position": "-10.942m 1.485m 20.422m",
-      "normale": "-0.427m 0.414m 0.804m"
     }
   ],
   "objets": [
-    "20.500.14927/23241",
-    "20.500.14927/23242",
-    "20.500.14927/23243",
     "20.500.14927/23249",
-    "20.500.14927/5447",
-    "20.500.14927/6153",
-    "20.500.14927/6161",
-    "20.500.14927/6304",
-    "20.500.14927/6370",
-    "20.500.14927/7816",
     "20.500.14927/24945",
     "20.500.14927/24940",
     "20.500.14927/24939",
@@ -990,14 +570,7 @@
     "20.500.14927/24947",
     "20.500.14927/24936",
     "20.500.14927/24942",
-    "20.500.14927/24944",
-    "20.500.14927/24953",
-    "20.500.14927/24954",
-    "20.500.14927/24948",
-    "20.500.14927/24949",
-    "20.500.14927/24950",
-    "20.500.14927/24951",
-    "20.500.14927/24952"
+    "20.500.14927/24944"
   ],
   "consignes": null
 }

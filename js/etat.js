@@ -19,7 +19,7 @@
     return isFinite(v) ? Math.max(min, Math.min(max, v)) : defaut;
   }
   /* Écran : le mur (11 520 × 2 160 px, 27 écrans) ou un écran 16:9 (1 920 × 1 080 px), pour présenter
-     la maquette sur un ordinateur ou un projecteur : ?ecran=16x9 (version autonome : outils/assembler.py --ecran 16x9). */
+     la maquette sur un ordinateur ou un projecteur : ?ecran=16x9. */
   const E169 = (params.get('ecran') || window.MUR_ECRAN || '') === '16x9';
   const LARGEUR = E169 ? 1920 : 11520, HAUTEUR = E169 ? 1080 : 2160;
   const TEXTE = E169 ? nombre('texte', 16, 10, 40) : nombre('texte', 44, 24, 72);   // taille de base du texte, en px
@@ -123,6 +123,17 @@
     $('carre-gauche').querySelector('.question').textContent = s.question || '';
     $('question-scenario').textContent = s.question || '';   // dans le carré, sous le titre (soir du 12 novembre 2026); \n : saut de ligne (css/mur.css)
     ajusterCarre();
+    fermerCarteInteractive();
+    if (s.entree && s.entree.type === 'carte-interactive') {   // carte interactive (scénario 3) : seule, sur toute la page
+      sansEntree();
+      $('bas').dataset.entree = scene.dataset.entree = 'carte-interactive';
+      Mur.video.charger({ libelle: s.titre_entree || 'Carte interactive', src: null, absente: '' });
+      Mur.pile.charger({ objets: E.objets, titre: s.titre, parcours: null, vide: '', main: false });
+      ouvrirCarteInteractive(s.entree.page);
+      boiteAGauche(true);
+      document.dispatchEvent(new CustomEvent('mur:scenario'));
+      return;
+    }
     /* Logique commune : en haut à gauche, le parcours est une pile de cartes (js/pile.js); toucher un élément d'une
        carte, ou un point du modèle 3D de l'entrée, pose une autre carte par-dessus. En bas : la vidéo ou l'entrée,
        et la ligne du temps, qui suit le fil des choix. */
@@ -173,6 +184,21 @@
     E.entree = null;
     $('bas').dataset.entree = scene.dataset.entree = 'video';
     $('entree-commandes').hidden = true;
+  }
+
+  /* Carte interactive (8 décembre 2026) : la page de la carte (exportation qgis2web, même site) s'ouvre telle quelle dans
+     un cadre qui couvre toute la page; ses fichiers ne sont pas modifiés. Le menu du coin reste par-dessus (css/mur.css).
+     Chaque ouverture recharge la carte : chaque équipe part de la vue de départ. */
+  function ouvrirCarteInteractive(page) {
+    const sec = $('carte-interactive');
+    sec.querySelector('iframe').src = page;
+    sec.hidden = false;
+  }
+  function fermerCarteInteractive() {
+    const sec = $('carte-interactive');
+    if (sec.hidden) return;
+    sec.hidden = true;
+    sec.querySelector('iframe').removeAttribute('src');
   }
 
   /* Scénarios 1 et 3 (entrée par une vidéo) : à l'ouverture, la vidéo s'affiche deux fois plus grande (au mur, 2 × 2 écrans;
@@ -226,6 +252,7 @@
     reduireVideo();
     videoPleinEcran(false);
     fermerObjet();
+    fermerCarteInteractive();
     sansEntree();
     Mur.pile.vider();
     E.scenario = null;
@@ -579,7 +606,7 @@
       const typeEntree = jouable && sc.donnees.entree ? sc.donnees.entree.type : null;
       const modele3d = typeEntree === 'modele3d';
       const imageSeule = typeEntree === 'image';   // entrée par une image : icône d'image
-      const carteEntree = typeEntree === 'carte';   // entrée par une carte comparative : icône de carte pliée
+      const carteEntree = typeEntree === 'carte' || typeEntree === 'carte-interactive';   // entrée par une carte (comparative ou interactive) : icône de carte pliée
       if (jouable) {
         v.type = 'button';
         v.setAttribute('aria-label', (modele3d || imageSeule || carteEntree ? 'Ouvrir le scénario ' : 'Lire le scénario ') + sc.numero + ' : ' + titre);

@@ -6,9 +6,8 @@ Le mode édition sert à bâtir les parcours des scénarios de la maquette sans 
 
 Un paramètre ajouté à l'adresse de la page ouvre le mode édition. La disposition dépend de l'écran :
 
-- Sur un ordinateur, ajouter `?edition=1` à la fin de l'adresse de `maquette-16x9.html`, dans la barre d'adresse du navigateur. Le panneau d'édition apparaît à droite de la page, à sa taille réelle. La maquette occupe le reste de la fenêtre.
-- Sur un ordinateur, avec une page servie par un serveur web, ouvrir `index.html?ecran=16x9&edition=1`.
-- Au mur, ajouter `?edition=1` à la fin de l'adresse de `maquette-16x3.html` ou de `index.html`. Le panneau d'édition occupe la zone des notices, sur trois colonnes.
+- Sur un ordinateur, ouvrir <https://bibudem.github.io/didactique_et_archives/?ecran=16x9&edition=1>. Le panneau d'édition apparaît à droite de la page, à sa taille réelle. La maquette occupe le reste de la fenêtre.
+- Au mur, ouvrir <https://bibudem.github.io/didactique_et_archives/?edition=1>. Le panneau d'édition occupe la zone des notices, sur trois colonnes.
 
 ## Panneau d'édition
 
@@ -38,7 +37,7 @@ La section « Images du scénario » présente les images du parcours avec leur 
 
 ### Ajout d'une image des Collections spéciales
 
-Une image des Collections spéciales est ajoutée par l'adresse de sa page.
+Une image des Collections spéciales est ajoutée par l'adresse de sa page. Ajouter seulement un objet du domaine public ou dont l'utilisation est autorisée : la page est publique.
 
 1. Ouvrir l'objet dans le site des Collections spéciales, ou ouvrir son permalien dans le navigateur.
 2. Copier l'adresse de la page affichée dans la barre d'adresse. Cette adresse a la forme `https://collections-speciales.bib.umontreal.ca/items/<uuid>`.
@@ -98,8 +97,7 @@ L'exportation produit les fichiers de données du parcours. Ces fichiers remplac
 1. Cliquer sur le nom du fichier du scénario affiché, par exemple **scenario-1.json**, pour le télécharger.
 2. Cliquer sur **objets.json** pour télécharger la liste des objets, avec les images ajoutées et les titres modifiés.
 3. Cliquer sur **Tous les fichiers** pour télécharger les quatre fichiers. Le navigateur peut demander l'autorisation de télécharger plusieurs fichiers.
-4. Transmettre les fichiers téléchargés à l'administrateur de la maquette, ou les déposer dans le dossier `donnees/`, à la place des fichiers existants.
-5. Pour mettre à jour `maquette-16x3.html` et `maquette-16x9.html`, lancer `python3 outils/assembler.py`, puis `python3 outils/assembler.py --ecran 16x9`.
+4. Transmettre les fichiers téléchargés à l'administrateur de la maquette, ou les déposer dans le dossier `donnees/`, à la place des fichiers existants. GitHub Pages publie les changements quelques minutes après leur dépôt sur la branche `main`.
 
 ### Conservation des modifications
 
@@ -140,4 +138,3 @@ Le mode édition a les composantes suivantes :
 - Le permalien de l'objet, sans `https://hdl.handle.net/`, devient son identifiant dans `objets.json`. À défaut de permalien, l'uuid sert d'identifiant.
 - L'API du dépôt est la seule à relier un permalien à son uuid. Cette API refuse les demandes venant d'une autre adresse (CORS). Le serveur IIIF accepte ces demandes.
 - L'exportation télécharge des fichiers JSON produits dans la page (`Blob`). L'exportation retire du fichier du scénario les sous-titres lus au chargement (`textes`).
-- `outils/assembler.py` intègre `js/edition.js`, comme les autres scripts de `index.html`. Le mode édition fonctionne donc aussi dans `maquette-16x9.html` et `maquette-16x3.html`.

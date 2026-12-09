@@ -18,7 +18,7 @@ Une personne choisit un scénario, puis construit un parcours en touchant des im
 | --- | --- | --- |
 | Ouverture | Ouverture de la page | Vidéo d'ouverture, puis le thème |
 | Accueil | Fin de la vidéo, ou « Accueil » | Les trois scénarios |
-| Scénario | Toucher un scénario | Vidéo ou entrée du scénario, puis la pile de cartes |
+| Scénario | Toucher un scénario | Vidéo ou entrée du scénario, puis la pile de cartes; au scénario 3, la carte interactive sur toute la page |
 | Tableau blanc | « Tableau blanc » | Salle Excalidraw, dans une fenêtre à part |
 | Plein écran | Icône de plein écran | Image, modèle 3D ou vidéo au premier plan, avec zoom |
 
@@ -33,10 +33,9 @@ Principes du parcours :
 
 | Contexte | Ouverture |
 | --- | --- |
-| Mur | Page hébergée, dans le navigateur du poste maître, en plein écran |
+| Mur | <https://bibudem.github.io/didactique_et_archives/>, dans le navigateur du poste maître, en plein écran |
 | Écran 16:9 | Même adresse, avec `?ecran=16x9` |
-| Sans hébergement | `python3 -m http.server` à la racine, puis `http://localhost:8000` |
-| Sans serveur | `maquette-16x3.html` (mur) ou `maquette-16x9.html` (16:9), ouverts d'un double-clic |
+| Copie locale | `python3 -m http.server` à la racine, puis `http://localhost:8000` |
 
 Paramètres d'adresse :
 
@@ -57,7 +56,7 @@ Paramètres d'adresse :
 
 ### Trois appareils
 
-Chaque équipe ouvre son scénario sur son propre appareil, par exemple `maquette-16x9.html?scenario=1&parcours=1&equipe=1`; les trois écrans s'affichent côte à côte au mur. `trois-ecrans.html` et `simulation-trois-ecrans.html` simulent cette disposition dans un seul navigateur.
+Chaque équipe ouvre son scénario sur son propre appareil, par exemple `index.html?ecran=16x9&scenario=1&parcours=1&equipe=1`; les trois écrans s'affichent côte à côte au mur. `trois-ecrans.html` simule cette disposition dans un seul navigateur.
 
 ### Parcours enregistré
 
@@ -67,18 +66,6 @@ Avec `?parcours=1`, la page note chaque geste et son heure dans le navigateur de
 
 `?edition=1` permet de bâtir les parcours sans modifier les fichiers à la main : ajout d'images des Collections spéciales, placement des éléments, vérification des chemins et exportation des fichiers de `donnees/`. Mode d'emploi : [`guides/mode-edition.md`](guides/mode-edition.md).
 
-## Versions autonomes
-
-`outils/assembler.py` produit des fichiers HTML uniques, qui s'ouvrent sans serveur. Les styles, les scripts, les données et les médias y sont intégrés; les images des Collections spéciales restent lues en ligne.
-
-```bash
-python3 outils/assembler.py                # maquette-16x3.html (mur)
-python3 outils/assembler.py --ecran 16x9   # maquette-16x9.html
-python3 outils/assembler.py --trois        # simulation-trois-ecrans.html
-```
-
-Produire de nouveau ces fichiers après tout changement du code ou des données.
-
 ## Données
 
 | Fichier | Contenu |
@@ -86,34 +73,32 @@ Produire de nouveau ces fichiers après tout changement du code ou des données.
 | `donnees/objets.json` | Objets : identifiant (lien permanent), manifeste IIIF, titre court, thèmes, mots-clés, crédits |
 | `donnees/scenarios.json` | Thème, vidéo d'ouverture et liste des trois scénarios |
 | `donnees/scenario-N.json` | Parcours d'un scénario : image de départ, éléments de chaque image (`x`, `y`, `libelle`, `vers`), entrée, question |
-| `donnees/carte-interactive/` | Couches de la carte interactive, en GeoJSON, et leur style (à venir) |
+| `donnees/carte-interactive/` | Carte interactive du scénario 3 (exportation qgis2web), affichée telle quelle dans un cadre |
 
-Les notices sont lues dans les manifestes IIIF (API Présentation 2.x) des Collections spéciales. Les médias des scénarios ne font pas partie du répertoire GitHub.
+Les notices sont lues dans les manifestes IIIF (API Présentation 2.x) des Collections spéciales. Seuls les objets du domaine public ou dont l'utilisation est autorisée apparaissent dans `donnees/`. Les médias des scénarios ne font pas partie du répertoire GitHub.
 
 ## Structure
 
 ```
-index.html                    page du mur
-maquette-16x3.html            version autonome pour le mur
-maquette-16x9.html            version autonome pour un écran 16:9
-trois-ecrans.html             trois pages 16:9 côte à côte
-simulation-trois-ecrans.html  la même simulation, autonome
-css/mur.css                   grille des écrans, zones et états
-js/                           états, pile de cartes, notices IIIF, vidéo, carte comparative, tableau blanc, édition, parcours
-lib/                          OpenSeadragon, model-viewer, Leaflet et leurs licences
-donnees/                      objets, scénarios et carte interactive
-medias/                       pistes WebVTT de test
-guides/                       guides d'utilisation
-outils/                       assemblage des versions autonomes, gabarit du tableau blanc, conversion WebVTT
+index.html          page du mur et de l'écran 16:9
+trois-ecrans.html   trois pages 16:9 côte à côte
+css/mur.css         grille des écrans, zones et états
+js/                 états, pile de cartes, notices IIIF, vidéo, carte comparative, tableau blanc, édition, parcours
+lib/                OpenSeadragon, model-viewer, Leaflet et leurs licences
+donnees/            objets, scénarios et carte interactive
+medias/             pistes WebVTT de test, image de l'accueil du scénario 3
+guides/             guides d'utilisation
+outils/             gabarit du tableau blanc, conversion WebVTT
 ```
 
 ## Hébergement
 
-Site statique, sans traitement côté serveur, hébergé par les Bibliothèques de l'Université de Montréal à partir de ce répertoire GitHub. La page lit aussi :
+Site statique, sans traitement côté serveur, publié par GitHub Pages à partir de la branche `main`, à <https://bibudem.github.io/didactique_et_archives/>. L'hébergement par les Bibliothèques de l'Université de Montréal, à partir de ce répertoire GitHub, est prévu. La page lit aussi :
 
 - les manifestes et les images IIIF des Collections spéciales (`collections-speciales.bib.umontreal.ca`, `cantaloupe.bib.umontreal.ca`);
 - la salle Excalidraw (`excalidraw.com`);
-- les tuiles d'OpenStreetMap, pour la carte comparative du scénario 2.
+- les tuiles d'OpenStreetMap, pour la carte comparative du scénario 2;
+- les fonds et les services de la carte interactive du scénario 3, nommés par son bouton « Sources ».
 
 ## Licence
 
@@ -128,4 +113,5 @@ La licence ne s'applique pas aux contenus des collections (images, notices, mani
 - Leaflet 1.9.4, licence BSD à 2 clauses.
 - Tuiles de la carte comparative : © les contributeurs d'OpenStreetMap, données sous licence ODbL.
 - Coordonnées des lieux : Base de données toponymiques du Canada, Ressources naturelles Canada.
+- Carte interactive du scénario 3 : Les bibliothèques de l'Université de Montréal (2026), avec QGIS et qgis2web; sources des couches dans la carte (bouton « Sources »); composants et licences dans [`LICENSE`](LICENSE).
 - Thème et scénarios : proposition d'Alice Billoux (2026).

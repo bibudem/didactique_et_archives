@@ -41,9 +41,9 @@
       "titre": "Le retour des attelages : revitalisation et transmission",
       "entree": "Entrée par le territoire",
       "description": null,
-      "image": null,
-      "credit": null,
-      "credit_court": null,
+      "image": "medias/scenario-3-carte.jpg",
+      "credit": "Les bibliothèques de l'Université de Montréal (2026). *Carte interactive* [carte produite avec QGIS et qgis2web]. Sources des couches : bouton « Sources » de la carte.",
+      "credit_court": "Carte interactive · Les bibliothèques de l'Université de Montréal, 2026 · fond © les contributeurs d’OpenStreetMap",
       "fichier": "donnees/scenario-3.json"
     }
   ]

@@ -1,3 +1,3 @@
 # Carte interactive
 
-Dossier réservé aux fichiers de la carte interactive du scénario 3, à venir.
+Carte interactive du scénario 3 (exportation qgis2web). La page l'affiche telle quelle, dans un cadre, sans modifier ses fichiers.
