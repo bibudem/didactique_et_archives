@@ -803,9 +803,6 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 .zone-bouton { display: inline-flex; align-items: center; gap: 0.5em; padding-left: 0.4em; }
 .zone-bouton .zone-numero { flex: none; width: 1.6em; height: 1.6em; border-radius: 50%; border: 0.14em solid rgba(255, 255, 255, 0.85);
   display: grid; place-items: center; font-size: 0.9em; font-weight: 600; }   /* comme le point numéroté sur l'image */
-.zone-bouton .etat { color: var(--eteint); }
-.zone-bouton.a-venir .zone-numero { border-color: var(--eteint); }
-.zone-bouton.a-venir .etat::before { content: "· "; }
 #btn-source[aria-pressed="true"] { color: #0f0f0f; background: var(--texte); }
 #scene.video-plein #rangee, #bas:has(#parcours-panneau:not([hidden])) #rangee { visibility: hidden; }
 .carte-actions { display: none; }   /* plein écran de la carte : dans la rangée */

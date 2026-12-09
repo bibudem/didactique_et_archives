@@ -325,7 +325,7 @@
     const sansLien = [];
     Object.entries(p.cartes).forEach(([i, zs]) => zs.forEach(z => { if (!z.vers) sansLien.push(libelle(i) + ' (« ' + z.libelle + ' »)'); }));
     if (sansLien.length) notes.push(['alerte', 'Éléments sans image liée : ' + sansLien.join(' · ')]);
-    (s.points || []).forEach((q, n) => { if (!q.objet) notes.push([estTour() ? 'info' : 'alerte', (estTour() ? 'Zone ' : 'Point ') + (n + 1) + (estTour() ? ' de l\'objet sans image liée (« à venir »).' : ' du modèle sans image liée.')]); });
+    (s.points || []).forEach((q, n) => { if (!q.objet) notes.push([estTour() ? 'info' : 'alerte', (estTour() ? 'Zone ' : 'Point ') + (n + 1) + (estTour() ? ' de l\'objet sans image liée (cachée dans la page).' : ' du modèle sans image liée.')]); });
     if (estModele() && (s.points || []).length !== imgs.length) notes.push(['info', (s.points || []).length + ' points sur le modèle pour ' + imgs.length + ' images.']);
     const fins = imgs.filter(i => !(p.cartes[i] || []).some(z => z.vers));
     if (fins.length) notes.push(['info', 'Sans élément vers une autre image (fin du chemin) : ' + fins.map(libelle).join(' · ')]);
@@ -499,7 +499,7 @@
     if (aDesZones()) {
       const pts = s.points || (s.points = []);
       const sp = estTour()
-        ? section('Zones de l\'objet (' + pts.length + ')', 'Chaque zone devient un bouton de la rangée du bas; sans image liée, elle reste « à venir ».')
+        ? section('Zones de l\'objet (' + pts.length + ')', 'Chaque zone devient un bouton de la rangée du bas; sans image liée, elle n\'apparaît pas.')
         : section('Points du modèle 3D (' + pts.length + ')', '« Ajouter un point », puis cliquer sur le modèle à l\'endroit voulu (un glissement tourne le modèle).');
       pts.forEach((q, j) => {
         const r = el('div', 'rang-element');

@@ -38,6 +38,9 @@
     if (window.ResizeObserver) {
       new ResizeObserver(() => { disposer(); }).observe(P.el.pile);
       new ResizeObserver(() => disposerIntitules(P.el.pastilles)).observe(P.el.ligne);
+      // la rangée de commandes (js/etat.js) change de largeur : la constellation l'évite
+      const rangee = document.getElementById('rangee');
+      if (rangee) new ResizeObserver(() => disposerIntitules(P.el.pastilles)).observe(rangee);
     }
   }
 
@@ -393,14 +396,23 @@
       const o = { x0: (pr.left - lr.left) / ech, x1: (pr.right - lr.left) / ech, y0: -1e6, y1: (pr.bottom - lr.top) / ech + pile.clientHeight * 0.06 };
       if (pr.width && o.y1 > 0 && o.x1 > 0 && o.x0 < W) obstacles.push(o);
     }
+    // Obstacle du bas : la rangée de commandes (9 décembre 2026), qui peut s'allonger sous la constellation
+    const rangee = document.getElementById('rangee');
+    if (rangee && !rangee.hidden && rangee.offsetParent) {
+      const rr = rangee.getBoundingClientRect();
+      const o = { x0: (rr.left - lr.left) / ech - m, x1: (rr.right - lr.left) / ech + m, y0: (rr.top - lr.top) / ech - m, y1: 1e6, bas: true };
+      if (rr.width && o.x1 > 0 && o.x0 < W && o.y0 < H) obstacles.push(o);
+    }
     const occupe = obstacles.slice();
 
     // 1. Étoiles : une par colonne, en alternance plutôt haut et plutôt bas, au hasard, sous la pile s'il y a lieu
     const etoiles = P.hist.map((h, k) => {
       const x = borner(s * (k + 0.5) + (hasard(340 + k) - 0.5) * 0.16 * s, r + m, W - r - m);
-      let yMin = r + m;
-      const yMax = H - r - m;
-      obstacles.forEach(o => { if (x + r > o.x0 && x - r < o.x1) yMin = Math.max(yMin, o.y1 + r + m); });
+      let yMin = r + m, yMax = H - r - m;
+      obstacles.forEach(o => {
+        if (!(x + r > o.x0 && x - r < o.x1)) return;
+        if (o.bas) yMax = Math.min(yMax, o.y0 - r - m); else yMin = Math.max(yMin, o.y1 + r + m);
+      });
       const sens = (k % 2 ? -1 : 1) * (hasard(300 + k) < 0.2 ? -1 : 1);
       const milieu = (yMin + yMax) / 2, demi = Math.max(0, (yMax - yMin) / 2);
       const y = yMin >= yMax ? yMax : borner(milieu + sens * (0.3 + 0.6 * hasard(320 + k)) * demi, yMin, yMax);

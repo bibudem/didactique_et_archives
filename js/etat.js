@@ -589,8 +589,8 @@
   /* Rangée de commandes (9 décembre 2026) : en bas à gauche, à droite du menu du coin, toujours au même endroit; rien
      d'autre à toucher dans la page, à part les images et le fil des choix. Son contenu suit l'état :
      - « Éléments » : affiche les points numérotés de la carte du dessus et, dans la rangée, un bouton par point, avec le
-       même numéro et le libellé (sinon, les zones de l'entrée, numérotées comme dans le gabarit); une zone sans source
-       liée : « à venir ». On repère d'abord le point sur l'image, puis on touche son numéro, à portée de main. Une
+       même numéro et le libellé (sinon, les zones de l'entrée). Une zone sans source liée (droits à confirmer, par
+       exemple) n'apparaît pas. On repère d'abord le point sur l'image, puis on touche son numéro, à portée de main. Une
        nouvelle carte arrive sans ses points : on l'observe d'abord;
      - flèches de la pile (cartes précédentes et suivantes), plein écran de la carte du dessus;
      - « Source » (deuxième niveau de la notice) et « Suite » (la suite de la notice, si elle dépasse). */
@@ -607,23 +607,18 @@
     if (courante !== E.dessus) { E.dessus = courante; scene.dataset.elements = 'non'; }   // nouvelle carte : d'abord l'observer
     let liste = courante ? Mur.pile.liens(courante).map(z => ({ libelle: z.libelle, objet: z.vers })) : [];
     if (!liste.length && Mur.entree.def) liste = (Mur.entree.def.points || []).map(p => ({ libelle: p.libelle, objet: p.objet }));
+    liste = liste.filter(z => z.objet && E.objets.has(z.objet));   // zones « à venir » (sans source liée) : cachées
     const montres = scene.dataset.elements === 'oui';
     $('btn-elements').hidden = !liste.length;
     zones.hidden = !(montres && liste.length);
     $('btn-elements').setAttribute('aria-pressed', montres ? 'true' : 'false');
     for (const [i, z] of (montres ? liste : []).entries()) {
-      const ok = !!(z.objet && E.objets.has(z.objet));
-      const b = element('button', 'bouton zone-bouton' + (ok ? '' : ' a-venir'));
+      const b = element('button', 'bouton zone-bouton');
       b.type = 'button';
       b.appendChild(element('span', 'zone-numero', String(i + 1)));
       b.appendChild(element('span', 'texte', z.libelle));
-      if (ok) {
-        b.setAttribute('aria-label', z.libelle + ' : ' + Mur.pile.libelle(z.objet));
-        b.addEventListener('click', () => Mur.pile.choisir(z.objet, z.libelle));
-      } else {
-        b.disabled = true;
-        b.appendChild(element('span', 'etat', 'à venir'));
-      }
+      b.setAttribute('aria-label', z.libelle + ' : ' + Mur.pile.libelle(z.objet));
+      b.addEventListener('click', () => Mur.pile.choisir(z.objet, z.libelle));
       zones.appendChild(b);
     }
     $('btn-agrandir-carte').hidden = !courante;
