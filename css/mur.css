@@ -534,9 +534,9 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
    « Parcours thématique » et « Visualisation et description de l'objet » sur les deux tiers
    du haut, « Vidéo/Tableau blanc » sur le tiers du bas (vidéo 640 × 360 px).
    ===================================================================================== */
-#scene.e169 { width: 1920px; height: 1080px; grid-template-columns: 1280px 640px; grid-template-rows: 720px 360px; --marge: 12px; --rayon: 8px; --rayon-puce: 8px; --coin-gauche: 4px; }
+#scene.e169 { width: 1920px; height: 1080px; grid-template-columns: 1400px 520px; grid-template-rows: 720px 360px; --marge: 12px; --rayon: 8px; --rayon-puce: 8px; --coin-gauche: 4px; }
 .e169 #parcours { grid-area: 1 / 1 / 2 / 2; }
-.e169 #visualisation { grid-area: 1 / 2 / 2 / 3; grid-template-columns: 640px; grid-template-rows: 300px 420px; }
+.e169 #visualisation { grid-area: 1 / 2 / 2 / 3; grid-template-columns: 520px; grid-template-rows: 720px; }   /* notice : texte seul, 520 px (9 décembre 2026) */
 .e169 #bas { grid-area: 2 / 1 / 3 / 3; grid-template-columns: 640px 1280px; grid-template-rows: 360px; }
 .e169 #plein { grid-area: 1 / 1 / 3 / 3; grid-template-columns: 640px 640px 640px; grid-template-rows: 720px 360px; }
 .e169 #grille-ecrans { display: none; }
@@ -557,16 +557,19 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
 
 .e169 #visualisation > * { grid-column: 1; }
 .e169 #question { grid-area: 1 / 1 / 5 / 2; padding: 40px 36px; }
-#scene.e169[data-base="B"] #question { width: 640px; height: 640px; padding: 40px; }   /* carré du titre du scénario */
-.e169 #objet-image { grid-row: 1; }
-.e169 #bloc-description { grid-row: 2; }
+#scene.e169[data-base="B"] #question { width: 520px; height: 520px; padding: 40px; }   /* carré du titre du scénario */
+.e169 #bloc-description { grid-row: 1; }
 .e169 #objet-description { padding: 10px 16px; }
 .e169 #visualisation h2 { margin-bottom: 0.3em; }
 
 .e169 #video-bloc { grid-area: 1 / 1 / 2 / 2; }
 .e169 #bas:is([data-entree="modele3d"], [data-entree="photo360"]) #video-bloc { width: 1080px; height: 720px; }
-.e169 #bas:is([data-entree="modele3d"], [data-entree="photo360"]) #video-commandes { grid-column: 2 / 3; margin-left: 440px; }   /* à droite du modèle 3D (1 080 px) */
+.e169 #bas:is([data-entree="modele3d"], [data-entree="photo360"]) #video-commandes { grid-column: 2 / 3; margin-left: 440px; }
+/* photo 360 (objet debout, en hauteur) : 640 × 720 px suffisent; les images de la pile prennent toute la hauteur à sa droite */
+.e169 #bas[data-entree="photo360"] #video-bloc { width: 640px; }
+.e169 #bas[data-entree="photo360"] #video-commandes { margin-left: 0; }   /* à droite du modèle 3D (1 080 px) */
 #scene.e169:is([data-entree="modele3d"], [data-entree="photo360"]) #pile, #scene.e169:is([data-entree="modele3d"], [data-entree="photo360"]) #pile-vide { left: 560px; right: var(--marge); bottom: 230px; }   /* images au-dessus du modèle, décalées vers la droite : elles chevauchent son coin en haut à droite */
+#scene.e169[data-entree="photo360"] :is(#pile, #pile-vide) { left: 652px; bottom: 16px; }   /* à droite de la photo 360, sur toute la hauteur */
 #scene.e169 { --ombre-bas: 18px -18px 48px 2px rgba(0, 0, 0, 0.95); }
 #scene.e169.video-plein #video-bloc { width: 300%; height: 300%; }
 .e169 #video-plein-barre { right: 8px; bottom: 12px; }
@@ -841,4 +844,9 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 .tour-invite.cachee { opacity: 0; visibility: hidden; }
 .tour-invite svg { width: 1.6em; height: 1.6em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .vignette-video .lecture svg.trait { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }   /* icône de la photo 360, à l'accueil */
+
+/* Notice sans image (9 décembre 2026) : l'image est déjà sur la pile (ou dans l'entrée); la notice ne garde que le texte,
+   et la place libérée agrandit les images de la pile. En 16:9, la notice a 520 px de large. */
+#objet-image { display: none; }
+.e169 #objet-description { padding: 16px 20px; }
 

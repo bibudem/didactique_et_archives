@@ -11,7 +11,7 @@ Une personne choisit un scénario, puis construit un parcours en touchant des im
 | Zone | Écrans | Contenu |
 | --- | --- | --- |
 | Parcours | Colonnes 1 à 6, rangées 1 et 2 | Pile de cartes du parcours; titre et question du scénario |
-| Notice | Colonnes 7 à 9, rangées 1 et 2 | Image et notice de l'objet, en deux niveaux : texte pédagogique, puis « Source » |
+| Notice | Colonnes 7 à 9, rangées 1 et 2 | Notice de l'objet, en deux niveaux : texte pédagogique, puis « Source »; sans image, déjà sur la pile ou dans l'entrée |
 | Bas | Colonnes 1 à 9, rangée 3 | Vidéo ou entrée du scénario, rangée de commandes, ligne du temps des choix, tableau blanc |
 
 | État | Déclencheur | Effet |

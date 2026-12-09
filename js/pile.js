@@ -266,7 +266,9 @@
       const legende = c.querySelector('.carte-legende');
       const lh = legende ? legende.offsetHeight : 0;
       const l = Number(c.dataset.l) || 3, h = Number(c.dataset.h) || 2;
-      const maxL = W - 2 * (fleche + decalage), maxH = H - lh - 2 * decalage;
+      // flèches dans la rangée du bas (9 décembre 2026) : plus de place à réserver de part et d'autre de la carte
+      const cote = P.el.precedente.closest('#rangee') ? decalage : fleche + decalage;
+      const maxL = W - 2 * cote, maxH = H - lh - 2 * decalage;
       const s = Math.min(maxL / l, maxH / h) * reduction;
       const cadre = c.querySelector('.carte-image');
       cadre.style.width = c.style.width = Math.max(0, l * s) + 'px';   // la carte a la largeur de son image : un long titre se raccourcit (…)

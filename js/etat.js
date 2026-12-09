@@ -370,8 +370,11 @@
   }
 
   // ---------- Zone « Visualisation et description de l'objet » ----------
-  /* Image de la notice : aperçu fixe, sans commandes (l'image s'explore en plein écran, depuis sa carte) */
+  /* Image de la notice : aperçu fixe, sans commandes (l'image s'explore en plein écran, depuis sa carte). Depuis le
+     9 décembre 2026, la notice n'a plus d'image (déjà sur la pile ou dans l'entrée; css/mur.css) : sans aperçu affiché,
+     aucune visionneuse n'est créée. */
   const APERCU = { mouseNavEnabled: false };
+  const apercu = () => !!$('objet-image').offsetParent;
   function detruireViewer() {
     if (E.viewer) { E.viewer.destroy(); E.viewer = null; }
     if (E.modele) { E.modele.remove(); E.modele = null; }
@@ -413,6 +416,7 @@
       E.courant = { id, service: null, image: src, champs: o.notice === false ? { titre: ch.titre, sansNotice: true } : ch };
       remplirDescription(id, ch, o.notice === false ? 'sans-notice' : undefined);   // "notice": false (objets.json) : titre seul
       if (o.notice !== false) niveaux(o);
+      if (!apercu()) return;
       messageImage('Chargement de l\'image…');
       E.viewer = Mur.visionneuse.ouvrirImage($('visionneuse'), src, APERCU);
       E.viewer.addOnceHandler('open', () => { if (jeton === E.jeton) messageImage(null); });
@@ -425,6 +429,7 @@
       E.courant = { id, service: null, modele: src, champs: ch };
       remplirDescription(id, ch);
       niveaux(o);
+      if (!apercu()) return;
       messageImage('Chargement du modèle 3D…');
       E.modele = creerModele($('visionneuse'), src, o.titre);
       if (E.modele) {
@@ -443,6 +448,7 @@
       E.courant = { id, service: svc, champs: ch };
       remplirDescription(id, ch);
       niveaux(o, ch);
+      if (!apercu()) return;
       if (!svc) { messageImage('Aucune image dans le manifeste.'); return; }
       E.viewer = Mur.visionneuse.ouvrir($('visionneuse'), svc, APERCU);
       E.viewer.addOnceHandler('open', () => { if (jeton === E.jeton) messageImage(null); });
