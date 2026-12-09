@@ -166,6 +166,19 @@ p { margin: 0; }
   padding: 0.12em 0.55em; white-space: nowrap; background: rgba(0, 0, 0, 0.72); border-radius: var(--rayon-puce);
 }
 .zone.a-gauche .zone-etiquette { left: auto; right: calc(100% + 0.35em); }
+/* vignettes en colonne (js/pile.js; 9 décembre 2026) : sur le côté droit de l'image, dans l'ordre de hauteur de leur
+   endroit; un trait fin et un petit point désignent l'endroit; sans étiquette sur l'image (le libellé reste pour la lecture vocale) */
+.zone.en-colonne { left: auto; right: calc(var(--point) * 0.3); transform: translateY(-50%); }
+.zone.en-colonne .zone-etiquette { display: none; }
+.zone-cible { position: absolute; z-index: 2; width: calc(var(--point) * 0.2); height: calc(var(--point) * 0.2); transform: translate(-50%, -50%);
+  border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.55); pointer-events: none;
+  visibility: hidden; opacity: 0; transition: opacity 0.25s, visibility 0.25s; }
+.zone-traits { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; overflow: visible;
+  visibility: hidden; opacity: 0; transition: opacity 0.25s, visibility 0.25s; }
+.zone-traits line { fill: none; stroke-linecap: round; }
+.zone-traits .fond { stroke: rgba(0, 0, 0, 0.5); stroke-width: max(3.5px, calc(var(--bouton) * 0.06)); }
+.zone-traits .trait { stroke: #fff; stroke-width: max(1.5px, calc(var(--bouton) * 0.025)); }
+.carte-image.etiquettes .zone-cible, .carte-image.etiquettes .zone-traits { visibility: visible; opacity: 1; }
 .carte-image { cursor: pointer; }
 
 /* ---------- Zone « Visualisation et description de l'objet » : fond gris ---------- */
@@ -263,7 +276,7 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
 /* Notice en deux niveaux (9 décembre 2026; js/etat.js) : sous le titre, le texte pédagogique; « Source » (rangée du bas,
    activé par défaut) ajoute dessous la contextualisation, le crédit complet, la notice et les mots-clés. Les blocs « Mots-clés » et
    « Objets associés » sont retirés : la notice prend toute la place sous l'image. */
-#objet-description .texte-pedagogique { font-size: var(--taille-texte); line-height: 1.45; }
+#objet-description .texte-pedagogique { font-size: var(--taille-sous-titre); line-height: 1.45; }   /* notice courte : texte plus grand (9 décembre 2026) */
 #objet-description .texte-pedagogique.a-venir { color: var(--eteint); }
 #objet-description .niveau-1, #objet-description .niveau-2 { display: flex; flex-direction: column; gap: 0.45em; }
 #scene:not([data-niveau="2"]) #objet-description .niveau-2 { display: none; }   /* « Source » : la source s'ajoute sous le texte */
@@ -759,6 +772,7 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 }
 #ouverture-commandes { position: absolute; right: calc(2 * var(--marge)); bottom: 220px; z-index: 3; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); }
 #btn-ouverture-pause[hidden], #btn-ouverture-pause[hidden] + .separateur, #btn-ouverture-son[hidden] { display: none; }
+#btn-fermer-objet[hidden] { display: none; }
 #btn-ouverture-pause .lecture, #btn-ouverture-pause.en-pause .pause { display: none; }
 #btn-ouverture-pause.en-pause .lecture { display: inline; fill: currentColor; stroke: none; }
 #ouverture .lecture-video { z-index: 3; top: 59%; }   /* au centre de la vidéo */
@@ -815,21 +829,11 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
   display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; pointer-events: none; }
 .entree-tour .point-tour { width: var(--point, calc(var(--bouton) * 1.5)); height: var(--point, calc(var(--bouton) * 1.5)); }
 .branche.suite .point { width: var(--bouton); height: var(--bouton); }   /* choix de la carte du dessus : assez grand pour reconnaître la vignette */
-#scene.entree-grande .carte-pile .zone { visibility: hidden; opacity: 0; }
+#scene.entree-grande .carte-pile .zone, #scene.entree-grande .carte-pile .zone-cible, #scene.entree-grande .carte-pile .zone-traits { visibility: hidden; opacity: 0; }
 /* étoiles de la constellation : vignette de leur carte, sans numéro (numéro seulement si l'image manque) */
 .pastille { width: calc(var(--bouton) * 1.5); height: calc(var(--bouton) * 1.5); margin: calc(var(--bouton) * -0.75) 0 0 calc(var(--bouton) * -0.75); overflow: hidden; }
 .pastille.avec-vignette .numero { display: none; }
 .pastille.avec-vignette img { position: absolute; inset: 0; }
-/* vidéo de départ (js/etat.js, choixVideo) : la main, puis la vignette de la première image, au centre de la vidéo en grand */
-#video-choix { position: absolute; left: 0; right: 0; top: 0; bottom: calc(2 * var(--marge) + var(--bouton)); z-index: 4; pointer-events: none; }
-#scene:not(.video-grande) #video-choix { display: none; }
-#video-choix .main-toucher { left: 50%; top: 50%; }
-#video-bloc.montre #video-choix .main-toucher { opacity: 0; visibility: hidden; }
-#video-choix .video-zone { position: absolute; left: 50%; top: 50%; width: var(--point); height: var(--point); transform: translate(-50%, -50%);
-  padding: 0; border: 0; background: none; font: inherit; font-size: var(--taille-texte); color: #fff; cursor: pointer; pointer-events: auto;
-  touch-action: manipulation; visibility: hidden; opacity: 0; transition: opacity 0.25s, visibility 0.25s; }
-#video-bloc.montre #video-choix .video-zone { visibility: visible; opacity: 1; }
-#video-choix .zone-point.avec-vignette { overflow: hidden; }
 .entree-tour .main-toucher { left: 50%; top: 82%; }
 .entree-tour.montre .main-toucher, .entree-tour.tourne .main-toucher,
 #scene:not(.entree-grande) .entree-tour .main-toucher, #scene.edition .entree-tour .main-toucher { opacity: 0; visibility: hidden; }

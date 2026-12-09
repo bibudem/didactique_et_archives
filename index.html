@@ -88,8 +88,9 @@
         <button type="button" id="btn-coin" class="icone seule" aria-label="Menu : Accueil et Tableau blanc" title="Menu : Accueil et Tableau blanc" aria-expanded="false" aria-controls="coin-menu"><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path class="ouvrir" d="M5 7.5h14M5 12h14M5 16.5h14"/><path class="fermer" d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5"/></svg></button>
       </div>
       <!-- Rangée de commandes (9 décembre 2026) : toujours en bas à gauche, à droite du menu du coin; son contenu suit l'état
-           (flèches de la pile, plein écran, « Source » de la notice, suite de la notice; js/etat.js) -->
+           (X de l'objet de départ en grand, flèches de la pile, plein écran, « Source » de la notice, suite de la notice; js/etat.js) -->
       <div id="rangee" role="toolbar" aria-label="Commandes" hidden>
+        <button type="button" id="btn-fermer-objet" class="icone seule" aria-label="Fermer l'objet de départ" title="Fermer" hidden><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5"/></svg></button>
         <div id="rangee-pile" class="rangee-groupe"></div>
         <div id="rangee-notice" class="rangee-groupe">
           <button type="button" id="btn-agrandir-carte" class="icone seule" aria-label="Image en plein écran" title="Image en plein écran" hidden><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>

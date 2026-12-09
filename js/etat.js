@@ -134,7 +134,7 @@
       Mur.video.charger({ libelle: s.titre_entree || 'Carte interactive', src: null, absente: '' });
       Mur.pile.charger({ objets: E.objets, titre: s.titre, parcours: null, vide: '', main: false });
       ouvrirCarteInteractive(s.entree.page);
-      choixVideo(null);
+      E.videoScenario = false;
       boiteAGauche(true);
       document.dispatchEvent(new CustomEvent('mur:scenario'));
       return;
@@ -152,7 +152,9 @@
       $('bas').dataset.entree = scene.dataset.entree = s.entree.type;   // modèle 3D, photo 360 : plus de place (css/mur.css)
       if (s.entree.type === 'photo360') {   // photo 360 (js/entree.js) : les vues de l'objet; ses zones, en boutons dans la rangée du bas
         E.entree = { image: adresse(ent.image), champs: champsLocaux(ent) };
-        Mur.entree.charger({ type: 'photo360', vues: (ent.vues_360 || [ent.image]).map(adresse), titre: ent.titre, points: s.points || [] });
+        // points de l'objet : seulement en mode édition (9 décembre 2026 : plus de point sur l'objet de départ)
+        Mur.entree.charger({ type: 'photo360', vues: (ent.vues_360 || [ent.image]).map(adresse), titre: ent.titre,
+                             points: scene.classList.contains('edition') ? (s.points || []) : [] });
       } else {
         E.entree = { modele: ent.modele3d ? adresse(ent.modele3d) : null, image: ent.modele3d ? null : adresse(ent.image), champs: champsLocaux(ent) };
         Mur.entree.charger({ type: s.entree.type, src: E.entree.modele || E.entree.image, titre: ent.titre, points: s.points || [] });
@@ -172,16 +174,11 @@
         agrandirVideo();       // en grand, par-dessus le reste, jusqu'au premier choix (comme l'objet de départ)
       }
     }
-    /* Vidéo de départ (9 décembre 2026 : les scénarios 1 et 2 agissent de la même façon) : la carte de départ n'est pas
-       posée d'avance; elle devient le choix de la vidéo (choixVideo) */
-    const videoDepart = !ent && E.vue === 'B' && s.video && parcours && parcours.depart && E.objets.has(parcours.depart)
-      && !scene.classList.contains('edition') ? parcours.depart : null;
-    Mur.pile.charger({ objets: E.objets, titre: s.titre, parcours: videoDepart ? Object.assign({}, parcours, { depart: null }) : parcours,
-                       vide: videoDepart ? '' : vide, main: true });
-    choixVideo(videoDepart);
-    /* Entrée par un objet, sans carte de départ (9 décembre 2026) : l'objet s'affiche en grand, avec le titre et la question
-       du scénario à droite; dès qu'une zone est choisie (point ou bouton), il reprend sa taille et la pile prend la place */
-    if (ent && !(parcours && parcours.depart) && !scene.classList.contains('edition')) agrandirEntree();
+    E.videoScenario = !ent && E.vue === 'B' && !!s.video;   // vidéo de départ : touchée, réduite, elle revient en grand
+    Mur.pile.charger({ objets: E.objets, titre: s.titre, parcours, vide, main: true });
+    /* Objet de départ (9 décembre 2026; les scénarios 1 et 2 agissent de la même façon) : en grand, par-dessus le reste,
+       avec le titre et la question du scénario à droite; le X de la rangée le ferme, et la pile prend la place */
+    if (ent && !scene.classList.contains('edition')) agrandirEntree();
     // sans vidéo ni objet agrandis (vidéo à venir, mode édition, tableau blanc ouvert) : la boîte passe aussitôt à gauche
     if (!scene.classList.contains('video-grande') && !scene.classList.contains('entree-grande')) boiteAGauche(true);
     majRangee();
@@ -229,40 +226,25 @@
      1 280 × 720 px), par-dessus le parcours et la ligne du temps, et y reste jusqu'au premier choix d'une zone (9 décembre
      2026, comme l'objet de départ; auparavant, 20 secondes, ou un toucher ailleurs dans la page). La pile n'apparaît
      qu'ensuite (css/mur.css). */
-  /* Vidéo de départ (9 décembre 2026) : comme l'objet de départ du scénario 2, la vidéo s'ouvre en grand, par-dessus le
-     reste, avec la main animée; la toucher affiche la vignette de la première image (la carte de départ du parcours), qui
-     reste; la choisir réduit la vidéo et pose l'image sur la pile. Touchée alors qu'elle est réduite, la vidéo revient en
-     grand. Le lecteur de l'ONF est une page d'un autre site : son toucher se repère à la perte du focus de la page. */
-  function choixVideo(id) {
-    const ancien = $('video-choix');
-    if (ancien) ancien.remove();
-    $('video-bloc').classList.remove('montre');
-    E.videoDepart = id || null;
-    if (!id) return;
-    const div = element('div', '');
-    div.id = 'video-choix';
-    const main = element('span', 'main-toucher');
-    main.innerHTML = Mur.pile.MAIN;
-    const b = element('button', 'video-zone');
-    b.type = 'button';
-    const pt = element('span', 'zone-point');
-    Mur.pile.poserVignette(pt, id, E.objets);
-    b.append(pt, element('span', 'zone-etiquette', Mur.pile.libelle(id)));
-    b.setAttribute('aria-label', 'Première image : ' + Mur.pile.libelle(id));
-    b.addEventListener('click', e => { e.stopPropagation(); Mur.pile.choisir(id, 'vidéo de départ'); });
-    div.append(main, b);
-    $('video-bloc').appendChild(div);
-  }
+  /* Objet de départ, vidéo ou photo 360 (9 décembre 2026) : en grand, par-dessus le reste, au départ du scénario; sans
+     point ni vignette (trop chargé); le X de la rangée le ferme : il reprend sa place, en bas à gauche, et la pile, avec
+     sa carte de départ, prend la place. Touché alors qu'il est réduit, il revient en grand. Le lecteur de l'ONF est une
+     page d'un autre site : son toucher se repère à la perte du focus de la page. */
   function toucherVideo() {
-    if (!E.videoDepart || E.base !== 'B' || scene.classList.contains('edition')) return;
+    if (!E.videoScenario || E.base !== 'B' || scene.classList.contains('edition')) return;
     if (!scene.classList.contains('video-grande')) { agrandirVideo(); noter('vidéo agrandie'); }
-    $('video-bloc').classList.add('montre');
+  }
+  function fermerObjetDepart() {
+    reduireEntree();
+    reduireVideo();
+    majRangee();
   }
 
   function agrandirVideo() {
     clearTimeout(E.minuterieVideo);
     if (scene.classList.contains('edition')) return;   // mode édition (js/edition.js) : la pile reste visible
     scene.classList.add('video-grande');
+    majRangee();
   }
   function reduireVideo() {
     clearTimeout(E.minuterieVideo);
@@ -270,7 +252,7 @@
     const grande = scene.classList.contains('video-grande');
     scene.classList.remove('video-grande');
     if (grande && E.base === 'B') boiteAGauche(true);   // la vidéo, réduite, continue de jouer; le titre et la question passent à gauche
-    if (grande) noter('vidéo réduite');
+    if (grande) { majRangee(); noter('vidéo réduite'); }
   }
 
   /* Titre et question du scénario (soir du 12 novembre 2026) : d'abord le titre seul, à droite, dans le carré; dès que l'entrée
@@ -495,7 +477,7 @@
       const svc = Mur.iiif.service(m);
       E.courant = { id, service: svc, champs: ch };
       remplirDescription(id, ch);
-      niveaux(o, ch);
+      niveaux(o);
       if (!apercu()) return;
       if (!svc) { messageImage('Aucune image dans le manifeste.'); return; }
       E.viewer = Mur.visionneuse.ouvrir($('visionneuse'), svc, APERCU);
@@ -547,7 +529,7 @@
     };
     if (ch.entrees && ch.entrees.length) {
       /* Notice de l'EDSR au complet : toutes les entrées du manifeste, dans leur ordre, avec leurs étiquettes.
-         Seuls les mots-clés passent au bloc « Mots-clés » (remplirMots); « [placeholder] » s'affiche « à venir ». */
+         Sans les mots-clés; « [placeholder] » s'affiche « à venir ». En lecture, niveaux() n'en garde que le titre. */
       const ATTENTE = Mur.iiif.ATTENTE;
       for (const e of ch.entrees) {
         if (e.etiquette === 'Mot-clé (s)' || e.etiquette === 'Mots-clés') continue;
@@ -577,13 +559,15 @@
     d.appendChild(dl);
   }
 
-  /* Notice en deux niveaux (9 décembre 2026) : sous le titre, le texte pédagogique (« texte_pedagogique »,
-     donnees/objets.json); « Source », dans la rangée du bas, ajoute dessous la contextualisation (« contextualisation »),
-     le crédit complet, la notice et les mots-clés. « Source » est activé par défaut et le reste d'une image à l'autre. Les objets associés sont retirés : les zones
-     de la carte, en boutons dans la rangée, mènent déjà aux sources liées. */
-  function niveaux(o, ch) {
+  /* Notice en deux niveaux, simplifiée (9 décembre 2026 : « un mur de texte ») : le titre court de la carte et le texte
+     pédagogique (« texte_pedagogique », donnees/objets.json); « Source », dans la rangée du bas (activé par défaut, il le
+     reste d'une image à l'autre), ajoute la contextualisation et la référence complète, dont le permalien mène à la notice
+     des Collections spéciales. Le tableau de la notice et les mots-clés ne s'affichent plus. */
+  function niveaux(o) {
     const d = $('objet-description');
     const titre = d.querySelector('.titre');
+    if (titre && o.titre_court) titre.textContent = o.titre_court;
+    [...d.children].forEach(e => { if (e !== titre) e.remove(); });
     const un = element('div', 'niveau-1');
     const texte = o.texte_pedagogique;
     if (texte && o.texte_indicatif) un.appendChild(element('p', 'indicatif', 'Texte indicatif'));   // maquette : texte à remplacer
@@ -591,30 +575,7 @@
     const deux = element('div', 'niveau-2');
     if (o.contextualisation) deux.appendChild(element('p', 'contexte', o.contextualisation));
     if (o.credit) { const c = element('p', 'credit-complet'); c.innerHTML = reference(o.credit); deux.appendChild(c); }
-    [...d.children].forEach(e => { if (e !== titre) deux.appendChild(e); });   // notice de l'EDSR ou du fichier de données, puis mots-clés
-    // les notes pédagogique et de contextualisation de l'EDSR (« [placeholder] » pour l'instant) : remplacées par les deux niveaux
-    deux.querySelectorAll('dt').forEach(dt => {
-      if (!/^Note (pédagogique|de contextualisation)$/.test(dt.textContent)) return;
-      if (dt.nextElementSibling && dt.nextElementSibling.tagName === 'DD') dt.nextElementSibling.remove();
-      dt.remove();
-    });
-    const mots = remplirMots(o, ch);
-    if (mots.children.length) { deux.appendChild(element('h4', 'sous-titre', 'Mots-clés')); deux.appendChild(mots); }
     d.append(un, deux);
-  }
-
-  // Mots-clés : ceux du fichier de données, puis ceux de la notice de l'EDSR (« Mot-clé (s) »), sans doublon
-  function remplirMots(o, ch) {
-    const ul = element('ul', 'mots');
-    const vus = new Set();
-    const edsr = ((ch && ch.entrees) || []).filter(e => e.etiquette === 'Mot-clé (s)' || e.etiquette === 'Mots-clés').flatMap(e => e.valeurs);
-    for (const m of (o.mots_cles || []).concat(edsr)) {
-      const cle = m.trim().toLocaleLowerCase('fr').replace(/[’']/g, "'");
-      if (!m.trim() || vus.has(cle) || Mur.iiif.ATTENTE.test(m)) continue;
-      vus.add(cle);
-      ul.appendChild(element('li', null, m.trim()));
-    }
-    return ul;
   }
 
   function vignette(id, conteneur, hauteur) {
@@ -655,7 +616,9 @@
     /* boutons des zones et « Éléments » retirés (9 décembre 2026) : ils doublaient les points de
        l'image et la constellation. Les choix se font sur l'image (vignettes) ou dans la constellation (même vignette). */
     const courante = Mur.pile.courante;
-    $('btn-agrandir-carte').hidden = !courante || scene.classList.contains('entree-grande');   // objet en grand : la carte est dessous
+    const grand = scene.classList.contains('entree-grande') || scene.classList.contains('video-grande');
+    $('btn-fermer-objet').hidden = !grand || E.base !== 'B';   // objet de départ en grand : le X le ferme
+    $('btn-agrandir-carte').hidden = !courante || grand;   // objet en grand : la carte est dessous
     $('video-plein-barre').hidden = !(s.video && $('bas').dataset.entree === 'video' && $('video-absente').hidden);
     const notice = scene.dataset.objet === 'oui';
     $('btn-source').hidden = !notice;
@@ -856,8 +819,9 @@
     $('rangee-pile').append($('btn-precedente'), $('btn-suivante'));
     $('rangee-notice').prepend($('video-plein-barre'));   // plein écran de la vidéo, lui aussi dans la rangée
     $('btn-agrandir-carte').addEventListener('click', () => { if (Mur.pile.courante) agrandirCarte(Mur.pile.courante); });
-    // vidéo de départ touchée (choixVideo) : lecteur de la page (vidéo, voile de YouTube) ou lecteur de l'ONF (autre site)
-    $('video-bloc').addEventListener('pointerdown', e => { if (!e.target.closest('#video-choix .video-zone')) toucherVideo(); });
+    // vidéo de départ touchée (toucherVideo) : lecteur de la page (vidéo, voile de YouTube) ou lecteur de l'ONF (autre site)
+    $('video-bloc').addEventListener('pointerdown', () => toucherVideo());
+    $('btn-fermer-objet').addEventListener('click', () => { fermerObjetDepart(); noter('objet de départ fermé'); });
     window.addEventListener('blur', () => setTimeout(() => {
       const f = document.activeElement;
       if (!f || f.tagName !== 'IFRAME' || !$('video-hote').contains(f)) return;

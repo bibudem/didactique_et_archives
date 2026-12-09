@@ -174,12 +174,28 @@
     // éléments à toucher (zones), sans ceux qui mènent à une image déjà dans le fil
     const zones = elements(h.id, k);
     const suivante = P.hist[k + 1];
+    /* Vignettes en colonne (9 décembre 2026 : sur l'image, trop intrusives) : sur le côté droit de l'image, toujours au
+       même endroit, dans l'ordre de hauteur de leur endroit; un trait fin mène de chaque vignette à un petit point posé sur
+       l'endroit qu'elle désigne. En mode édition, la vignette reste sur son endroit, qu'on y déplace. */
+    const colonne = !P.edition;
+    const ordre = zones.map((z, j) => j).sort((a, b) => zones[a].y - zones[b].y);
+    const liens = [];   // [bouton, zone] : traits à tracer (colonne)
     zones.forEach((z, j) => {
       const b = element('button', 'zone');
       b.type = 'button';
-      b.style.left = (100 * z.x) + '%';
-      b.style.top = (100 * z.y) + '%';
-      if (z.x > 0.7) b.classList.add('a-gauche');   // étiquette à gauche du point, près du bord droit
+      if (colonne) {
+        b.classList.add('en-colonne');
+        b.style.top = (100 * (ordre.indexOf(j) + 1) / (zones.length + 1)) + '%';
+        const cible = element('span', 'zone-cible');
+        cible.style.left = (100 * z.x) + '%';
+        cible.style.top = (100 * z.y) + '%';
+        cadre.appendChild(cible);
+        liens.push([b, z]);
+      } else {
+        b.style.left = (100 * z.x) + '%';
+        b.style.top = (100 * z.y) + '%';
+        if (z.x > 0.7) b.classList.add('a-gauche');   // étiquette à gauche du point, près du bord droit
+      }
       const pt = element('span', 'zone-point');   // vignette ronde de l'objet où mène l'élément (la même que dans la constellation)
       poserVignette(pt, z.vers);
       b.appendChild(pt);
@@ -196,6 +212,31 @@
       });
       cadre.appendChild(b);
     });
+    if (liens.length) {
+      const svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('class', 'zone-traits');
+      svg.setAttribute('aria-hidden', 'true');
+      cadre.prepend(svg);
+      const tracer = () => {
+        const W = cadre.clientWidth, H = cadre.clientHeight;
+        if (!W || !H) return;
+        svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+        svg.textContent = '';
+        for (const [b, z] of liens) {
+          const x1 = z.x * W, y1 = z.y * H, x2 = b.offsetLeft, y2 = b.offsetTop;   // bord gauche de la vignette, à mi-hauteur
+          for (const c of ['fond', 'trait']) {
+            const l = document.createElementNS(NS, 'line');
+            l.setAttribute('class', c);
+            l.setAttribute('x1', x1); l.setAttribute('y1', y1); l.setAttribute('x2', x2); l.setAttribute('y2', y2);
+            svg.appendChild(l);
+          }
+        }
+      };
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(() => { if (!cadre.isConnected) { ro.disconnect(); return; } tracer(); });
+        ro.observe(cadre);
+      } else requestAnimationFrame(tracer);
+    }
     /* les éléments (vignettes et étiquettes) ne s'affichent qu'au toucher de l'image (9 décembre 2026); la main animée
        indique qu'elle se touche. Toucher l'image (ou Entrée, au clavier) ouvre sa notice dans la zone de droite et affiche
        les éléments; ils restent ensuite, même quand on revient à cette carte. */
