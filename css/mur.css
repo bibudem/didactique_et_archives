@@ -701,9 +701,9 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 #scene.eviter-3-4 #accueil { grid-template-columns: repeat(9, 1280px); }
 #scene.eviter-3-4 #accueil > .carte { margin: 0 200px; }
 #scene.eviter-3-4 #accueil > .carte .infos { max-width: 1020px; }
-#scene.eviter-3-4 #accueil > .carte:nth-child(1) { grid-column: 1 / 3; }
-#scene.eviter-3-4 #accueil > .carte:nth-child(2) { grid-column: 5 / 7; }
-#scene.eviter-3-4 #accueil > .carte:nth-child(3) { grid-column: 7 / 9; }
+#scene.eviter-3-4 #accueil > .carte:nth-of-type(1) { grid-column: 1 / 3; }
+#scene.eviter-3-4 #accueil > .carte:nth-of-type(2) { grid-column: 5 / 7; }
+#scene.eviter-3-4 #accueil > .carte:nth-of-type(3) { grid-column: 7 / 9; }
 #scene.eviter-3-4[data-base="A"] #video-commandes { grid-column: 3 / 5; }
 #scene.eviter-3-4 #pile, #scene.eviter-3-4 #pile-vide,
 #scene.eviter-3-4:is([data-entree="modele3d"], [data-entree="photo360"]) #pile, #scene.eviter-3-4:is([data-entree="modele3d"], [data-entree="photo360"]) #pile-vide { left: calc(4 * 1280px + var(--marge)); }
@@ -729,9 +729,9 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 #scene:not(.e169) #accueil > .carte { grid-row: 1; margin: 0 90px; width: auto; }
 #scene:not(.e169):not(.eviter-3-4) #accueil > .carte { margin: 0 200px; }   /* marge à gauche : le menu du coin */
 #scene:not(.e169):not(.eviter-3-4) #accueil > .carte .infos { max-width: 1020px; }   /* texte dans le premier écran de la carte */
-#scene:not(.e169):not(.eviter-3-4) #accueil > .carte:nth-child(1) { grid-column: 1 / 4; }
-#scene:not(.e169):not(.eviter-3-4) #accueil > .carte:nth-child(2) { grid-column: 4 / 7; }
-#scene:not(.e169):not(.eviter-3-4) #accueil > .carte:nth-child(3) { grid-column: 7 / 10; }
+#scene:not(.e169):not(.eviter-3-4) #accueil > .carte:nth-of-type(1) { grid-column: 1 / 4; }
+#scene:not(.e169):not(.eviter-3-4) #accueil > .carte:nth-of-type(2) { grid-column: 4 / 7; }
+#scene:not(.e169):not(.eviter-3-4) #accueil > .carte:nth-of-type(3) { grid-column: 7 / 10; }
 /* scénario choisi : la vidéo s'ouvre en 3 × 3 pendant 20 secondes, puis garde 2 × 2 (avec ?eviter=3-4 : 2 × 2 dès l'ouverture) */
 #scene.video-grande:not(.e169):not(.eviter-3-4) #video-bloc { width: 300%; height: 300%; }
 
@@ -989,10 +989,26 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 
 /* Accueil, option A « trois portes » (js/etat.js) : une invitation, puis trois grandes images, chacune nommée par sa question */
 #accueil { grid-template-rows: auto minmax(0, 1fr); }
-#accueil .invitation { grid-column: 1 / -1; margin: 0; padding: calc(var(--t) * 2) 0 0 240px; font-size: var(--taille-sous-titre); font-weight: 600; color: var(--discret); }
-.e169 #accueil .invitation { padding: 24px 0 0; }
+#scene #accueil > .carte.porte { grid-row: 2; }   /* au mur, les portes passent sous l'intitulé (la règle des colonnes les plaçait en rangée 1) */
+/* l'intitulé : le thème du mur, souligné d'un trait blanc comme sur la vidéo d'ouverture; le titre dans la bande blanche du
+   titre des scénarios (même identité), puis le texte, en blanc, comme la question */
+#accueil .invitation-theme { margin: 0 0 calc(var(--t) * 0.2); padding-bottom: 0.25em; border-bottom: max(2px, calc(var(--t) * 0.08)) solid #fff;
+  font-size: calc(var(--t) * 1.5); line-height: 1.2; font-weight: 600; color: var(--texte); }
+#accueil .invitation { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--t) * 0.6);
+  padding: calc(var(--t) * 1.6) 0 calc(var(--t) * 1.4) 240px; }
+#accueil .invitation-titre { margin: 0 0 0 -240px; padding: 0.3em 0.9em 0.3em 240px; background: #fff; color: #111;
+  font-size: calc(var(--t) * 2.4); line-height: 1.15; font-weight: 600; }
+#accueil .invitation-texte { margin: 0; max-width: 64ch; font-size: calc(var(--t) * 1.5); line-height: 1.35; font-weight: 500; color: var(--texte); text-wrap: pretty; }
+.e169 #accueil .invitation { padding: 20px 0 18px; gap: 12px; }
+.e169 #accueil .invitation-titre { margin-left: -24px; padding-left: 24px; }
+/* les portes : l'image aux coins arrondis, la question en gros, en blanc et en semi-gras */
 .carte.porte .infos { height: auto; overflow: visible; }
-.carte .question-porte { display: block; -webkit-line-clamp: unset; overflow: visible; font-size: var(--taille-sous-titre); line-height: 1.3; cursor: pointer; }
+.carte.porte .vignette-video { border-radius: 40px; transition: transform 0.2s; }
+.carte.porte .vignette-video:active { transform: scale(0.985); }
+.e169 .carte.porte .vignette-video { border-radius: 12px; }
+.carte .question-porte { display: block; -webkit-line-clamp: unset; overflow: visible; font-size: calc(var(--t) * 1.4); line-height: 1.25; font-weight: 600;
+  color: var(--texte); text-wrap: pretty; cursor: pointer; min-height: calc(var(--t) * 1.75 * 5); }
+.e169 .carte .question-porte { min-height: calc(var(--t) * 1.75 * 3); }   /* même hauteur de texte partout : les trois images s'alignent */
 
 /* Retour à l'accueil après inactivité (js/etat.js) : l'avertissement, au centre de la fenêtre; un toucher l'annule */
 #avertissement { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 100; display: flex; flex-direction: column; align-items: center; gap: 16px;

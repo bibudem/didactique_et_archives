@@ -774,12 +774,21 @@
      métadonnées. Toucher la vignette choisit le scénario et lance sa vidéo. */
   /* Accueil, option A « trois portes » (10 décembre 2026) : trois grandes images, chacune nommée par la question de son
      scénario, en gros, avec le pictogramme de son type d'entrée (le même qu'au début du fil); ni « Scénario N » (repère
-     interne), ni titre, ni crédit (il est dans la notice). Une seule invitation, au-dessus. Toucher une porte ouvre le
-     scénario. */
+     interne), ni titre, ni crédit (il est dans la notice). Au-dessus, l'intitulé de l'accueil (scenarios.json). Toucher une
+     porte ouvre le scénario. */
   function construireAccueil() {
     const acc = $('accueil');
     acc.textContent = '';
-    acc.appendChild(element('p', 'invitation', 'Choisis une question'));
+    // intitulé de l'accueil (scenarios.json, « accueil » : titre et texte), dans la bande blanche du titre des scénarios;
+    // au-dessus, le thème du mur (« theme »), comme sur la vidéo d'ouverture
+    const intitule = E.scenarios.accueil || {};
+    if (E.scenarios.theme || intitule.titre || intitule.texte) {
+      const tete = element('div', 'invitation');
+      if (E.scenarios.theme) tete.appendChild(element('p', 'invitation-theme', E.scenarios.theme));
+      if (intitule.titre) tete.appendChild(element('h1', 'invitation-titre', intitule.titre));
+      if (intitule.texte) tete.appendChild(element('p', 'invitation-texte', intitule.texte));
+      acc.appendChild(tete);
+    }
     for (const sc of E.scenarios.scenarios) {
       const carte = element('article', 'carte porte');
       const jouable = !!sc.donnees;

@@ -85,7 +85,7 @@ Avec `?parcours=1`, la page note chaque geste et son heure dans le navigateur de
 | Fichier | Contenu |
 | --- | --- |
 | `donnees/objets.json` | Objets : identifiant (lien permanent), manifeste IIIF ou image du site, vues de la photo 360 (`vues_360`), titre court, date ou époque (`date`; sinon celle du manifeste), texte pédagogique (`texte_pedagogique`; `texte_indicatif: true` : rédigé pour la maquette, non affiché), contextualisation, thèmes, mots-clés (les cinq premiers s'affichent, dans l'ordre du fichier), matériaux et dimensions (`materiaux`, `dimensions`), crédits court et complet |
-| `donnees/scenarios.json` | Thème et son titre en inuktitut (`theme_inuktitut`), vidéo d'ouverture (moment d'apparition du titre, `titre_apres`, et du titre en inuktitut, `titre_inuktitut_apres`; vide : avec le titre) et liste des trois scénarios |
+| `donnees/scenarios.json` | Thème (affiché sur la vidéo d'ouverture et en tête de l'accueil) et son titre en inuktitut (`theme_inuktitut`), intitulé de l'accueil (`accueil` : `titre` et `texte`), vidéo d'ouverture (moment d'apparition du titre, `titre_apres`, et du titre en inuktitut, `titre_inuktitut_apres`; vide : avec le titre) et liste des trois scénarios |
 | `donnees/scenario-N.json` | Parcours d'un scénario : entrée (`video`, `modele3d`, `image`, `photo360` ou `carte-interactive`), zones de l'objet de départ (`points`), image de départ, éléments de chaque image (`x`, `y`, `libelle`, `vers`), question |
 | `donnees/carte-interactive/` | Carte interactive du scénario 3 (exportation qgis2web), avec ses propres bibliothèques; affichée dans un cadre, où la page ajoute ses styles et sa légende sans modifier aucun de ses fichiers |
 
