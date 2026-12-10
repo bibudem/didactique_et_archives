@@ -1021,9 +1021,12 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 .carte.porte .vignette-video { border-radius: 40px; transition: transform 0.2s; }
 .carte.porte .vignette-video:active { transform: scale(0.985); }
 .e169 .carte.porte .vignette-video { border-radius: 12px; }
-.carte .question-porte { display: block; -webkit-line-clamp: unset; overflow: visible; font-size: calc(var(--t) * 1.5); line-height: 1.25; font-weight: 600;
-  color: var(--texte); text-wrap: pretty; cursor: pointer; min-height: calc(1.25em * 6); }
-.e169 .carte .question-porte { min-height: calc(1.25em * 4); }   /* même hauteur de texte partout : les trois images s'alignent */
+/* questions (10 décembre 2026, à la demande de l'équipe) : graisse moyenne et lettres un peu espacées (texte clair sur fond
+   sombre, Smithsonian, Guidelines for Accessible Exhibition Design), interligne de 140 % (Butterick : 120 à 145 %), comme la
+   question dans le scénario */
+.carte .question-porte { display: block; -webkit-line-clamp: unset; overflow: visible; font-size: calc(var(--t) * 1.5); line-height: 1.4; font-weight: 500;
+  letter-spacing: 0.01em; color: var(--texte); text-wrap: pretty; cursor: pointer; min-height: calc(1.4em * 6); }
+.e169 .carte .question-porte { min-height: calc(1.4em * 4); }   /* même hauteur de texte partout : les images s'alignent */
 /* nom court de chaque porte (10 décembre 2026, à la demande de l'équipe) : en haut de l'image, en blanc opaque, sur un dégradé
    noir qui s'efface vers le bas (NN/g, « Ensure High Contrast for Text Over Images »). Un texte translucide donnait 1,0:1 sur le
    blanc de la gravure; ici, au pire (bas des lettres sur du blanc pur), environ 4,5:1, au-dessus des 3:1 du gros texte (WCAG 1.4.3) */
@@ -1047,7 +1050,7 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 .e169 #accueil[data-portes="4"] .invitation { padding: 64px 0 56px; }
 .e169 #accueil[data-portes="4"] .invitation-titre { margin-left: -104px; padding-left: 104px; }
 .e169 #accueil[data-portes="4"] .carte.porte { padding-bottom: 152px; }   /* images plus petites, de l'air sous les portes */
-.e169 #accueil[data-portes="4"] .carte .question-porte { min-height: calc(1.25em * 5); }
+.e169 #accueil[data-portes="4"] .carte .question-porte { min-height: calc(1.4em * 5); }
 .e169 #accueil[data-portes="4"] .vignette-video .nom-porte { font-size: calc(var(--t) * 1.6); }
 #scene:not(.e169):not(.eviter-3-4) #accueil[data-portes="4"] > .carte.porte { margin: 0 300px; padding-bottom: 360px; }
 #scene:not(.e169):not(.eviter-3-4) #accueil[data-portes="4"] > .carte .infos { max-width: 940px; }   /* 300 + 940 px : la question reste dans le premier écran */
