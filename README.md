@@ -10,31 +10,33 @@ Une personne choisit un scénario, puis construit un parcours en touchant des im
 
 | Zone | Écrans | Contenu |
 | --- | --- | --- |
-| Parcours | Colonnes 1 à 6, rangées 1 et 2 | Pile de cartes du parcours; titre et question du scénario |
-| Notice | Colonnes 7 à 9, rangées 1 et 2 | Notice de la source, en deux niveaux selon le gabarit; sans image, déjà sur la pile ou dans l'entrée |
-| Bas | Colonnes 1 à 9, rangée 3 | Vidéo ou entrée du scénario, rangée de commandes, ligne du temps des choix, tableau blanc |
+| Titre et question | Colonnes 1 et 2, rangées 1 et 2 (16:9 : 440 px à gauche) | Titre et question du scénario |
+| Objet | Colonnes 3 à 6, rangées 1 et 2 (16:9 : 928 × 928 px au centre) | Un seul objet : l'objet de départ (vidéo ou photo 360), puis l'image choisie |
+| Notice | Colonnes 7 à 9, rangées 1 et 2 (16:9 : 520 px à droite) | Notice de l'image au centre, en deux niveaux selon le gabarit; au départ, les consignes de la fiche |
+| Bas | Colonnes 1 à 9, rangée 3 (16:9 : bande de 120 px) | Menu du coin et fil des images vues; tableau blanc |
 
 | État | Déclencheur | Effet |
 | --- | --- | --- |
 | Ouverture | Ouverture de la page | Vidéo d'ouverture; le titre du thème, puis son titre en inuktitut s'il est rempli |
-| Accueil | Fin de la vidéo, ou « Accueil » | Les trois scénarios |
-| Scénario | Toucher un scénario | Vidéo ou objet de départ (photo 360), puis la pile de cartes; au scénario 3, la carte interactive sur toute la page |
+| Accueil | Fin de la vidéo, « Accueil », ou inactivité | Trois portes : une image par scénario, nommée par sa question, avec le pictogramme de son type d'entrée |
+| Scénario | Toucher une porte | Vidéo ou objet de départ (photo 360) au centre, puis l'image choisie; au scénario 3, la carte interactive sur toute la page, avec le titre et la question en haut à gauche |
 | Tableau blanc | « Tableau blanc » | Salle Excalidraw, dans une fenêtre à part |
 | Plein écran | Icône de plein écran | Image, modèle 3D ou vidéo au premier plan, avec zoom |
 
-Principes du parcours :
+Principes du parcours (option A, « un objet à la fois », 10 décembre 2026) :
 
-- les flèches de la pile sont de part et d'autre de la carte du dessus, et son plein écran au bout de sa légende; en bas à gauche, à droite du menu du coin, le X ferme l'objet de départ quand il est en grand;
-- aucun point sur l'image : elle reste intacte (une main animée indique qu'elle se touche). Toucher un détail ouvre, à côté, la vignette ronde de l'image où il mène, avec le nom du détail; toucher la vignette pose cette image sur la pile. Toucher l'image ailleurs fait apparaître 2 secondes de fins cercles aux détails, pour montrer où toucher. Un seul choix ouvert à la fois. Une zone sans source liée (droits à confirmer, par exemple) n'apparaît pas; en mode édition, la vignette reste sur son endroit;
+- un seul objet au centre : l'objet de départ, puis l'image choisie; son plein écran est au bout de sa légende. Plus de cartes étalées, de flèches, de X ni de constellation;
+- aucun point sur l'image : elle reste intacte (une main animée indique qu'elle se touche). Toucher un détail ouvre, à côté, la vignette ronde de l'image où il mène, avec le nom du détail; toucher la vignette pose cette image au centre. Toucher l'image ailleurs fait apparaître 2 secondes de fins cercles aux détails, pour montrer où toucher. Un seul choix ouvert à la fois. Une zone sans source liée (droits à confirmer, par exemple) n'apparaît pas; en mode édition, la vignette reste sur son endroit;
 - rien en filigrane sur les cartes : la légende donne le titre court, puis le crédit court, en texte discret;
 - la notice de la carte du dessus s'ouvre au premier toucher, puis d'elle-même à chaque choix. Elle suit le gabarit, en deux niveaux : d'abord le titre court, la date ou l'époque, et le texte pédagogique s'il est rédigé par l'équipe; puis, par « Voir la source », la contextualisation, le crédit complet (avec son lien), les cinq premiers mots-clés et, pour un objet, les matériaux et les dimensions. Le deuxième niveau reste ouvert d'une carte à l'autre jusqu'à « Masquer la source ». Aucun texte rédigé pour la maquette. La notice s'aligne sur le haut de l'image de la carte; au mur, elle prend toute sa zone, en plus gros;
 - une image ne revient jamais deux fois dans le même fil;
-- les flèches de la pile ramènent aux cartes précédentes; un nouveau choix remplace les cartes qui suivaient;
-- la ligne du temps (constellation) reste vide jusqu'au premier choix; ensuite, elle montre le fil des choix, en vignettes sans numéro, et les chemins non choisis des cartes précédentes; jamais les choix à venir, qui se découvrent sur l'image.
+- au bas, le fil : une vignette ronde par image vue, l'objet de départ en premier (avec le pictogramme de son type), l'image au centre en surbrillance; toucher une vignette y revient; un nouveau choix remplace les images qui suivaient; jamais les choix à venir, qui se découvrent sur l'image;
+- au départ d'une vidéo, qui n'a pas encore de zones (moments de la vidéo, phase 4), « Suite », dans le fil, pose l'image de départ du parcours;
+- après 3 minutes sans toucher dans un scénario, un avertissement de 10 secondes, qu'un toucher annule, puis l'accueil (durées à valider sur place; `?inactivite=` en secondes). Pas pendant la vidéo de départ, le tableau blanc, le plein écran ni le mode édition.
 
 Scénarios : la structure suit le gabarit des sources des scénarios; pour essayer la maquette, le contenu est à titre indicatif, avec des objets du domaine public ou dont l'utilisation est autorisée; les textes pédagogiques indicatifs de donnees/objets.json ne s'affichent plus (10 décembre 2026). Au scénario 1, un parcours dans les gravures de Parry (1824) et les illustrations de Peary (1894); au scénario 2, une photo 360 (poupée 5.25, Collection ethnographique) comme objet de départ, puis un parcours qui commence par les traîneaux de Parry (1824); au scénario 3, la carte interactive.
 
-Les scénarios 1 et 2 agissent de la même façon : au départ, l'objet de départ (la vidéo au scénario 1, la photo 360 au scénario 2) s'affiche en grand, par-dessus le reste, sans aucune marque. Ses zones (les « points cliquables » du gabarit) agissent comme les détails des cartes : la main invite à toucher, de fins cercles s'affichent 2 secondes quand on touche l'objet, et toucher une zone ouvre la vignette de sa source, avec son libellé. Le X, à gauche de la rangée, le ferme : il reprend sa place en bas à gauche, et la pile prend la place, avec sa carte de départ. Touché alors qu'il est réduit, il revient en grand. Le lecteur de l'ONF est une page d'un autre site : la page repère son toucher à la perte de son propre focus.
+Les scénarios 1 et 2 agissent de la même façon : au départ, l'objet de départ (la vidéo au scénario 1, la photo 360 au scénario 2) est au centre, sans aucune marque. Ses zones (les « points cliquables » du gabarit) agissent comme les détails des cartes : la main invite à toucher, de fins cercles s'affichent 2 secondes quand on touche l'objet, et toucher une zone ouvre la vignette de sa source, avec son libellé. Quand une image le remplace, la vidéo s'arrête : pause, ou, pour le lecteur de l'ONF, qui ne se pilote pas de l'extérieur, rechargement sans lecture automatique; elle reprend quand on revient à elle par le fil.
 
 Vidéos insérées : le lecteur de l'ONF garde son titre et ses commandes; la source en filigrane et le plein écran de la vidéo prennent une bande sous le lecteur. La vidéo d'ouverture démarre avec le son si le navigateur le permet; sinon, sans le son, et « Activer le son » (haut-parleur barré, à gauche de la pause) ou un toucher sur la vidéo le rend. Sans un geste de la personne, Chrome peut refuser le son ([politique de lecture automatique](https://developer.chrome.com/blog/autoplay)); au mur, un navigateur géré peut l'autoriser pour le site (par exemple, la stratégie [AutoplayAllowlist](https://learn.microsoft.com/en-ie/deployedge/microsoft-edge-browser-policies/autoplayallowlist) de Microsoft Edge).
 
@@ -59,6 +61,7 @@ Paramètres d'adresse :
 | `?eviter=3-4` | Aucun contenu important sur les colonnes 3 et 4, rangées 1 et 2 |
 | `?scenario=2` | Ouverture directe du scénario 1, 2 ou 3 |
 | `?ouverture=0` | Ouverture sans la vidéo d'ouverture |
+| `?inactivite=180` | Délai avant le retour à l'accueil, en secondes (180 par défaut) |
 | `?parcours=1` | Enregistrement du parcours de l'appareil |
 | `?equipe=2` | Nom de l'équipe ou de l'appareil, inscrit dans le parcours |
 | `?notices=1` | Vérification de toutes les notices |
@@ -94,7 +97,7 @@ Les notices sont lues dans les manifestes IIIF (API Présentation 2.x) des Colle
 index.html          page du mur et de l'écran 16:9
 trois-ecrans.html   trois pages 16:9 côte à côte
 css/mur.css         grille des écrans, zones et états
-js/                 états, rangée de commandes, pile de cartes, notices IIIF, vidéo, photo 360, carte interactive, tableau blanc, édition, parcours
+js/                 états, objet au centre et fil, notices IIIF, vidéo, photo 360, carte interactive, tableau blanc, édition, parcours
 lib/                OpenSeadragon, model-viewer et leurs licences
 donnees/            objets, scénarios et carte interactive
 medias/             pistes WebVTT de test, photos de l'objet de départ du scénario 2, images de l'accueil

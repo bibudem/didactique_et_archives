@@ -934,3 +934,77 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
   font-family: "Noto Sans Canadian Aboriginal", "Euphemia UCAS", Euphemia, sans-serif; opacity: 0; transition: opacity 1.2s ease; }
 #ouverture-iu[hidden] { display: none; }
 #ouverture-titre.iu, #ouverture-titre.iu #ouverture-iu { opacity: 1; }
+
+/* ---------- Option A, « un objet à la fois » (10 décembre 2026; js/etat.js, js/pile.js) ----------
+   À gauche, le titre et la question; au centre, un seul objet : l'objet de départ (vidéo ou photo 360), puis l'image
+   choisie; à droite, la notice de l'image au centre (au départ : les consignes de la fiche, s'il y en a); au bas, le fil
+   des images vues. Plus de X, de flèches, de cartes étalées ni de constellation. */
+#scene.un-objet :is(#btn-precedente, #btn-suivante, #rangee, #ligne-temps) { display: none !important; }
+#fil { display: none; }
+#scene.un-objet #fil { display: flex; align-items: center; gap: var(--fil-ecart); min-width: 0; }
+.fil-vignette { position: relative; flex: none; width: var(--fil); height: var(--fil); padding: 0; border-radius: 50%; overflow: hidden; cursor: pointer;
+  border: var(--fil-bord) solid rgba(255, 255, 255, 0.35); background: var(--fond-bouton); opacity: 0.7; touch-action: manipulation; transition: transform 0.2s, opacity 0.2s; }
+.fil-vignette img { display: none; }
+.fil-vignette.avec-vignette img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.fil-vignette.courante { opacity: 1; border-color: #fff; transform: scale(1.18); }   /* l'image au centre : plus grande, cerclée de blanc */
+.fil-vignette:focus-visible { outline: 3px solid var(--lien); outline-offset: 3px; }
+.fil-type { position: absolute; right: 8%; bottom: 8%; width: 36%; height: 36%; border-radius: 50%; background: rgba(0, 0, 0, 0.72); display: grid; place-items: center; pointer-events: none; }
+.fil-type svg { width: 62%; height: 62%; fill: #fff; }
+.fil-type svg.trait { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.fil-suite { flex: none; }
+#scene.un-objet #carre-gauche { display: grid; }
+#scene.un-objet.au-depart #pile { visibility: hidden; }
+#scene.un-objet:not(.au-depart):not(.video-plein) #video-bloc { visibility: hidden; }   /* une image au centre : l'objet de départ attend dans le fil */
+#scene.un-objet .entree-tour img { object-position: 50% 50%; }
+#scene.un-objet.au-depart .entree-tour:not(.tourne) .detail.vue-active { display: block; }
+#scene.un-objet.au-depart .entree-tour:not(.montre):not(.tourne) .main-toucher { opacity: 1; visibility: visible; }
+/* à droite, au départ : les consignes de la fiche (le titre et la question sont à gauche) */
+#consigne { display: none; }
+#scene.un-objet[data-objet="non"] #question { display: flex; flex-direction: column; justify-content: flex-start; align-self: stretch; justify-self: stretch;
+  width: auto; height: auto; margin: 0; background: var(--fondu); }   /* toute la zone, avec le fond de la notice (le carré du titre n'y est plus) */
+#scene.e169.un-objet[data-objet="non"] #question { grid-area: 1 / 1 / 2 / 2; padding: 16px 20px; }
+#scene.un-objet:not(.e169)[data-objet="non"] #question { grid-area: 1 / 1 / 3 / 3; padding: 140px 200px; }
+#scene.un-objet #question :is(#theme, #question-scenario) { display: none; }
+#scene.un-objet #consigne { display: block; margin: 0; font-size: var(--taille-sous-titre); line-height: 1.4; color: var(--texte); }
+/* 16:9 : 440 px à gauche, 928 × 928 px au centre, 520 px à droite; le fil sur une bande de 120 px */
+#scene.e169.un-objet { --fil: 72px; --fil-ecart: 20px; --fil-bord: 3px; }
+/* tableau blanc (état C) : la bande du bas reprend sa hauteur, pour les consignes */
+#scene.e169.un-objet:not([data-etat="C"]) { grid-template-rows: 960px 120px; }
+#scene.e169.un-objet:not([data-etat="C"]) #visualisation { grid-template-rows: 960px; }
+#scene.e169.un-objet:not([data-etat="C"]) #bas { grid-template-columns: 1920px; grid-template-rows: 120px; }
+#scene.e169.un-objet #carre-gauche { left: 0; top: 0; width: 440px; height: 100%; padding: 0 32px 24px; }
+#scene.e169.un-objet #carre-gauche .titre { margin: 0 -32px; padding: 0.45em 32px; }
+#scene.e169.un-objet #pile { left: 456px; right: 16px; top: 16px; bottom: 16px; }
+#scene.e169.un-objet:not(.video-plein) #bas #video-bloc { grid-area: auto; left: 456px; bottom: calc(100% + 16px); width: 928px; height: 928px; z-index: 3; box-shadow: none; transition: none; }
+#scene.e169.un-objet.video-plein #bas #video-bloc { grid-area: auto; left: 0; bottom: 0; width: 1920px; height: 1080px; }
+#scene.e169.un-objet #bas #video-commandes { grid-area: 1 / 1 / 2 / -1; margin-left: 0; flex-direction: row; align-items: center; justify-content: center; padding: 0 24px 0 72px; }   /* plus fort que les règles de l'entrée (data-entree) */
+/* mur : colonnes 1 et 2 à gauche, 3 à 6 au centre, 7 à 9 à droite (rangées 1 et 2); le fil dans la rangée du bas */
+#scene.un-objet:not(.e169) { --fil: 360px; --fil-ecart: 80px; --fil-bord: 8px; }
+#scene.un-objet:not(.e169) #carre-gauche { left: 0; top: 0; width: 2560px; height: 1440px; padding: 0 160px 96px; }
+#scene.un-objet:not(.e169) #carre-gauche .titre { margin: 0 -160px; padding: 0.45em 160px; }
+#scene.un-objet:not(.e169) #pile { left: calc(2560px + var(--marge)); right: var(--marge); top: var(--marge); bottom: var(--marge); }
+#scene.un-objet:not(.e169):not(.video-plein) #bas #video-bloc { grid-area: auto; left: calc(2560px + var(--marge)); bottom: calc(100% + var(--marge));
+  width: calc(5120px - 2 * var(--marge)); height: calc(1440px - 2 * var(--marge)); z-index: 3; box-shadow: none; transition: none; }
+#scene.un-objet:not(.e169) #bas #video-commandes { grid-area: 1 / 1 / 2 / 10; margin-left: 0; justify-content: center; padding: 0 160px 0 400px; }
+
+/* Accueil, option A « trois portes » (js/etat.js) : une invitation, puis trois grandes images, chacune nommée par sa question */
+#accueil { grid-template-rows: auto minmax(0, 1fr); }
+#accueil .invitation { grid-column: 1 / -1; margin: 0; padding: calc(var(--t) * 2) 0 0 240px; font-size: var(--taille-sous-titre); font-weight: 600; color: var(--discret); }
+.e169 #accueil .invitation { padding: 24px 0 0; }
+.carte.porte .infos { height: auto; overflow: visible; }
+.carte .question-porte { display: block; -webkit-line-clamp: unset; overflow: visible; font-size: var(--taille-sous-titre); line-height: 1.3; cursor: pointer; }
+
+/* Retour à l'accueil après inactivité (js/etat.js) : l'avertissement, au centre de la fenêtre; un toucher l'annule */
+#avertissement { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 100; display: flex; flex-direction: column; align-items: center; gap: 16px;
+  padding: 28px 40px; background: rgba(15, 15, 15, 0.94); color: #f1f1f1; border-radius: 16px; box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6);
+  font: 600 22px/1.3 "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif; }
+#avertissement[hidden] { display: none; }
+#avertissement p { margin: 0; }
+#avertissement .bouton { font-size: 20px; min-height: 48px; padding: 0.35em 1.4em; }
+
+/* Scénario 3, option A « même cadre » : la boîte du titre et de la question, en haut à gauche, par-dessus la carte d'Anne */
+#scene[data-base="B"][data-entree="carte-interactive"] #carre-gauche { display: grid; z-index: 8; height: auto; }
+#scene.e169[data-entree="carte-interactive"] #carre-gauche { width: 440px; padding: 0 32px 20px; }
+#scene.e169[data-entree="carte-interactive"] #carre-gauche .titre { margin: 0 -32px; padding: 0.45em 32px; }
+#scene:not(.e169)[data-entree="carte-interactive"] #carre-gauche { width: 2560px; padding: 0 160px 60px; }
+#scene:not(.e169)[data-entree="carte-interactive"] #carre-gauche .titre { margin: 0 -160px; padding: 0.45em 160px; }

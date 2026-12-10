@@ -24,7 +24,7 @@ Le haut du panneau d'édition a deux commandes : **Annuler** et **Tester le parc
 
 ### Scénario
 
-À l'accueil, cliquer sur la carte d'un scénario pour afficher son parcours dans le panneau d'édition. En mode édition, la page s'ouvre sur l'accueil, sans la vidéo d'ouverture, et la vidéo conserve sa taille à l'ouverture du scénario. La pile reste visible.
+À l'accueil, cliquer sur la carte d'un scénario pour afficher son parcours dans le panneau d'édition. En mode édition, la page s'ouvre sur l'accueil, sans la vidéo d'ouverture. À l'ouverture d'un scénario, l'image de départ est déjà au centre; la première vignette du fil, au bas, ramène à l'objet de départ et à ses zones (10 décembre 2026, option A).
 
 ### Images du scénario
 

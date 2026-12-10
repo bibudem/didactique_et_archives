@@ -116,6 +116,7 @@
     E.niveau = '1';
     boiteAGauche(false);   // le titre seul, à droite, jusqu'à ce que l'entrée prenne sa taille
     fermerObjet();
+    scene.classList.remove('un-objet', 'au-depart');
     E.base = 'B';
     if (E.vue !== 'C') E.vue = 'B';
     appliquer();
@@ -126,6 +127,7 @@
     $('carre-gauche').querySelector('.titre').textContent = insecables(s.titre);
     $('carre-gauche').querySelector('.question').textContent = s.question || '';
     $('question-scenario').textContent = s.question || '';   // dans le carré, sous le titre (soir du 12 novembre 2026); \n : saut de ligne (css/mur.css)
+    $('consigne').textContent = s.consignes || '';   // option A : à droite, au départ, les consignes de la fiche (s'il y en a)
     ajusterCarre();
     fermerCarteInteractive();
     if (s.entree && s.entree.type === 'carte-interactive') {   // carte interactive (scénario 3) : seule, sur toute la page
@@ -136,12 +138,15 @@
       ouvrirCarteInteractive(s.entree.page);
       E.videoScenario = false;
       boiteAGauche(true);
+      relancerInactivite();
       document.dispatchEvent(new CustomEvent('mur:scenario'));
       return;
     }
-    /* Logique commune : en haut à gauche, le parcours est une pile de cartes (js/pile.js); toucher un élément d'une
-       carte, ou un point du modèle 3D de l'entrée, pose une autre carte par-dessus. En bas : la vidéo ou l'entrée,
-       et la ligne du temps, qui suit le fil des choix. */
+    /* Option A, « un objet à la fois » (10 décembre 2026) : à gauche, le titre et la question; au centre, un seul objet,
+       d'abord l'objet de départ (vidéo ou photo 360), puis l'image choisie (js/pile.js); à droite, la notice de l'image
+       au centre; au bas, le fil des images vues. Plus de X, de flèches ni de constellation; la vidéo et la photo 360
+       suivent les mêmes règles. */
+    scene.classList.add('un-objet');
     const ent = s.entree && E.objets.get(s.entree.objet);
     const parcours = s.parcours || null;
     let vide = parcours ? '' : 'Parcours à venir.';
@@ -168,20 +173,22 @@
       const nom = !s.entree ? 'Vidéo' : s.entree.type === 'modele3d' ? 'Modèle 3D' : s.entree.type === 'photo360' ? 'Photo 360' : 'Photographie';
       // libellé : le nom de la vidéo (titre_video)
       // la vidéo du scénario joue en boucle : elle continue de jouer, réduite (soir du 12 novembre 2026)
-      Mur.video.charger({ libelle: s.titre_video || nom, src: adresse(s.video), secours: secours(s.video), repeter: true, sousTitres: s.textes.sousTitres,
-                          credit: s.credit, creditCourt: s.credit_court, absente: nom + ' du scénario : à venir' });
-      if (E.vue === 'B' && s.video) {
-        Mur.video.lecture();   // la vidéo du scénario démarre aussitôt
-        agrandirVideo();       // en grand, par-dessus le reste, jusqu'au premier choix (comme l'objet de départ)
-      }
+      E.sourceVideo = { libelle: s.titre_video || nom, src: adresse(s.video), secours: secours(s.video), repeter: true, sousTitres: s.textes.sousTitres,
+                        credit: s.credit, creditCourt: s.credit_court, absente: nom + ' du scénario : à venir' };
+      Mur.video.charger(E.sourceVideo);
+      if (E.vue === 'B' && s.video) Mur.video.lecture();   // la vidéo du scénario démarre aussitôt, au centre
     }
-    E.videoScenario = !ent && E.vue === 'B' && !!s.video;   // vidéo de départ : touchée, réduite, elle revient en grand
-    Mur.pile.charger({ objets: E.objets, titre: s.titre, parcours, vide, main: true });
-    /* Objet de départ (9 décembre 2026; les scénarios 1 et 2 agissent de la même façon) : en grand, par-dessus le reste,
-       avec le titre et la question du scénario à droite; le X de la rangée le ferme, et la pile prend la place */
-    if (ent && !scene.classList.contains('edition')) agrandirEntree();
-    // sans vidéo ni objet agrandis (vidéo à venir, mode édition, tableau blanc ouvert) : la boîte passe aussitôt à gauche
-    if (!scene.classList.contains('video-grande') && !scene.classList.contains('entree-grande')) boiteAGauche(true);
+    E.videoScenario = false;   // option A : la vidéo de départ est au centre; elle n'a plus à revenir en grand
+    // objet de départ, au début du fil : sa vignette (l'objet, sinon l'image du scénario à l'accueil) et le pictogramme de son type
+    const typeDepart = ent ? s.entree.type : 'video';
+    const objetDepart = ent || s.video
+      ? { id: ent ? ent.id : 'video', titre: ent ? (s.titre_entree || ent.titre_court || ent.titre) : (s.titre_video || 'Vidéo'),
+          vignette: ent ? ent.id : sc.image, src: !ent && sc.image && !/^\d+(\.\d+)*\/\d+$/.test(sc.image) ? adresse(sc.image) : null,
+          zones: !!ent && (s.points || []).some(p => p.objet), icone: iconeEntree(typeDepart), type: typeDepart }
+      : null;
+    Mur.pile.charger({ objets: E.objets, titre: s.titre, parcours, vide, main: true, objetDepart });
+    boiteAGauche(true);   // option A : le titre et la question, toujours à gauche
+    relancerInactivite();
     majRangee();
     document.dispatchEvent(new CustomEvent('mur:scenario'));   // mode édition (js/edition.js)
   }
@@ -212,7 +219,10 @@
     const sec = $('carte-interactive');
     const cadre = sec.querySelector('iframe');
     // commandes de la carte regroupées en bas à gauche, à droite du menu du coin, et légende par thème (js/carte-interactive.js)
-    cadre.addEventListener('load', () => { if (Mur.carteInteractive) Mur.carteInteractive.habiller(cadre, $('coin')); }, { once: true });
+    cadre.addEventListener('load', () => {
+      if (Mur.carteInteractive) Mur.carteInteractive.habiller(cadre, $('coin'));
+      try { cadre.contentWindow.document.addEventListener('pointerdown', () => { if (E.base === 'B') relancerInactivite(); }, true); } catch (e) { /* autre site */ }
+    }, { once: true });
     cadre.src = page;
     sec.hidden = false;
   }
@@ -240,6 +250,76 @@
     reduireEntree();
     reduireVideo();
     majRangee();
+  }
+
+  /* Option A (10 décembre 2026) : l'objet de départ revient au centre (fil, ou début du scénario), ou le quitte pour une
+     image. Au départ, aucune notice (la notice suit la première image choisie, 9 décembre 2026) : à droite, les consignes
+     de la fiche, s'il y en a. En quittant la vidéo, elle s'arrête : pause; le lecteur de l'ONF ne se pilote pas de
+     l'extérieur, il est rechargé (sans lecture automatique). En revenant, la vidéo de la page reprend. */
+  function auDepart(oui) {
+    const avant = scene.classList.contains('au-depart');
+    scene.classList.toggle('au-depart', oui);
+    if (oui) {
+      fermerObjet();
+      if (!avant) reprendreVideo();
+    } else if (avant) arreterVideo();
+  }
+  function arreterVideo() {
+    const v = Mur.video.element;
+    if (!v || !E.sourceVideo) return;
+    if (v.integre) Mur.video.charger(E.sourceVideo);
+    else Mur.video.pause();
+  }
+  function reprendreVideo() {
+    const v = Mur.video.element;
+    if (v && !v.integre && E.sourceVideo && E.vue === 'B') Mur.video.lecture();
+  }
+
+  /* Pictogramme du type d'entrée (le même sur la porte de l'accueil et au début du fil) : lecture pour une vidéo; cube en
+     perspective pour un modèle 3D; cadre avec montagnes et soleil pour une image; flèche qui tourne pour une photo 360;
+     carte pliée pour la carte interactive (dessinés pour le projet) */
+  function iconeEntree(type) {
+    if (type === 'carte-interactive') return '<svg viewBox="0 0 24 24" focusable="false"><path d="M3 6.2 8.6 4l6.8 2.4L21 4.2v13.6L15.4 20l-6.8-2.4L3 19.8Z" opacity=".55"/><path d="M8.6 4v13.6l6.8 2.4V6.4Z"/></svg>';
+    if (type === 'photo360') return '<svg viewBox="0 0 24 24" focusable="false" class="trait"><path d="M3.5 12.5c0 2.5 3.8 4.5 8.5 4.5s8.5-2 8.5-4.5"/><path d="m17.6 19.3 3-2.3-3.4-1.6"/><path d="M12 4v8M9 6.5l3-2.5 3 2.5" opacity=".7"/></svg>';
+    if (type === 'modele3d') return '<svg viewBox="0 0 24 24" focusable="false"><path d="M12 3.2 19.6 7.6 12 12 4.4 7.6Z"/><path d="M4.4 8.7 11.4 12.8V20.9L4.4 16.8Z" opacity=".72"/><path d="M19.6 8.7 12.6 12.8V20.9L19.6 16.8Z" opacity=".46"/></svg>';
+    if (type === 'image') return '<svg viewBox="0 0 24 24" focusable="false"><path fill-rule="evenodd" d="M3 5h18v14H3ZM5 7v10h14V7Z"/><path d="M6.5 15.5 10 11l3 3.6 2-2.1 2.5 3Z"/><circle cx="15.3" cy="9.7" r="1.5"/></svg>';
+    return '<svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z"/></svg>';
+  }
+
+  /* Retour à l'accueil après inactivité (10 décembre 2026, interface commune) : dans un scénario, après INACTIVITE secondes
+     sans toucher, un avertissement de AVERTIR secondes, qu'un toucher annule, puis l'accueil. Durées à valider sur place
+     (?inactivite=180, en secondes). Pas pendant la vidéo de départ (on la regarde sans toucher), le tableau blanc, le plein
+     écran, l'ouverture ni le mode édition. Un toucher dans un lecteur ou dans la carte (cadres) compte aussi. */
+  const INACTIVITE = nombre('inactivite', 180, 15, 3600), AVERTIR = 10;
+  const I = { minuterie: null, compte: null, reste: 0 };
+  function inactiviteSuspendue() {
+    return E.base !== 'B' || E.vue !== 'B' || scene.classList.contains('edition') || scene.classList.contains('video-plein')
+      || (Mur.ouverture && Mur.ouverture.active) || (scene.classList.contains('au-depart') && !E.entree && !!E.sourceVideo && !!E.sourceVideo.src);
+  }
+  function relancerInactivite() {
+    clearTimeout(I.minuterie);
+    if (I.compte) annulerAvertissement();
+    I.minuterie = setTimeout(avertir, INACTIVITE * 1000);
+  }
+  function avertir() {
+    if (inactiviteSuspendue()) { relancerInactivite(); return; }
+    const a = $('avertissement');
+    I.reste = AVERTIR;
+    $('avertissement-texte').textContent = 'Retour à l\'accueil dans ' + I.reste + ' secondes';
+    a.hidden = false;
+    noter('avertissement d\'inactivité');
+    I.compte = setInterval(() => {
+      I.reste--;
+      if (I.reste > 0) { $('avertissement-texte').textContent = 'Retour à l\'accueil dans ' + I.reste + (I.reste > 1 ? ' secondes' : ' seconde'); return; }
+      annulerAvertissement();
+      noter('retour à l\'accueil après inactivité');
+      allerAccueil();
+    }, 1000);
+  }
+  function annulerAvertissement() {
+    clearInterval(I.compte);
+    I.compte = null;
+    $('avertissement').hidden = true;
   }
 
   function agrandirVideo() {
@@ -292,6 +372,10 @@
     fermerCarteInteractive();
     sansEntree();
     Mur.pile.vider();
+    scene.classList.remove('un-objet', 'au-depart');
+    E.sourceVideo = null;
+    clearTimeout(I.minuterie);
+    annulerAvertissement();
     E.scenario = null;
     $('theme').textContent = '«\u00a0' + E.scenarios.theme + '\u00a0»';
     E.base = 'A';
@@ -688,22 +772,23 @@
   // ---------- Zones « Parcours thématique » (état A) et « Vidéo/Tableau blanc » ----------
   /* Cartes de scénario, comme des vignettes de vidéos : image, bouton de lecture et durée, puis titre et
      métadonnées. Toucher la vignette choisit le scénario et lance sa vidéo. */
+  /* Accueil, option A « trois portes » (10 décembre 2026) : trois grandes images, chacune nommée par la question de son
+     scénario, en gros, avec le pictogramme de son type d'entrée (le même qu'au début du fil); ni « Scénario N » (repère
+     interne), ni titre, ni crédit (il est dans la notice). Une seule invitation, au-dessus. Toucher une porte ouvre le
+     scénario. */
   function construireAccueil() {
     const acc = $('accueil');
     acc.textContent = '';
+    acc.appendChild(element('p', 'invitation', 'Choisis une question'));
     for (const sc of E.scenarios.scenarios) {
-      const carte = element('article', 'carte');
-      const titre = sc.titre || sc.entree || ('Scénario ' + sc.numero);
+      const carte = element('article', 'carte porte');
       const jouable = !!sc.donnees;
+      const question = (jouable && sc.donnees.question) || sc.titre || sc.entree || ('Scénario ' + sc.numero);
       const v = element(jouable ? 'button' : 'div', 'vignette-video' + (jouable ? '' : ' a-decrire'));
-      const typeEntree = jouable && sc.donnees.entree ? sc.donnees.entree.type : null;
-      const modele3d = typeEntree === 'modele3d';
-      const imageSeule = typeEntree === 'image';   // entrée par une image : icône d'image
-      const carteEntree = typeEntree === 'carte-interactive';   // entrée par la carte interactive : icône de carte pliée
-      const tour = typeEntree === 'photo360';   // entrée par une photo 360 : flèche qui tourne autour
+      const typeEntree = jouable ? (sc.donnees.entree ? sc.donnees.entree.type : 'video') : null;
       if (jouable) {
         v.type = 'button';
-        v.setAttribute('aria-label', (modele3d || imageSeule || carteEntree || tour ? 'Ouvrir le scénario ' : 'Lire le scénario ') + sc.numero + ' : ' + titre);
+        v.setAttribute('aria-label', 'Ouvrir : ' + question);
         v.addEventListener('click', () => choisirScenario(sc));
       }
       // image : lien permanent d'un objet (image IIIF de l'EDSR) ou fichier du dépôt (medias/…)
@@ -718,32 +803,17 @@
       }
       v.appendChild(image);
       if (jouable) {
-        /* icône : lecture pour une vidéo; cube en perspective pour un modèle 3D; cadre avec montagnes et soleil pour une image
-           (cube et image dessinés pour le projet) */
-        const lecture = element('span', 'lecture');
+        const lecture = element('span', 'lecture' + (typeEntree === 'video' ? '' : ' modele'));
         lecture.setAttribute('aria-hidden', 'true');
-        lecture.innerHTML = carteEntree
-          ? '<svg viewBox="0 0 24 24" focusable="false"><path d="M3 6.2 8.6 4l6.8 2.4L21 4.2v13.6L15.4 20l-6.8-2.4L3 19.8Z" opacity=".55"/><path d="M8.6 4v13.6l6.8 2.4V6.4Z"/></svg>'
-          : tour
-          ? '<svg viewBox="0 0 24 24" focusable="false" class="trait"><path d="M3.5 12.5c0 2.5 3.8 4.5 8.5 4.5s8.5-2 8.5-4.5"/><path d="m17.6 19.3 3-2.3-3.4-1.6"/><path d="M12 4v8M9 6.5l3-2.5 3 2.5" opacity=".7"/></svg>'
-          : modele3d
-          ? '<svg viewBox="0 0 24 24" focusable="false"><path d="M12 3.2 19.6 7.6 12 12 4.4 7.6Z"/><path d="M4.4 8.7 11.4 12.8V20.9L4.4 16.8Z" opacity=".72"/><path d="M19.6 8.7 12.6 12.8V20.9L19.6 16.8Z" opacity=".46"/></svg>'
-          : imageSeule
-            ? '<svg viewBox="0 0 24 24" focusable="false"><path fill-rule="evenodd" d="M3 5h18v14H3ZM5 7v10h14V7Z"/><path d="M6.5 15.5 10 11l3 3.6 2-2.1 2.5 3Z"/><circle cx="15.3" cy="9.7" r="1.5"/></svg>'
-            : '<svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z"/></svg>';
-        if (imageSeule) lecture.classList.add('modele');
-        if (modele3d || carteEntree || tour) lecture.classList.add('modele');
-        v.append(lecture);   // l'icône dit le type d'entrée (lecture, cube, image) : pas de mention en bas à droite
+        lecture.innerHTML = iconeEntree(typeEntree);
+        v.append(lecture);   // le pictogramme dit le type d'entrée
       }
       carte.appendChild(v);
       const infos = element('div', 'infos');
-      infos.appendChild(element('p', 'numero', 'Scénario ' + sc.numero));   // sous l'image, au-dessus du titre
-      infos.appendChild(element('h2', null, insecables(titre)));
+      const h = element('h2', 'question-porte', question);
+      if (jouable) h.addEventListener('click', () => choisirScenario(sc));   // la question se touche aussi
+      infos.appendChild(h);
       if (!jouable) infos.appendChild(element('p', 'meta', 'À décrire'));
-      if (sc.description) infos.appendChild(element('p', 'description', sc.description));
-      // citation très courte sous l'image; la référence complète s'affiche au parcours (sous la vidéo ou l'entrée)
-      const court = sc.credit_court || sc.credit;
-      if (court) { const c = element('p', 'credit'); c.innerHTML = reference(court); infos.appendChild(c); }
       carte.appendChild(infos);
       acc.appendChild(carte);
     }
@@ -820,12 +890,13 @@
 
     Mur.pile.init({
       elements: { pile: $('pile'), vide: $('pile-vide'), precedente: $('btn-precedente'), suivante: $('btn-suivante'),
-                  ligne: $('ligne-temps'), progression: $('ligne-progression'), pastilles: $('pastilles') },
+                  ligne: $('ligne-temps'), progression: $('ligne-progression'), pastilles: $('pastilles'), fil: $('fil') },
       adresse,
       // carte du dessus changée : la notice ouverte suit la carte
       // carte du dessus changée : sa notice s'ouvre (9 décembre 2026; auparavant, seulement si une notice était déjà ouverte)
       rappels: { notice: ouvrirObjet, agrandir: agrandirCarte, accueil: allerAccueil, scenario: revenirAuScenario,
                  choix: () => { reduireEntree(); reduireVideo(); },   // une zone est choisie : l'objet ou la vidéo de départ reprend sa taille
+                 depart: auDepart,   // option A : l'objet de départ revient au centre, ou le quitte
                  /* carte du dessus : sa notice s'ouvre d'elle-même, mais pas celle de la carte de départ (9 décembre 2026 : on
                     la croyait celle de la vidéo); elle s'ouvre quand on touche l'image ou qu'on choisit une première zone */
                  carte: id => {
@@ -866,6 +937,10 @@
     // vidéo de départ touchée (toucherVideo) : lecteur de la page (vidéo, voile de YouTube) ou lecteur de l'ONF (autre site)
     $('video-bloc').addEventListener('pointerdown', () => toucherVideo());
     $('btn-fermer-objet').addEventListener('click', () => { fermerObjetDepart(); noter('objet de départ fermé'); });
+    // inactivité : tout toucher, toute touche, ou un toucher dans un lecteur (la page perd le focus), relance l'attente
+    ['pointerdown', 'keydown', 'wheel'].forEach(t => document.addEventListener(t, () => { if (E.base === 'B') relancerInactivite(); }, { capture: true, passive: true }));
+    window.addEventListener('blur', () => { if (E.base === 'B') relancerInactivite(); });
+    $('btn-rester').addEventListener('click', () => relancerInactivite());
     window.addEventListener('blur', () => setTimeout(() => {
       const f = document.activeElement;
       if (!f || f.tagName !== 'IFRAME' || !$('video-hote').contains(f)) return;
@@ -928,6 +1003,7 @@
                                  // objet réduit, touché sans glisser : il revient en grand, avec ses points; à droite, le titre et
                                  // la question du scénario, comme au départ (la notice de la carte du dessus se ferme)
                                  toucher: () => {
+                                   if (scene.classList.contains('un-objet')) return;   // option A : l'objet de départ est déjà au centre
                                    if (E.base !== 'B' || !E.entree || scene.classList.contains('entree-grande') || scene.classList.contains('edition')) return;
                                    fermerObjet();
                                    agrandirEntree();

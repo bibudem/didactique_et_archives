@@ -1,16 +1,14 @@
-/* pile.js — zone « Parcours thématique » d'un scénario : une pile de cartes, et le fil des choix dans la zone du bas.
-   - Chaque carte montre une image, la plus grande possible dans la zone, avec 1 à 3 éléments à toucher (« zones »).
-   - Toucher un élément pose par-dessus une autre carte, liée à cet élément : la personne suit ainsi le scénario.
-   - Les flèches, dans la rangée du bas (9 décembre 2026; auparavant, de part et d'autre de la carte), reviennent aux cartes
-     précédentes et repartent vers les suivantes.
-   - Jusqu'à cinq cartes précédentes s'étalent en désordre autour de la carte du dessus; en toucher une la ramène dessus.
-   - La notice de la carte du dessus s'ouvre dans la zone de droite (js/etat.js). « Éléments », dans la rangée du bas,
-     affiche les points numérotés de l'image et, dans la rangée, un bouton par point, avec le même numéro et le libellé
-     (js/etat.js). Toucher l'image les affiche aussi, pendant 7 secondes; avant, rien n'est affiché sur l'image.
-   - Une image ne revient jamais dans le fil des choix : un élément qui mène à une image déjà dans le fil n'est pas
-     affiché; un point de l'entrée qui y mène ramène à sa carte.
-   - Ligne du temps (zone du bas) : le fil des choix. Une pastille par carte, espacées également; la ligne ne se
-     développe qu'au premier choix; toucher une pastille ramène à sa carte.
+/* pile.js — zone « Parcours thématique » d'un scénario : l'image au centre, et le fil des images vues, au bas.
+   Option A, « un objet à la fois » (10 décembre 2026) :
+   - au centre, un seul objet : l'objet de départ (vidéo ou photo 360, js/etat.js et js/entree.js), puis l'image choisie,
+     la plus grande possible dans la zone;
+   - chaque image a de 1 à 3 zones; aucune marque au repos (la main invite à toucher); toucher une zone ouvre la vignette
+     de l'image où elle mène; toucher la vignette pose cette image au centre;
+   - au bas, le fil : une vignette par image vue, la courante en surbrillance; toucher une vignette y revient; un nouveau
+     choix remplace les images qui suivaient. Plus de cartes étalées, de flèches ni de constellation;
+   - la notice de l'image au centre s'ouvre dans la zone de droite (js/etat.js);
+   - une image ne revient jamais dans le fil : une zone qui mène à une image déjà dans le fil n'est pas affichée; une
+     zone de l'objet de départ qui y mène ramène à elle.
    Données : « parcours » de donnees/scenario-N.json :
      { "depart": <id d'objet> | null, "cartes": { <id>: [ { "x": 0–1, "y": 0–1, "libelle": "…", "vers": <id> } ] } }
    x et y : position de l'élément, en fraction de la largeur et de la hauteur de l'image. */
@@ -48,7 +46,11 @@
     return o ? (o.titre_court || o.titre || id) : id;
   }
 
-  /* o : { objets (Map), titre (du scénario), parcours, vide (texte quand la pile est vide) } */
+  /* o : { objets (Map), titre (du scénario), parcours, vide (texte quand la pile est vide),
+           objetDepart : { id, titre, vignette (lien permanent ou fichier), type, zones (l'objet a des zones) } (option A) }
+     Option A, « un objet à la fois » (10 décembre 2026) : un seul objet au centre. Avec un objet de départ (vidéo ou photo
+     360), le parcours commence sur lui (indice -1); son fil commence par sa vignette. Sans zones (vidéo), « Suite » pose
+     l'image de départ du parcours. En mode édition, l'image de départ est posée d'emblée, comme avant. */
   function charger(o) {
     P.objets = o.objets;
     P.vus = new Set();   // cartes déjà touchées : leurs éléments restent affichés
@@ -56,18 +58,22 @@
     P.cartes = (o.parcours && o.parcours.cartes) || {};
     P.vide = o.vide || '';
     P.main = o.main !== false;   // main sur l'image du dessus
+    P.objetDepart = o.objetDepart || null;
     P.hist = [];
     P.i = -1;
     tirerDisposition();   // nouveau parcours : nouvelle disposition de la pile en désordre
     const depart = o.parcours && o.parcours.depart;
-    if (depart && P.objets.has(depart)) { P.hist.push({ id: depart, libelle: null }); P.i = 0; }
+    P.suite = depart && P.objets.has(depart) ? depart : null;
+    if (P.suite && (!P.objetDepart || P.edition)) { P.hist.push({ id: depart, libelle: null }); P.i = 0; }
     rendre(true);
   }
 
   function vider() {
     P.hist = []; P.i = -1; P.titre = ''; P.jeton++;
+    P.objetDepart = null; P.suite = null;
     P.el.pile.textContent = '';
     P.el.pastilles.textContent = '';
+    if (P.el.fil) P.el.fil.textContent = '';
     P.el.progression.style.width = '0';
     P.el.precedente.hidden = P.el.suivante.hidden = true;
     P.el.vide.hidden = true;
@@ -94,10 +100,12 @@
     return (P.cartes[id] || []).filter(z => z.vers && !vus.has(z.vers) && !(P.objets.get(z.vers) || {}).image_edsr).slice(0, 3);
   }
 
+  // k : indice dans le fil; -1 : l'objet de départ (option A)
   function aller(k) {
-    if (k < 0 || k >= P.hist.length || k === P.i) return;
+    if (k < (P.objetDepart ? -1 : 0) || k >= P.hist.length || k === P.i) return;
     P.i = k;
-    noter('carte reprise', { objet: P.hist[k].id, titre: libelle(P.hist[k].id) });
+    if (k < 0) noter('objet de départ repris', { objet: P.objetDepart.id || '', titre: P.objetDepart.titre || '' });
+    else noter('carte reprise', { objet: P.hist[k].id, titre: libelle(P.hist[k].id) });
     rendre(false);
   }
 
@@ -308,8 +316,9 @@
     P.el.vide.hidden = P.hist.length > 0 || !P.vide;   // texte seulement s'il y en a un (« Parcours à venir. »)
     P.el.vide.textContent = P.vide;
     if (P.i >= 0) {
-      // jusqu'à cinq cartes précédentes s'étalent en désordre autour de la carte du dessus; en toucher une la ramène dessus
-      for (let k = Math.max(0, P.i - ETALEES); k <= P.i; k++) {
+      /* option A (10 décembre 2026) : la carte du dessus seule; on revient en arrière par le fil (avant : jusqu'à cinq cartes
+         précédentes s'étalaient en désordre autour de la carte du dessus) */
+      for (let k = P.i; k <= P.i; k++) {
         const c = creerCarte(k, nouvelle && k === P.i && P.i > 0);
         c.dataset.rang = P.i - k;   // 0 : dessus; 1 à 5 : dessous
         if (k !== P.i) {
@@ -323,11 +332,10 @@
         pile.appendChild(c);
       }
     }
-    P.el.precedente.hidden = P.el.suivante.hidden = P.hist.length < 2;
-    P.el.precedente.disabled = P.i <= 0;
-    P.el.suivante.disabled = P.i >= P.hist.length - 1;
+    P.el.precedente.hidden = P.el.suivante.hidden = true;   // option A : plus de flèches; le fil ramène aux images vues
     disposer();
     rendreFil();
+    if (P.rappels.depart) P.rappels.depart(!!P.objetDepart && P.i < 0);   // objet de départ au centre, ou non (js/etat.js)
     if (P.rappels.carte && P.i >= 0) P.rappels.carte(P.hist[P.i].id);
     document.dispatchEvent(new CustomEvent('mur:carte'));   // mode édition : le panneau suit la carte du dessus
   }
@@ -346,8 +354,8 @@
       const legende = c.querySelector('.carte-legende');
       const lh = legende ? legende.offsetHeight : 0;
       const l = Number(c.dataset.l) || 3, h = Number(c.dataset.h) || 2;
-      // flèches dans la rangée du bas (9 décembre 2026) : plus de place à réserver de part et d'autre de la carte
-      const cote = P.el.precedente.closest('#rangee') ? decalage : fleche + decalage;
+      // option A : plus de flèches; rien à réserver de part et d'autre de la carte
+      const cote = P.el.precedente.hidden || P.el.precedente.closest('#rangee') ? decalage : fleche + decalage;
       const maxL = W - 2 * cote, maxH = H - lh - 2 * decalage;
       const s = Math.min(maxL / l, maxH / h) * reduction;
       const cadre = c.querySelector('.carte-image');
@@ -388,7 +396,49 @@
      pour la dernière carte, les choix à venir. La constellation se complète à chaque choix. Mesures en pixels de la page. */
   function position(k) { return 100 * (k + 0.5) / Math.max(CRANS, P.hist.length); }
 
+  /* Fil (option A, 10 décembre 2026; remplace la constellation, qui reste seulement si la page n'a pas de #fil) : au bas,
+     une vignette ronde par image vue, dans l'ordre; l'objet de départ en premier, avec le pictogramme de son type;
+     l'image au centre en surbrillance; toucher une vignette y revient. Les choix à venir n'y paraissent jamais. Au
+     départ d'une vidéo sans zones, « Suite » pose l'image de départ du parcours. */
   function rendreFil() {
+    const f = P.el.fil;
+    if (f) {
+      P.el.pastilles.textContent = '';
+      P.el.progression.style.width = '0';
+      f.textContent = '';
+      const vignetteFil = (k, id, titre, src) => {
+        const b = element('button', 'fil-vignette' + (k === P.i ? ' courante' : ''));
+        b.type = 'button';
+        b.dataset.indice = k;
+        b.setAttribute('aria-label', (k < 0 ? 'Objet de départ : ' : '') + titre);
+        b.title = titre;
+        if (k === P.i) b.setAttribute('aria-current', 'step');
+        if (src) {
+          const img = new Image();
+          img.alt = '';
+          img.onload = () => b.classList.add('avec-vignette');
+          img.src = src;
+          b.appendChild(img);
+        } else poserVignette(b, id);
+        b.addEventListener('click', () => aller(k));
+        f.appendChild(b);
+        return b;
+      };
+      const d = P.objetDepart;
+      if (d) {
+        const b = vignetteFil(-1, d.vignette, d.titre || 'Objet de départ', d.src);
+        if (d.icone) { const s = element('span', 'fil-type'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = d.icone; b.appendChild(s); }
+      }
+      P.hist.forEach((h, k) => vignetteFil(k, h.id, libelle(h.id)));
+      if (d && !d.zones && P.i < 0 && !P.hist.length && P.suite && !P.edition) {
+        const s = element('button', 'bouton fil-suite', 'Suite');
+        s.type = 'button';
+        s.setAttribute('aria-label', 'Suite : ' + libelle(P.suite));
+        s.addEventListener('click', () => choisir(P.suite, 'Suite'));
+        f.appendChild(s);
+      }
+      return;
+    }
     const c = P.el.pastilles;
     c.textContent = '';
     const n = P.hist.length;
@@ -626,6 +676,7 @@
     get indice() { return P.i; },
     get choix() { return P.hist.filter(h => h.libelle).length; },   // cartes posées par un choix (la carte de départ n'en est pas une)
     liens: id => { const k = P.hist.findIndex((h, j) => j <= P.i && h.id === id); return elements(id, k >= 0 ? k : P.i); },
-    get courante() { return P.i >= 0 ? P.hist[P.i].id : null; }
+    get courante() { return P.i >= 0 ? P.hist[P.i].id : null; },
+    get auDepart() { return !!P.objetDepart && P.i < 0; }
   };
 })();
