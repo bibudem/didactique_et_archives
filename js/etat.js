@@ -1095,6 +1095,7 @@
       if (Mur.ouverture && Mur.ouverture.active) { Mur.ouverture.fermer(); return; }
       if (scene.classList.contains('video-plein')) videoPleinEcran(false);
       else if (E.vue === 'D') fermerPlein(); else if (E.vue === 'C') reduireTableau();
+      else if (Mur.pile.ouverte()) Mur.pile.fermer();   // source par-dessus l'objet de départ : retour à l'objet (js/pile.js)
     });
 
     try {

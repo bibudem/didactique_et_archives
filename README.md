@@ -11,7 +11,7 @@ Une personne choisit un scénario, puis construit un parcours en touchant des im
 | Zone | Écrans | Contenu |
 | --- | --- | --- |
 | Titre et question | Colonnes 1 et 2, rangées 1 et 2 (16:9 : 440 px à gauche) | Titre et question du scénario |
-| Objet | Colonnes 3 à 6, rangées 1 et 2 (16:9 : 928 × 928 px au centre) | Un seul objet : l'objet de départ (vidéo ou photo 360), puis l'image choisie |
+| Objet | Colonnes 3 à 6, rangées 1 et 2 (16:9 : 928 × 928 px au centre) | Un seul objet : l'objet de départ (vidéo ou photo 360); l'image choisie s'ouvre par-dessus, l'objet de départ restant visible, assombri |
 | Notice | Colonnes 7 à 9, rangées 1 et 2 (16:9 : 520 px à droite) | Notice de l'image au centre, tirée de l'EDSR; vide au départ |
 | Bas | Colonnes 1 à 9, rangée 3 (16:9 : bande de 120 px) | Menu du coin et ligne des moments, sur son propre fond; tableau blanc |
 
@@ -19,13 +19,13 @@ Une personne choisit un scénario, puis construit un parcours en touchant des im
 | --- | --- | --- |
 | Ouverture | Ouverture de la page | Vidéo d'ouverture; le titre du thème, puis son titre en inuktitut s'il est rempli |
 | Accueil | Fin de la vidéo, « Accueil », ou inactivité | Quatre portes : une image par scénario, son nom court en haut (texte blanc sur un dégradé sombre), sa question en dessous, avec le pictogramme de son type d'entrée; entre « Sédentarisation et rupture » et « Organisation et territoire », la place d'un scénario à venir (image grisée, « À venir » en diagonale, sans lien) |
-| Scénario | Toucher une porte | Vidéo ou objet de départ (photo 360) au centre, puis l'image choisie; au scénario 3, la carte interactive sur toute la page, avec le titre et la question en haut à gauche |
+| Scénario | Toucher une porte | Vidéo ou objet de départ (photo 360) au centre, puis, par-dessus, l'image choisie; au scénario 3, la carte interactive sur toute la page, avec le titre et la question en haut à gauche |
 | Tableau blanc | « Tableau blanc » | Salle Excalidraw, dans une fenêtre à part |
 | Plein écran | Icône de plein écran | Image, modèle 3D ou vidéo au premier plan, avec zoom |
 
 Principes du parcours (option A, « un objet à la fois », 10 décembre 2026) :
 
-- un seul objet au centre : l'objet de départ, puis l'image choisie; son plein écran est au bout de sa légende. Plus de cartes étalées, de flèches, de X ni de constellation;
+- un seul objet au centre : l'objet de départ. Une image choisie s'ouvre par-dessus, sur un voile qui laisse voir l'objet de départ; elle sort de sa vignette, sur la ligne des moments, et y retourne en se refermant. Le X en haut à droite de la carte, un toucher sur le voile, Échap ou sa vignette en surbrillance la referment; la boîte du titre et de la question reste. Son plein écran est au bout de sa légende. Plus de cartes étalées, de flèches ni de constellation;
 - aucun point sur l'image : elle reste intacte (une main animée indique qu'elle se touche). Toucher un détail ouvre, à côté, la vignette ronde de l'image où il mène, avec le nom du détail; toucher la vignette pose cette image au centre. Toucher l'image ailleurs fait apparaître 2 secondes de fins cercles aux détails, pour montrer où toucher. Un seul choix ouvert à la fois. Une zone sans source liée (droits à confirmer, par exemple) n'apparaît pas; en mode édition, la vignette reste sur son endroit;
 - rien en filigrane sur les cartes : la légende donne le titre court, puis le crédit court, en texte discret;
 - la notice de la carte du dessus s'ouvre au premier toucher, puis automatiquement à chaque choix. Elle reprend la notice de l'EDSR au complet, sans bouton : sous le titre, toutes les entrées du manifeste IIIF, dans leur ordre et avec leurs étiquettes (sauf le champ interne `coll_uuid`, le lien permanent et les noms de fichiers de numérisation, « No image » et « Source », sans utilité pour les lecteurs; la vérification des notices, `?notices=1`, le conserve) (« à venir » pour un champ réservé), puis les mots-clés (ceux de `objets.json` et ceux de l'EDSR, sans doublons); pour un objet hors IIIF, les champs de `objets.json`. Aucun texte rédigé pour la maquette. La notice s'aligne sur le haut de l'image de la carte; au mur, elle prend toute sa zone, en plus gros;
@@ -101,7 +101,7 @@ Le film de l'ONF est inséré à titre temporaire : son lecteur ne démarre pas 
 2. remplir la feuille « Horodatage » du gabarit (vidéo `scenario-1`, début, identifiant de l'objet);
 3. lancer `python3 outils/horodatage_vers_webvtt.py <fichier.xlsx> --donnees donnees` : le champ `moments` est remplacé.
 
-La vidéo démarre alors à l'arrivée dans le scénario, chaque vignette apparaît à son temps, ouvrir une source met la vidéo en pause et la réduire la fait repartir (essai du 10 décembre 2026 avec une vidéo d'essai locale).
+La vidéo démarre alors à l'arrivée dans le scénario, chaque vignette apparaît à son temps, ouvrir une source met la vidéo en pause et la fermer la fait repartir (essai du 10 décembre 2026 avec une vidéo d'essai locale).
 
 L'accueil s'ajuste au nombre de portes (trois ou quatre). Avec quatre, en 16:9, quatre colonnes égales; au mur, chaque porte occupe deux colonnes d'écrans à partir de la colonne 1, pour que la question commence au bord gauche d'un écran et ne soit jamais coupée par une jonction; la 9e colonne reste libre. Le scénario à venir prendra la place réservée : remplacer son entrée de `scenarios.json` par celle du scénario.
 

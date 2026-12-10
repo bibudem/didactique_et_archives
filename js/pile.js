@@ -32,6 +32,8 @@
     P.adresse = o.adresse;
     P.el.precedente.addEventListener('click', () => aller(P.i - 1));
     P.el.suivante.addEventListener('click', () => aller(P.i + 1));
+    // source ouverte par-dessus l'objet de départ : toucher le voile, autour de la carte, la referme (css/mur.css)
+    P.el.pile.addEventListener('click', e => { if (e.target === P.el.pile && ouverte()) fermer(); });
     if (window.ResizeObserver) {
       new ResizeObserver(() => { disposer(); }).observe(P.el.pile);
       new ResizeObserver(() => disposerIntitules(P.el.pastilles)).observe(P.el.ligne);
@@ -88,6 +90,7 @@
     if (P.rappels.choix) P.rappels.choix(vers);   // une zone est choisie : l'entrée agrandie reprend sa taille (js/etat.js)
     const deja = P.hist.slice(0, P.i + 1).findIndex(h => h.id === vers);
     if (deja >= 0) { aller(deja); return; }   // image déjà dans le fil : on y revient, sans la reposer une deuxième fois
+    P.animer = P.i < 0;   // depuis l'objet de départ : la carte sort de sa vignette (rendre)
     P.hist = P.hist.slice(0, P.i + 1);   // comme dans un navigateur : un nouveau choix remplace les cartes suivantes
     P.hist.push({ id: vers, libelle: texte || null });
     P.i = P.hist.length - 1;
@@ -128,6 +131,7 @@
   // k : indice dans le fil; -1 : l'objet de départ (option A)
   function aller(k) {
     if (k < (P.objetDepart ? -1 : 0) || k >= P.hist.length || k === P.i) return;
+    P.animer = P.i < 0 && k >= 0;
     P.i = k;
     if (k < 0) noter('objet de départ repris', { objet: P.objetDepart.id || '', titre: P.objetDepart.titre || '' });
     else noter('carte reprise', { objet: P.hist[k].id, titre: libelle(P.hist[k].id) });
@@ -204,19 +208,21 @@
     agrandir.setAttribute('aria-label', 'Affichage plein écran');
     agrandir.title = 'Affichage plein écran';
     agrandir.addEventListener('click', () => P.rappels.agrandir(h.id));
-    // « Réduire » (option A, 10 décembre 2026) : la source retourne en vignette sur la ligne des moments; l'objet de départ revient
-    if (P.objetDepart && !P.edition) {
-      const reduire = element('button', 'icone seule carte-reduire');
-      reduire.type = 'button';
-      reduire.innerHTML = SVG + '<path d="M14 10l6-6M14 10V5M14 10h5M10 14l-6 6M10 14v5M10 14H5"/></svg>';
-      reduire.setAttribute('aria-label', 'Réduire');
-      reduire.title = 'Réduire';
-      reduire.addEventListener('click', () => aller(-1));
-      actions.append(reduire);
-    }
     actions.append(agrandir);
     legende.appendChild(actions);
     carte.append(cadre, legende);
+    /* X de fermeture (proposition A, 10 décembre 2026, à la demande de l'équipe; remplace « Réduire ») : le même X que le
+       plein écran, pictogramme seul, en haut à droite de la carte, là où on attend la sortie d'une superposition (Nielsen
+       Norman Group, « User Control and Freedom »); la source retourne dans sa vignette et l'objet de départ revient */
+    if (P.objetDepart && !P.edition) {
+      const retour = element('button', 'icone seule carte-retour');
+      retour.type = 'button';
+      retour.innerHTML = SVG + '<path d="M6 6 18 18M18 6 6 18"/></svg>';
+      retour.setAttribute('aria-label', 'Fermer : retour à l\'objet de départ');
+      retour.title = 'Fermer';
+      retour.addEventListener('click', e => { e.stopPropagation(); fermer(); });
+      carte.appendChild(retour);
+    }
     // éléments à toucher (zones), sans ceux qui mènent à une image déjà dans le fil
     const zones = elements(h.id, k);
     const suivante = P.hist[k + 1];
@@ -373,6 +379,50 @@
     if (P.rappels.depart) P.rappels.depart(!!P.objetDepart && P.i < 0);   // objet de départ au centre, ou non (js/etat.js)
     if (P.rappels.carte && P.i >= 0) P.rappels.carte(P.hist[P.i].id);
     document.dispatchEvent(new CustomEvent('mur:carte'));   // mode édition : le panneau suit la carte du dessus
+    if (P.animer && P.i >= 0) {
+      const carte = pile.querySelector('.carte-pile[data-rang="0"]'), cible = vignetteDuFil(P.hist[P.i].id);
+      if (carte && cible && !mouvementReduit()) carte.animate(trajet(carte, cible), { duration: 320, easing: 'cubic-bezier(0.2, 0, 0, 1)' });
+    }
+    P.animer = false;
+  }
+
+  /* Source ouverte par-dessus l'objet de départ (proposition A, 10 décembre 2026) : la carte sort de sa vignette, sur la
+     ligne des moments, et y retourne en se refermant (le mouvement montre d'où elle vient et où elle va). Sans mouvement si
+     le système demande de réduire les animations. */
+  function ouverte() { return !!P.objetDepart && !P.edition && P.i >= 0; }
+  function mouvementReduit() { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  function vignetteDuFil(id) {
+    const b = P.el.fil && [...P.el.fil.querySelectorAll('.fil-element')].find(e => e.dataset.objet === id);
+    return b ? b.querySelector('.fil-vignette') : null;
+  }
+  // images clés : de la vignette (centre et taille) à la carte à sa place; la scène peut être mise à l'échelle (mur, portable)
+  function trajet(carte, cible) {
+    const scene = carte.closest('#scene');
+    const k = scene && scene.offsetWidth ? scene.getBoundingClientRect().width / scene.offsetWidth : 1;
+    const a = carte.getBoundingClientRect(), b = cible.getBoundingClientRect();
+    if (!a.width || !b.width) return [{}, {}];
+    const dx = (b.x + b.width / 2 - a.x - a.width / 2) / k, dy = (b.y + b.height / 2 - a.y - a.height / 2) / k;
+    const e = Math.max(0.04, Math.min(b.width / a.width, b.height / a.height));
+    return [{ transform: 'translate(-50%, -50%) translate(' + dx.toFixed(1) + 'px, ' + dy.toFixed(1) + 'px) scale(' + e.toFixed(3) + ')', opacity: 0.2 },
+            { transform: 'translate(-50%, -50%)', opacity: 1 }];
+  }
+  // fermer la source : « Retour », le voile, Échap (js/etat.js) ou sa vignette en surbrillance; le focus revient à la vignette
+  function fermer() {
+    if (!ouverte() || P.fermeture) return;
+    const id = P.hist[P.i].id;
+    const fin = () => {
+      P.fermeture = false;
+      P.el.pile.classList.remove('fermeture');
+      aller(-1);
+      const v = vignetteDuFil(id);
+      if (v && v.parentElement) v.parentElement.focus({ preventScroll: true });
+    };
+    const carte = P.el.pile.querySelector('.carte-pile[data-rang="0"]'), cible = vignetteDuFil(id);
+    if (!carte || !cible || mouvementReduit()) { fin(); return; }
+    P.fermeture = true;
+    P.el.pile.classList.add('fermeture');   // le voile s'efface pendant que la carte rentre dans sa vignette
+    const anim = carte.animate(trajet(carte, cible).reverse(), { duration: 260, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' });
+    anim.onfinish = anim.oncancel = fin;
   }
 
   /* Taille des cartes : l'image la plus grande possible dans la zone, sous la place de la légende et des flèches */
@@ -468,7 +518,7 @@
         poserVignette(v, m.objet);
         b.append(v, element('span', 'fil-libelle', nomVignette(m.objet)));
         b.addEventListener('click', () => {
-          if (m.objet === racine) { if (P.i !== -1) aller(-1); return; }   // réduire : retour à l'objet de départ
+          if (m.objet === racine) { fermer(); return; }   // sa vignette en surbrillance : la source s'y referme, retour à l'objet de départ
           P.i = -1;
           choisir(m.objet, m.libelle || 'Moment');
         });
@@ -708,7 +758,7 @@
   }
 
   Mur.pile = {
-    init, charger, vider, choisir, aller, temps, decouvrir, libelle, edition, rafraichir, vignette, poserVignette, MAIN,
+    init, charger, vider, choisir, aller, temps, decouvrir, ouverte, fermer, libelle, edition, rafraichir, vignette, poserVignette, MAIN,
     get fil() { return P.hist.map(h => h.id); },
     get indice() { return P.i; },
     get choix() { return P.hist.filter(h => h.libelle).length; },   // cartes posées par un choix (la carte de départ n'en est pas une)
