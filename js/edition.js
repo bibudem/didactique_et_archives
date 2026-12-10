@@ -219,7 +219,7 @@
       // model-viewer mesure le pointeur en pixels non réduits : on retire l'échelle de la page (aperçu sur un ordinateur)
       const r = mv.getBoundingClientRect(), k = r.width / mv.clientWidth || 1;
       const touche = mv.positionAndNormalFromPoint(r.left + (e.clientX - r.left) / k, r.top + (e.clientY - r.top) / k);
-      if (!touche) { ED.message = 'Aucune surface du modèle à cet endroit : cliquer sur le modèle lui-même.'; rendre(); return; }
+      if (!touche) { ED.message = 'Aucune surface du modèle à cet endroit : cliquer directement sur le modèle.'; rendre(); return; }
       const f = v => v.x.toFixed(3) + 'm ' + v.y.toFixed(3) + 'm ' + v.z.toFixed(3) + 'm';
       avant();
       const s = donnees();
@@ -300,7 +300,7 @@
     s.objets = (s.objets || []).filter(x => x !== id);
     apres('Image retirée du scénario, avec les éléments qui y menaient.');
   }
-  // vignette d'une image (fichier du dépôt ou image IIIF), conservée pour les prochains affichages du panneau
+  // vignette d'une image (fichier du répertoire GitHub ou image IIIF), conservée pour les prochains affichages du panneau
   function vignette(id) {
     if (ED.vignettes.has(id)) return ED.vignettes.get(id);
     const o = objets().get(id) || {};

@@ -3,7 +3,7 @@
    il y voit le début d'un défilement (essai au laboratoire, 10 novembre 2026 : objets associés insensibles au toucher).
    Les éléments à toucher ont « touch-action: none » (css/mur.css) : le navigateur n'annule plus le toucher.
    Si le doigt se relève à moins de 40 px de son point d'appui, en moins de 0,8 s, et qu'aucun clic n'a suivi,
-   la page fait le clic elle-même. La souris n'est pas touchée. */
+   la page fait directement le clic. La souris n'est pas touchée. */
 (function () {
   'use strict';
   const TOLERANCE = 40, DELAI = 800;

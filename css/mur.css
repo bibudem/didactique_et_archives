@@ -69,7 +69,6 @@ p { margin: 0; }
 .bouton:active { transform: translateY(2px); }
 .bouton:disabled { color: var(--eteint); background: rgba(255, 255, 255, 0.05); cursor: default; transform: none; }
 .bouton:focus-visible, .icone:focus-visible, .carte-image:focus-visible, .zone:focus-visible, .pastille:focus-visible, .vignette-video:focus-visible { outline: 8px solid var(--lien); outline-offset: 4px; }
-.lien-discret { font: inherit; font-size: var(--taille-texte); color: var(--discret); background: none; border: 0; text-decoration: underline; padding: 0.4em 0; cursor: pointer; }
 
 /* ---------- Zone « Parcours thématique » ---------- */
 #parcours { grid-area: 1 / 1 / 3 / 7; position: relative; background: var(--fond); }
@@ -196,7 +195,7 @@ p { margin: 0; }
 #scene[data-objet="non"] .bloc-objet { display: none; }
 #scene[data-objet="oui"] #question { display: none; }
 /* Scénario choisi, sans objet ouvert (12 novembre 2026) : le titre du scénario dans un carré gris, au centre de la zone;
-   le reste de la zone sur le fond de la page. La notice garde le fond gris de toute la zone. Soir du 12 novembre 2026 :
+   le reste de la zone sur le fond de la page. La notice conserve le fond gris de toute la zone. Soir du 12 novembre 2026 :
    carré plus grand (au mur, 1 440 × 1 440 px, toute la hauteur de la zone, centré sur la colonne 8; auparavant,
    1 280 × 1 280 px), texte aligné à gauche (auparavant, centré), 2,4 × --t (auparavant, 2,12); en 16:9, le carré a
    déjà toute la largeur de la zone (640 × 640 px). Le texte reste dans la colonne 8 (marges de 120 px). Un « : » ne
@@ -219,7 +218,7 @@ p { margin: 0; }
    en grand, ou aussitôt sans vidéo agrandie; ou dès qu'une notice s'ouvre */
 #scene[data-base="B"]:is([data-objet="oui"], [data-gauche="oui"]) #carre-gauche { display: grid; }
 #carre-gauche .titre { grid-row: 2; position: relative; margin: 0 -320px 0 -120px; padding: 0.45em 320px 0.45em 120px; background: #fff; color: #111;
-  font-size: calc(var(--t) * 2.4); line-height: 1.15; font-weight: 600; text-wrap: pretty; }
+  font-size: calc(var(--t) * 2.4); line-height: 1.15; font-weight: 600; text-wrap: balance; }   /* nom court sur deux lignes : deux lignes égales, pas un mot seul */
 #carre-gauche .question { grid-row: 3; align-self: start; margin: 0; padding-top: calc(var(--t) * 1.2); font-size: calc(var(--t) * 1.83); line-height: 1.4;
   font-weight: 500; color: var(--texte); white-space: pre-line; text-wrap: pretty; }   /* moins gras (500; auparavant, 600) */
 #carre-gauche .question:empty { display: none; }
@@ -240,7 +239,7 @@ p { margin: 0; }
 #scene[data-base="B"]:is([data-objet="oui"], [data-gauche="oui"]) #question { display: none; }   /* la boîte est passée à gauche : le carré cède la place */
 /* Titre du scénario dans une boîte blanche, en noir, par-dessus le carré gris (soir du 12 novembre 2026, à la demande de
    l'équipe) : centrée dans le carré, elle le dépasse de part et d'autre (au mur, de 200 px; en 16:9, de 56 px à gauche, le
-   carré touchant le bord droit de l'écran); le texte garde sa place. En 16:9, la pile passe par-dessus (flèche de droite). */
+   carré touchant le bord droit de l'écran); le texte conserve sa place. En 16:9, la pile passe par-dessus (flèche de droite). */
 #scene[data-base="B"] #theme { position: relative; z-index: 1; align-self: stretch; margin: 0 -320px; padding: 0.45em 320px; background: #fff; color: #111; }
 #scene.e169[data-base="B"] #theme { margin: 0 -96px; padding: 0.45em 96px; }
 /* Accueil : plus de thème dans la zone de droite (soir du 12 novembre 2026, à la demande de l'équipe; un moment centré, auparavant
@@ -283,19 +282,12 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
 #objet-description dl { margin: 0.2em 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 0.35em 0.8em; font-size: var(--taille-texte); }
 #objet-description dt { color: var(--discret); }
 #objet-description dd { margin: 0; overflow-wrap: anywhere; }   /* valeur entière (source complète); ce qui dépasse défile */
-#objet-description .a-venir { color: var(--eteint); }
+#objet-description .a-venir { color: var(--discret); }   /* « à venir » : gris discret, 7,3:1 sur le panneau (l'ancien gris éteint donnait 3,5:1, sous les 4,5:1 de WCAG 1.4.3) */
 #objet-description .etat-lecture { font-size: var(--taille-texte); color: var(--discret); }
 #objet-description .erreur { color: #ff6b6b; }
 
-/* Notice en deux niveaux (9 décembre 2026; js/etat.js) : sous le titre, le texte pédagogique; « Source » (rangée du bas,
-   activé par défaut) ajoute dessous la contextualisation, le crédit complet, la notice et les mots-clés. Les blocs « Mots-clés » et
-   « Objets associés » sont retirés : la notice prend toute la place sous l'image. */
-#objet-description .texte-pedagogique { font-size: var(--taille-sous-titre); line-height: 1.45; }   /* notice courte : texte plus grand (9 décembre 2026) */
-#objet-description .texte-pedagogique.a-venir { color: var(--eteint); }
-#objet-description .niveau-1, #objet-description .niveau-2 { display: flex; flex-direction: column; gap: 0.45em; }
-#scene:not([data-niveau="2"]) #objet-description .niveau-2 { display: none; }   /* « Source » : la source s'ajoute sous le texte */
-#objet-description .credit-complet { font-size: var(--taille-texte); color: var(--discret); overflow-wrap: anywhere; }
-#objet-description .credit-complet a { color: inherit; text-decoration: underline; text-underline-offset: 0.15em; }
+/* Notice (10 décembre 2026; js/etat.js) : la notice de l'EDSR au complet, puis les mots-clés; la notice prend toute la place
+   sous l'image */
 #objet-description .sous-titre { margin: 0.3em 0 0; font-size: var(--taille-texte); font-weight: 600; color: var(--discret); }
 #objet-description .mots { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 14px; }
 #objet-description .mots li { font-size: var(--taille-texte); padding: 0.25em 0.7em; color: var(--texte); background: var(--gris-2); border-radius: var(--rayon-puce); }
@@ -340,7 +332,7 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
 #bas:is([data-entree="modele3d"], [data-entree="photo360"]) #video-bloc { width: 200%; height: 200%; }
 #bas:is([data-entree="modele3d"], [data-entree="photo360"]) #video-commandes { grid-column: 3 / 10; }
 #scene:is([data-entree="modele3d"], [data-entree="photo360"]) #pile, #scene:is([data-entree="modele3d"], [data-entree="photo360"]) #pile-vide { left: calc(2560px + var(--marge)); }
-/* Scénario choisi (état B), au mur : la vidéo garde aussi 2 × 2 écrans (colonnes 1 et 2, rangées 2 et 3), comme le modèle 3D;
+/* Scénario choisi (état B), au mur : la vidéo conserve aussi 2 × 2 écrans (colonnes 1 et 2, rangées 2 et 3), comme le modèle 3D;
    la pile se place à sa droite (colonnes 3 à 6), les commandes et la ligne du temps sur les colonnes 3 à 9 */
 #scene:not(.e169)[data-base="B"]:not(.video-plein) #video-bloc { width: 200%; height: 200%; }
 #scene:not(.e169)[data-base="B"] #video-commandes { grid-column: 3 / 10; }
@@ -465,7 +457,7 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
 #video-progression { height: 100%; width: 0; background: var(--clair); }
 #video-bloc .filigrane { bottom: 12px; left: calc(var(--coin-gauche, 24px) + var(--bouton) + 24px); }   /* au-dessus de la barre de progression; à droite du menu du coin */
 #objet-image .filigrane { max-width: 100%; }   /* image de la notice : pas de barre de commandes */
-/* Même disposition des zones de l'accueil (A) aux parcours (B) : la vidéo garde sa place et sa taille (au mur, 1 280 × 720 px;
+/* Même disposition des zones de l'accueil (A) aux parcours (B) : la vidéo conserve sa place et sa taille (au mur, 1 280 × 720 px;
    en 16:9, 640 × 360 px), sauf pendant ses 10 premières secondes; la ligne du temps commence au même endroit.
    Exception : le modèle 3D du scénario 2, plus grand en permanence (voir #video-bloc). */
 /* intitulé d'un repère : titre de l'objet, relié à la pastille par un petit trait */
@@ -480,8 +472,6 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
 .intitule { opacity: 0; pointer-events: none; transition: opacity 0.8s; }   /* l'intitulé apparaît quand son repère est atteint, en même temps que l'objet dans le nuage */
 .intitule.atteinte { opacity: 1; pointer-events: auto; color: var(--texte); }
 .traits-intitules { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
-.trait-intitule { fill: none; stroke: var(--eteint); stroke-width: 3; stroke-linejoin: round; opacity: 0; transition: opacity 0.8s; }
-.trait-intitule.atteinte { stroke: var(--clair); opacity: 1; }
 /* Possibilités : depuis chaque pastille, de l'autre côté de la ligne que son intitulé, en gris et à demi transparentes,
    avec l'intitulé de la carte où elles mènent : chemins non choisis, puis choix à venir depuis la dernière carte;
    les toucher fait prendre ce chemin (js/pile.js) */
@@ -577,7 +567,7 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
 #plein-encadre { grid-area: 3 / 1 / 4 / 3; position: relative; align-self: end; margin: var(--marge); padding: 40px 56px; z-index: 2; color: var(--texte); background: rgba(15, 15, 15, 0.88); border-radius: 24px; display: flex; flex-direction: column; gap: 0.3em; font-size: var(--taille-texte); max-height: calc(720px - 2 * var(--marge)); overflow: hidden; }
 #plein-encadre .titre { font-weight: 600; font-size: var(--taille-sous-titre); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 #plein-encadre strong { color: var(--discret); font-weight: 400; }
-#plein-encadre .a-venir { color: var(--eteint); }
+#plein-encadre .a-venir { color: var(--discret); }
 #plein-commandes { grid-area: 3 / 3 / 4 / 8; position: relative; align-self: end; justify-self: center; margin-bottom: 96px; z-index: 2; }   /* recentrer (cible) et fermer (X) */
 #plein-commandes { box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); }
 
@@ -655,7 +645,6 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
 .e169 .pastille.courante { box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.35); }
 .e169 .pastille { border-width: 2px; }
 .e169 #pastilles { --intitule-max: 190px; --intitule-espace: 10px; --intitule-ecart: 16px; --intitule-ecart-max: 48px; }
-.e169 .trait-intitule { stroke-width: 1; }
 .e169 #consignes { grid-area: 1 / 1 / 2 / 2; padding: 12px 16px; border-right-width: 2px; }
 .e169 #salle-formulaire { gap: 6px; }
 .e169 #salle-formulaire input { border-width: 1px; }
@@ -741,7 +730,7 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 #scene.eviter-3-4:is([data-entree="modele3d"], [data-entree="photo360"]) #pile, #scene.eviter-3-4:is([data-entree="modele3d"], [data-entree="photo360"]) #pile-vide { left: calc(4 * 1280px + var(--marge)); }
 #scene.eviter-3-4 #visionneuse-plein { grid-area: 1 / 5 / 4 / 10; }
 #scene.eviter-3-4.video-plein #video-hote video { object-position: calc(100% * 5 / 6) 50%; }   /* vidéo 16:9 (3 840 px de large) : colonnes 6 à 8 */
-/* scénario choisi : la vidéo garde les colonnes 1 et 2, rangées 2 et 3, comme le modèle 3D du scénario 2 */
+/* scénario choisi : la vidéo conserve les colonnes 1 et 2, rangées 2 et 3, comme le modèle 3D du scénario 2 */
 #scene.eviter-3-4[data-base="B"]:not(.video-plein) #video-bloc { width: 200%; height: 200%; }
 #scene.eviter-3-4[data-base="B"] #video-commandes { grid-column: 3 / 10; }
 
@@ -764,7 +753,7 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 #scene:not(.e169):not(.eviter-3-4) #accueil > .carte:nth-of-type(1) { grid-column: 1 / 4; }
 #scene:not(.e169):not(.eviter-3-4) #accueil > .carte:nth-of-type(2) { grid-column: 4 / 7; }
 #scene:not(.e169):not(.eviter-3-4) #accueil > .carte:nth-of-type(3) { grid-column: 7 / 10; }
-/* scénario choisi : la vidéo s'ouvre en 3 × 3 pendant 20 secondes, puis garde 2 × 2 (avec ?eviter=3-4 : 2 × 2 dès l'ouverture) */
+/* scénario choisi : la vidéo s'ouvre en 3 × 3 pendant 20 secondes, puis conserve 2 × 2 (avec ?eviter=3-4 : 2 × 2 dès l'ouverture) */
 #scene.video-grande:not(.e169):not(.eviter-3-4) #video-bloc { width: 300%; height: 300%; }
 
 /* ---------- Ouverture (js/ouverture.js), soir du 12 novembre 2026 ----------
@@ -858,8 +847,6 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 #rangee { position: absolute; left: calc(var(--coin-gauche, 24px) + var(--bouton) + var(--rangee-ecart)); bottom: var(--marge); z-index: 8;
   display: flex; align-items: center; gap: calc(var(--rangee-ecart) * 2); max-width: calc(100% - var(--coin-gauche, 24px) - var(--bouton) - 2 * var(--rangee-ecart));
   --rangee-ecart: 24px; }
-.rangee-groupe { display: flex; align-items: center; gap: var(--rangee-ecart); }
-.rangee-groupe:empty, .rangee-groupe:not(:has(> :not([hidden]))) { display: none; }
 #rangee .bouton, #rangee .icone.seule { box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5); }
 #rangee .fleche { position: static; }   /* flèches de la pile : dans la rangée (js/pile.js ne fait plus que les montrer) */
 /* Vignettes rondes (9 décembre 2026) : le point d'un élément montre l'objet où il mène, à la place
@@ -879,7 +866,6 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 .entree-tour .main-toucher { left: 50%; top: 82%; }
 .entree-tour.montre .main-toucher, .entree-tour.tourne .main-toucher,
 #scene:not(.entree-grande) .entree-tour .main-toucher, #scene.edition .entree-tour .main-toucher { opacity: 0; visibility: hidden; }
-#btn-source[aria-pressed="true"] { color: #0f0f0f; background: var(--texte); }
 #scene.video-plein #rangee, #bas:has(#parcours-panneau:not([hidden])) #rangee { visibility: hidden; }
 .e169 #rangee { --rangee-ecart: 8px; }
 .e169 #rangee .bouton { padding: 0.35em 0.9em; }
@@ -916,7 +902,7 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 .tour-invite.cachee { opacity: 0; visibility: hidden; }
 .tour-invite svg { width: 1.05em; height: 1.05em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* Notice sans image (9 décembre 2026) : l'image est déjà sur la pile (ou dans l'entrée); la notice ne garde que le texte,
+/* Notice sans image (9 décembre 2026) : l'image est déjà sur la pile (ou dans l'entrée); la notice ne conserve que le texte,
    et la place libérée agrandit les images de la pile. En 16:9, la notice a 520 px de large. */
 #objet-image { display: none; }
 /* au mur, la notice prend toute la zone (3 840 × 1 440 px), sans la colonne de l'image; texte plus grand et lignes
@@ -924,8 +910,7 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 #scene:not(.e169) #bloc-description { grid-area: 1 / 1 / 3 / 3; }
 #scene:not(.e169) #objet-description { box-sizing: border-box; max-width: 2800px; padding: 140px 200px; gap: 0.6em; }
 #scene:not(.e169) #objet-description .titre { font-size: calc(var(--t) * 1.83); -webkit-line-clamp: 2; }
-#scene:not(.e169) #objet-description .texte-pedagogique { font-size: calc(var(--t) * 1.5); }
-#scene:not(.e169) #objet-description .credit-complet, #scene:not(.e169) #objet-description dl { font-size: calc(var(--t) * 1.1); }
+#scene:not(.e169) #objet-description dl { font-size: calc(var(--t) * 1.1); }
 #scene:not(.e169) #objet-description :is(.sous-titre, .mots li) { font-size: calc(var(--t) * 1.1); }   /* mur : mots-clés à la taille de la notice */
 .e169 #objet-description { padding: 16px 20px; }
 
@@ -940,7 +925,6 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 /* points de la photo 360 : sur leur vue, tant que l'objet est en grand, après un premier toucher (js/entree.js); avant, la main */
 .entree-tour .point-tour { position: absolute; z-index: 2; transform: translate(-50%, -50%); display: none; opacity: 1; }
 #scene.entree-grande .entree-tour.montre:not(.tourne) .point-tour.vue-active, #scene.edition .entree-tour .point-tour.vue-active { display: flex; }
-#objet-description .indicatif { font-size: calc(var(--taille-texte) * 0.85); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--discret); }
 /* pendant que l'objet est en grand : le titre et la question dans le carré de droite, sans déborder sous l'objet */
 #scene.entree-grande #question-scenario, #scene.video-grande #question-scenario { display: block; }
 #scene.e169.entree-grande #theme { margin: 0 -40px; padding: 0.45em 40px; }
@@ -1046,6 +1030,15 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 .vignette-video .nom-porte { position: absolute; z-index: 1; left: 0; right: 0; top: 0; padding: 0.5em 0.65em 1.5em; pointer-events: none;
   font-size: calc(var(--t) * 2); line-height: 1.1; font-weight: 700; color: #fff; text-align: left; text-wrap: balance;
   background: linear-gradient(to bottom, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.5) 60%, rgba(0, 0, 0, 0) 100%); }
+/* Accueil aéré (10 décembre 2026, à la demande de l'équipe) : images un peu plus petites, plus d'espace autour de l'intitulé,
+   entre les portes et sous elles; l'intitulé s'aligne sur le bord gauche de la première porte */
+.e169 #accueil { padding: 0 72px; column-gap: 64px; }
+.e169 #accueil .invitation { padding: 40px 0 36px; gap: 14px; }
+.e169 #accueil .invitation-titre { margin-left: -72px; padding-left: 72px; }
+.e169 .carte.porte { padding-bottom: 96px; gap: 16px; }
+#scene:not(.e169):not(.eviter-3-4) #accueil > .carte.porte { margin: 0 400px; padding-bottom: 200px; gap: 56px; }
+#scene:not(.e169):not(.eviter-3-4) #accueil .invitation { padding: calc(var(--t) * 2.4) 0 calc(var(--t) * 2.2) 400px; }
+#scene:not(.e169):not(.eviter-3-4) #accueil .invitation-titre { margin-left: -400px; padding-left: 400px; }
 
 /* Retour à l'accueil après inactivité (js/etat.js) : l'avertissement, au centre de la fenêtre; un toucher l'annule */
 #avertissement { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 100; display: flex; flex-direction: column; align-items: center; gap: 16px;
@@ -1098,3 +1091,9 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 #scene.un-objet #fil .fil-element.nouveau { animation: moment-arrive 0.5s ease both; }
 @keyframes moment-arrive { from { opacity: 0; transform: scale(0.8); } }
 @media (prefers-reduced-motion: reduce) { #scene.un-objet #fil .fil-element { transition: none; } #scene.un-objet #fil .fil-element.nouveau { animation: none; } }
+
+/* Mouvements réduits (10 décembre 2026, passage de vérification) : si le système le demande (prefers-reduced-motion), les
+   animations restantes s'arrêtent : arrivée d'une carte, rapprochement du plein écran, pulsation de la main (WCAG 2.3.3) */
+@media (prefers-reduced-motion: reduce) {
+  .carte-pile.arrive, #scene[data-etat="D"] #visionneuse-plein, .main-toucher, .main-toucher svg .arcs { animation: none; }
+}

@@ -5,7 +5,7 @@
    JSON, ou l'efface pour l'équipe suivante.
    Depuis le 14 novembre 2026, le CSV est fait pour l'enseignant : une ligne par étape qui compte (début du scénario, image
    ajoutée au fil, retour à une image précédente, image agrandie, tableau blanc ouvert, retour à l'accueil), en mots
-   simples, sans identifiant; le JSON garde tous les gestes, pour l'analyse.
+   simples, sans identifiant; le JSON conserve tous les gestes, pour l'analyse.
    Rien ne quitte l'appareil : le site est statique (hébergé par les Bibliothèques), sans serveur pour recevoir les données. Aucun nom
    d'étudiant : ?equipe=… donne seulement le nom de l'équipe ou de l'appareil (lettres, chiffres, espaces et tirets;
    30 caractères au plus), inscrit dans le fichier.
@@ -129,7 +129,7 @@
     annulerConfirmation();
     $('parcours-panneau').hidden = true;
   }
-  function retarder() { clearTimeout(minuterie); minuterie = setTimeout(fermer, 20000); }   // se ferme de lui-même après 20 secondes
+  function retarder() { clearTimeout(minuterie); minuterie = setTimeout(fermer, 20000); }   // se ferme automatiquement après 20 secondes
   function annulerConfirmation() {
     clearTimeout(confirmation);
     confirmation = null;
@@ -144,7 +144,7 @@
     if (!ACTIF) return;
     $('btn-coin').setAttribute('aria-label', 'Menu : Accueil, Tableau blanc et Parcours');
     $('btn-coin').title = 'Menu : Accueil, Tableau blanc et Parcours';
-    J = lire() || J;   // sans stockage (page lue par une adresse blob:), garder les gestes déjà notés en mémoire
+    J = lire() || J;   // sans stockage (page lue par une adresse blob:), conserver les gestes déjà notés en mémoire
     bouton.addEventListener('click', ouvrir);   // js/etat.js replie le menu du coin
     $('btn-parcours-csv').addEventListener('click', () => exporter('csv'));
     $('btn-parcours-json').addEventListener('click', () => exporter('json'));

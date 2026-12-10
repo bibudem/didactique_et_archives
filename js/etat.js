@@ -35,10 +35,12 @@
 
   // ---------- Fichiers : lus sur le site, ou intégrés dans la version autonome ----------
   function integre(chemin) { return window.MUR_INTEGRE ? window.MUR_INTEGRE[chemin] : undefined; }
+  /* cache « no-cache » : le navigateur revalide chaque fichier de données auprès du site (réponse 304, légère, s'il n'a pas
+     changé) au lieu de le reprendre de son cache pendant 10 minutes (GitHub Pages : max-age=600); 10 décembre 2026 */
   async function lireJSON(chemin) {
     const i = integre(chemin);
     if (i !== undefined) return JSON.parse(JSON.stringify(i));
-    const r = await fetch(chemin);
+    const r = await fetch(chemin, { cache: 'no-cache' });
     if (!r.ok) throw new Error(chemin + ' : HTTP ' + r.status);
     return r.json();
   }
@@ -46,7 +48,7 @@
     if (!chemin) return null;
     const i = integre(chemin);
     if (i !== undefined) return i;
-    const r = await fetch(chemin);
+    const r = await fetch(chemin, { cache: 'no-cache' });
     if (!r.ok) throw new Error(chemin + ' : HTTP ' + r.status);
     return r.text();
   }
@@ -73,7 +75,7 @@
     if (typeof i === 'string' && /^data:video\//.test(i)) return (blobs[chemin] = versBlob(i));
     return i || chemin;
   }
-  // adresse de secours d'une vidéo intégrée : l'adresse data: elle-même, si le navigateur refuse l'adresse blob:
+  // adresse de secours d'une vidéo intégrée : directement l'adresse data:, si le navigateur refuse l'adresse blob:
   function secours(chemin) { const i = chemin ? integre(chemin) : null; return typeof i === 'string' && blobs[chemin] && blobs[chemin] !== i ? i : null; }
   Mur.adresse = adresse;
 
@@ -119,9 +121,12 @@
     appliquer();
     // zone de droite, dans un scénario : son titre seul (à l'accueil : le thème seul); question du thème et sous-question
     // retirées le 12 novembre 2026
-    $('theme').textContent = insecables(s.titre);   // pas de « : » en début de ligne
+    // bande blanche du titre : le nom court du scénario, le même qu'à l'accueil, pour qu'on reconnaisse où on est (« titre_court »,
+    // scenarios.json; 10 décembre 2026, à la demande de l'équipe); sans nom court, le titre du scénario
+    const nom = sc.titre_court || s.titre;
+    $('theme').textContent = insecables(nom);   // pas de « : » en début de ligne
     // la même boîte, à gauche, inversée, quand la notice prend la zone de droite (css/mur.css)
-    $('carre-gauche').querySelector('.titre').textContent = insecables(s.titre);
+    $('carre-gauche').querySelector('.titre').textContent = insecables(nom);
     $('carre-gauche').querySelector('.question').textContent = s.question || '';
     $('question-scenario').textContent = s.question || '';   // dans le carré, sous le titre (soir du 12 novembre 2026); \n : saut de ligne (css/mur.css)
     ajusterCarre();
@@ -490,7 +495,7 @@
     if (E.vue === 'C') Mur.tableauBlanc.ouvrir();   // retour à l'état C : la fenêtre revient
   }
 
-  // Carte du parcours : son image en plein écran (fichier du dépôt, modèle 3D ou image IIIF de la première toile)
+  // Carte du parcours : son image en plein écran (fichier du répertoire GitHub, modèle 3D ou image IIIF de la première toile)
   async function agrandirCarte(id) {
     const o = E.objets.get(id);
     if (!o || E.base !== 'B') return;
@@ -582,9 +587,9 @@
     document.querySelectorAll('#visualisation .defile').forEach(d => { d.scrollTop = 0; });   // nouvelle notice : en haut
     majRangee();
     detruireViewer();
-    // source en filigrane sur l'image ou le modèle 3D, si objets.json donne un crédit (objet conservé dans le dépôt du site)
+    // source en filigrane sur l'image ou le modèle 3D, si objets.json donne un crédit (objet conservé dans le répertoire GitHub du site)
     Mur.filigrane.objet.poser(o.credit || o.credit_court ? { court: o.credit_court, complet: o.credit } : null);
-    if (o.depot === 'site' && o.image) {   // image conservée dans le dépôt du site : métadonnées dans donnees/objets.json
+    if (o.depot === 'site' && o.image) {   // image conservée dans le répertoire GitHub du site : métadonnées dans donnees/objets.json
       const ch = champsLocaux(o);
       const src = adresse(o.image);
       E.courant = { id, service: null, image: src, champs: o.notice === false ? { titre: ch.titre, sansNotice: true } : ch };
@@ -597,7 +602,7 @@
       E.viewer.addOnceHandler('open-failed', () => { if (jeton === E.jeton) messageImage('Image non ouverte : ' + o.image); });
       return;
     }
-    if (o.modele3d) {   // objet conservé dans le dépôt du site : métadonnées dans donnees/objets.json
+    if (o.modele3d) {   // objet conservé dans le répertoire GitHub du site : métadonnées dans donnees/objets.json
       const ch = champsLocaux(o);
       const src = adresse(o.modele3d);
       E.courant = { id, service: null, modele: src, champs: ch };
@@ -653,8 +658,9 @@
   Mur.reference = reference;
   function liste(v) { return v == null || v === '' ? [] : (Array.isArray(v) ? v : [v]); }
 
-  // champs internes du manifeste, jamais affichés (10 décembre 2026, à la demande de l'équipe)
-  const CHAMPS_INTERNES = ['coll_uuid'];
+  /* champs du manifeste jamais affichés dans les notices (10 décembre 2026, à la demande de l'équipe) : le champ interne
+     de l'EDSR et le lien permanent, sans utilité pour les lecteurs (la vérification des notices, ?notices=1, le conserve) */
+  const CHAMPS_INTERNES = ['coll_uuid', 'Permalien', 'dc.identifier.uri'];
   function remplirDescription(id, ch, etat, erreur, cible) {
     const d = cible || $('objet-description');
     d.textContent = '';
@@ -663,7 +669,6 @@
     if (etat === 'sans-notice') return;
     if (etat === 'erreur') {
       d.appendChild(element('p', 'etat-lecture erreur', 'Manifeste illisible : ' + erreur + '. Voir la console du navigateur.'));
-      d.appendChild(element('p', 'etat-lecture', 'Lien permanent : hdl.handle.net/' + id));
       return;
     }
     if (valeur(ch.note_contextualisation)) d.appendChild(element('p', 'contexte', valeur(ch.note_contextualisation)));
@@ -680,7 +685,7 @@
       const ATTENTE = Mur.iiif.ATTENTE;
       for (const e of ch.entrees) {
         if (e.etiquette === 'Mot-clé (s)' || e.etiquette === 'Mots-clés') continue;
-        if (CHAMPS_INTERNES.includes(e.etiquette)) continue;   // champ interne de l'EDSR, sans sens pour le lecteur
+        if (CHAMPS_INTERNES.includes(e.etiquette)) continue;   // champ interne ou lien permanent : sans utilité pour le lecteur
         const vals = e.valeurs.filter(v => !ATTENTE.test(v)).map(v => v.replace(/^https?:\/\//, ''));
         if (e.etiquette === 'Titre' && vals.join(' ') === ch.titre) continue;   // déjà en tête de la notice
         const nom = /^[a-zà-ÿ]+$/.test(e.etiquette) ? e.etiquette.charAt(0).toUpperCase() + e.etiquette.slice(1) : e.etiquette;   // « description » → « Description »; les autres étiquettes telles quelles
@@ -688,7 +693,6 @@
       }
       const a = x => ch.entrees.some(e => e.etiquette === x);
       if (!a('Note pédagogique')) ligne('Note pédagogique', valeur(ch.note_pedagogique));
-      if (!a('Permalien') && /^\d+(\.\d+)*\/\d+$/.test(id)) ligne('Lien permanent', 'hdl.handle.net/' + id);
       d.appendChild(dl);
       return;
     }
@@ -702,8 +706,6 @@
     ligne('Droits', valeur(ch.droits), true);
     ligne('Note pédagogique', valeur(ch.note_pedagogique));
     ligne('Licence', valeur(ch.licence), true);
-    const lien = (ch.lien && ch.lien[0]) || (/^\d+(\.\d+)*\/\d+$/.test(id) ? 'https://hdl.handle.net/' + id : null);
-    ligne('Lien permanent', lien ? lien.replace(/^https?:\/\//, '') : null, !/^\d+(\.\d+)*\/\d+$/.test(id));   // omis si l'objet n'en a pas
     d.appendChild(dl);
   }
 
@@ -784,7 +786,7 @@
     $('btn-fermer-objet').hidden = !grand || E.base !== 'B';   // objet de départ en grand : le X le ferme
     /* 10 décembre 2026 (capture annotée) : les boutons reviennent à leur place d'avant la rangée (flèches de part et d'autre
        de la pile, plein écran au bout de la légende de la carte, plein écran de la vidéo sur la vidéo); « Source » et
-       « Suite » retirés. La rangée ne garde que le X de l'objet de départ. */
+       « Suite » retirés. La rangée ne conserve que le X de l'objet de départ. */
   }
 
   function remplirEncadre(ch) {
@@ -834,7 +836,7 @@
         v.setAttribute('aria-label', 'Ouvrir : ' + (sc.titre_court ? sc.titre_court + '. ' : '') + question);
         v.addEventListener('click', () => choisirScenario(sc));
       }
-      // image : lien permanent d'un objet (image IIIF de l'EDSR) ou fichier du dépôt (medias/…)
+      // image : lien permanent d'un objet (image IIIF de l'EDSR) ou fichier du répertoire GitHub (medias/…)
       const image = element('span', 'image' + (sc.image ? '' : ' sans-image'), sc.image ? '' : (jouable ? 'Image à venir' : 'Scénario à décrire'));
       if (sc.image && /^\d+(\.\d+)*\/\d+$/.test(sc.image)) vignette(sc.image, image, 900);
       else if (sc.image) {
@@ -943,7 +945,7 @@
       rappels: { notice: ouvrirObjet, agrandir: agrandirCarte, accueil: allerAccueil, scenario: revenirAuScenario,
                  choix: () => { reduireEntree(); reduireVideo(); },   // une zone est choisie : l'objet ou la vidéo de départ reprend sa taille
                  depart: auDepart,   // option A : l'objet de départ revient au centre, ou le quitte
-                 /* carte du dessus : sa notice s'ouvre d'elle-même, mais pas celle de la carte de départ (9 décembre 2026 : on
+                 /* carte du dessus : sa notice s'ouvre automatiquement, mais pas celle de la carte de départ (9 décembre 2026 : on
                     la croyait celle de la vidéo); elle s'ouvre quand on touche l'image ou qu'on choisit une première zone */
                  carte: id => {
                    if (E.base === 'B' && (!E.courant || E.courant.id !== id) && (E.courant || (!scene.classList.contains('edition') && Mur.pile.choix > 0))) afficherObjet(id);
@@ -960,13 +962,13 @@
                   formulaire: $('salle-formulaire'), champ: $('salle-champ'), erreur: $('salle-erreur'), oublier: $('btn-oublier') },
       rappels: { fermee: () => { if (E.vue === 'C') { noter('tableau blanc fermé'); E.vue = E.base; appliquer(); } } }   // fenêtre fermée à la main
     });
-    // vidéo agrandie : un toucher ailleurs dans la page la ramène à sa taille (le toucher garde son effet)
+    // vidéo agrandie : un toucher ailleurs dans la page la ramène à sa taille (le toucher conserve son effet)
     // État C : après un toucher dans la page, la fenêtre du tableau blanc revient au premier plan (sauf dans les consignes)
     document.addEventListener('pointerup', e => {
       if (E.vue === 'C' && !e.target.closest('#consignes, #tableau')) setTimeout(Mur.tableauBlanc.premierPlan, 0);
     });
     /* Menu du coin (bas à gauche) : le bouton du coin déploie « Accueil » et « Tableau blanc »; le menu se replie après un
-       choix, au toucher du bouton du coin, ou de lui-même après 8 secondes */
+       choix, au toucher du bouton du coin, ou automatiquement après 8 secondes */
     const coin = { menu: $('coin-menu'), bouton: $('btn-coin'), minuterie: null };
     const replier = () => { clearTimeout(coin.minuterie); coin.menu.hidden = true; coin.bouton.setAttribute('aria-expanded', 'false'); scene.classList.remove('coin-ouvert'); };
     coin.bouton.addEventListener('click', () => {

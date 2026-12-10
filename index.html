@@ -9,7 +9,10 @@
   window.MUR_PARAMS = location.protocol === 'blob:' ? location.hash.slice(1) : location.search;
 </script>
 <title>Mur de visualisation — Didactique et archives patrimoniales</title>
-<link rel="stylesheet" href="css/mur.css">
+<!-- Version des fichiers (?v=) : à changer à chaque mise à jour. GitHub Pages fait conserver chaque fichier 10 minutes par le
+     navigateur (Cache-Control: max-age=600, vérifié le 10 décembre 2026) : sans ce numéro, une page rechargée conserve les
+     anciens scripts. Avec lui, un rechargement ordinaire lit la nouvelle page, donc les nouveaux fichiers. -->
+<link rel="stylesheet" href="css/mur.css?v=20261210-0350">
 </head>
 <body>
 <!--
@@ -171,20 +174,20 @@
 <!-- inactivité (10 décembre 2026; js/etat.js) : un toucher annule le retour à l'accueil -->
 <div id="avertissement" role="alertdialog" aria-labelledby="avertissement-texte" hidden><p id="avertissement-texte"></p><button type="button" id="btn-rester" class="bouton">Rester</button></div>
 
-<script src="js/toucher.js"></script>
+<script src="js/toucher.js?v=20261210-0350"></script>
 <script src="lib/openseadragon.min.js"></script>
 <script src="lib/model-viewer-umd.min.js"></script>
-<script src="js/iiif.js"></script>
-<script src="js/visionneuse.js"></script>
-<script src="js/pile.js"></script>
-<script src="js/video.js"></script>
-<script src="js/tableau-blanc.js"></script>
-<script src="js/carte-interactive.js"></script>
-<script src="js/entree.js"></script>
-<script src="js/filigrane.js"></script>
-<script src="js/ouverture.js"></script>
-<script src="js/parcours.js"></script>
-<script src="js/etat.js"></script>
-<script src="js/edition.js"></script>
+<script src="js/iiif.js?v=20261210-0350"></script>
+<script src="js/visionneuse.js?v=20261210-0350"></script>
+<script src="js/pile.js?v=20261210-0350"></script>
+<script src="js/video.js?v=20261210-0350"></script>
+<script src="js/tableau-blanc.js?v=20261210-0350"></script>
+<script src="js/carte-interactive.js?v=20261210-0350"></script>
+<script src="js/entree.js?v=20261210-0350"></script>
+<script src="js/filigrane.js?v=20261210-0350"></script>
+<script src="js/ouverture.js?v=20261210-0350"></script>
+<script src="js/parcours.js?v=20261210-0350"></script>
+<script src="js/etat.js?v=20261210-0350"></script>
+<script src="js/edition.js?v=20261210-0350"></script>
 </body>
 </html>

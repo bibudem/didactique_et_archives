@@ -155,7 +155,7 @@
     surEtat(etat) {   // -1 non démarrée, 0 terminée, 1 en lecture, 2 en pause, 3 en mémoire tampon, 5 prête
       if (etat === 1) {
         this.paused = false; this.ended = false;
-        // le lecteur de YouTube peut couper le son de lui-même pour pouvoir partir : on le suit
+        // le lecteur de YouTube peut couper le son automatiquement pour pouvoir partir : on le suit
         if (!this.sourdine && this.joueur.isMuted && this.joueur.isMuted()) { this.sourdine = true; this.envoyer('volumechange'); }
         if (!this.minuterie) this.minuterie = setInterval(() => this.lire(), 250);
         this.lire();
@@ -172,7 +172,7 @@
   }
 
   /* Film de l'ONF (9 décembre 2026) : inséré par le lecteur de l'ONF (onf.ca/film/…/embed/player/), sans copie hébergée.
-     Ce lecteur ne se pilote pas de l'extérieur : il garde ses propres commandes (lecture, pause, plein écran), et rien ne
+     Ce lecteur ne se pilote pas de l'extérieur : il conserve ses propres commandes (lecture, pause, plein écran), et rien ne
      le couvre. Même interface minimale qu'un élément <video> pour ce module : paused, ended, play(), pause(). */
   const MOTIF_ONF = /(?:onf|nfb)\.ca\/film\/([\w-]+)/;
   function idONF(src) { const m = MOTIF_ONF.exec(String(src || '')); return m ? m[1] : null; }

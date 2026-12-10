@@ -16,7 +16,7 @@
   'use strict';
   const Mur = window.Mur = window.Mur || {};
 
-  /* Mesures en unités du bouton (--b) : la légende garde ses proportions au mur (boutons de 114 px) comme en 16:9 (42 px) */
+  /* Mesures en unités du bouton (--b) : la légende conserve ses proportions au mur (boutons de 114 px) comme en 16:9 (42 px) */
   const CSS = `
 :root { --gris:#272727; --texte:#f1f1f1; --discret:#aaaaaa; --filet:#3a3a3a; --lien:#3ea6ff; --fond-bouton:rgba(39,39,39,0.94); --bande:calc(100vh / 3); }
 .leaflet-container, .mur-barre, .mur-panneau { font-family: "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif; }
@@ -84,7 +84,7 @@
     const essai = () => {
       if (w.map && w.overlaysTree && w.L) fin();
       else if (++n < 100) setTimeout(essai, 100);
-      else console.warn('Carte interactive : map ou overlaysTree introuvable; la carte garde ses propres commandes.');
+      else console.warn('Carte interactive : map ou overlaysTree introuvable; la carte conserve ses propres commandes.');
     };
     essai();
   }

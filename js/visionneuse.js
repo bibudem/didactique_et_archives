@@ -32,7 +32,7 @@
 
   function echelle(elementScene, valeur) { scene = elementScene; k = valeur || 1; }
 
-  // Image ordinaire (fichier du dépôt), sans service d'image IIIF
+  // Image ordinaire (fichier du répertoire GitHub), sans service d'image IIIF
   function ouvrirImage(element, url, options) {
     return ouvrir(element, null, Object.assign({ tileSources: { type: 'image', url: url } }, options || {}));
   }

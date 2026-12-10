@@ -4,7 +4,7 @@
 Projet : Mur de visualisation — Didactique et archives patrimoniales (FSÉ).
 
 Usage :
-    python3 horodatage_vers_webvtt.py "Mur de visualisation — fichier d'horodatage.xlsx" [dossier_de_sortie]
+    python3 horodatage_vers_webvtt.py "Mur de visualisation — fichier d'horodatage.xlsx" [dossier_de_sortie] [--donnees donnees]
 
 Entrée : la feuille « Horodatage » du gabarit. Seules les colonnes A à D sont lues :
     A  Vidéo                     nom du fichier vidéo, sans extension (ex. : scenario-1)
@@ -17,6 +17,12 @@ Les lignes dont la colonne H (« Exemple ») contient « oui » sont ignorées.
 Sortie : un fichier <vidéo>.horodatage.vtt par vidéo, à charger dans la page avec
     <track kind="metadata" src="scenario-1.horodatage.vtt" srclang="fr">
 Chaque repère contient une ligne JSON : {"objet": "<identifiant>"}.
+
+Moments de la page (10 décembre 2026) : avec --donnees <dossier>, le script remplace aussi le champ « moments » de
+<dossier>/<vidéo>.json (ex. : donnees/scenario-1.json pour la vidéo « scenario-1 ») par les repères de la feuille :
+[{"objet": "<identifiant>", "timecode": <début en secondes>}], en ordre de début. C'est ce champ que la page lit pour
+faire apparaître les vignettes de la ligne des moments au fil de la vidéo. Le reste du fichier est conservé. Un
+identifiant absent de <dossier>/objets.json est signalé : la page n'affiche pas un moment dont l'objet est inconnu.
 
 Fin facultative : si la cellule est vide, la fin est le début du repère suivant de la même vidéo;
 pour le dernier repère, la fin est le début plus 10 secondes.
@@ -118,12 +124,42 @@ def ecrire(reperes, dossier):
     return fichiers
 
 
+def ecrire_moments(reperes, donnees):
+    """Remplace le champ « moments » de donnees/<vidéo>.json; signale les identifiants absents de donnees/objets.json."""
+    connus = None
+    if (donnees / "objets.json").exists():
+        connus = {o["id"] for o in json.loads((donnees / "objets.json").read_text(encoding="utf-8"))}
+    for video, liste in sorted(reperes.items()):
+        chemin = donnees / f"{video}.json"
+        if not chemin.exists():
+            print(f"{chemin} : absent; moments de « {video} » non écrits")
+            continue
+        scenario = json.loads(chemin.read_text(encoding="utf-8"))
+        scenario["moments"] = [{"objet": r["objet"], "timecode": round(r["debut"], 3)}
+                               for r in sorted(liste, key=lambda r: r["debut"])]
+        chemin.write_text(json.dumps(scenario, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"{chemin} : {len(liste)} moment(s)")
+        if connus is not None:
+            for r in liste:
+                if r["objet"] not in connus:
+                    print(f"  - ligne {r['ligne']} : « {r['objet']} » est absent de objets.json; la page n'affichera pas ce moment")
+
+
 def main():
-    if len(sys.argv) < 2:
+    args = sys.argv[1:]
+    donnees = None
+    if "--donnees" in args:
+        i = args.index("--donnees")
+        if i + 1 >= len(args):
+            print("--donnees : indiquer le dossier des données (ex. : --donnees donnees)")
+            sys.exit(1)
+        donnees = Path(args[i + 1])
+        del args[i:i + 2]
+    if not args:
         print(__doc__)
         sys.exit(1)
-    source = Path(sys.argv[1])
-    dossier = Path(sys.argv[2]) if len(sys.argv) > 2 else source.parent
+    source = Path(args[0])
+    dossier = Path(args[1]) if len(args) > 1 else source.parent
     reperes, erreurs = lire(source)
     if erreurs:
         print("Aucun fichier écrit. À corriger dans la feuille « Horodatage » :")
@@ -135,6 +171,8 @@ def main():
         sys.exit(0)
     for chemin, n in ecrire(reperes, dossier):
         print(f"{chemin} : {n} repère(s)")
+    if donnees is not None:
+        ecrire_moments(reperes, donnees)
 
 
 if __name__ == "__main__":

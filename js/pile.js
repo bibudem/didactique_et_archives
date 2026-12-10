@@ -142,7 +142,7 @@
     return e;
   }
 
-  /* Image d'un objet : fichier du dépôt (objets conservés dans le dépôt du site), ou image IIIF de la première toile */
+  /* Image d'un objet : fichier du répertoire GitHub (objets conservés dans le répertoire GitHub du site), ou image IIIF de la première toile */
   function sourceImage(o) {
     if (o.image) return Promise.resolve(P.adresse(o.image));
     if (!o.manifeste) return Promise.resolve(null);
@@ -332,7 +332,7 @@
   }
 
   const ETALEES = 5, ECHELLE_DESSOUS = 0.75, ANGLE = 12, PLACES = [-1, 1, -0.6, 0.6, -0.8];   // cartes précédentes visibles; leur taille et leur angle maximal (degrés); places de base
-  // pseudo-hasard stable pendant un parcours (une carte garde sa place), tiré de nouveau à chaque parcours (P.graine)
+  // pseudo-hasard stable pendant un parcours (une carte conserve sa place), tiré de nouveau à chaque parcours (P.graine)
   function hasard(n) { const x = Math.sin((n + P.graine) * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); }
   /* Disposition d'un parcours : les cinq places de base, dans un ordre tiré au hasard, du côté gauche ou droit (au hasard),
      à une distance du bord qui varie un peu; cinq cartes qui se suivent dans le fil occupent toujours cinq places différentes */
@@ -398,7 +398,7 @@
       cadre.style.height = Math.max(0, h * s) + 'px';
       if (c.dataset.rang === '0') dessus = c;
     });
-    // cartes précédentes : en désordre, de part et d'autre de la carte du dessus; chacune garde sa place (selon son rang
+    // cartes précédentes : en désordre, de part et d'autre de la carte du dessus; chacune conserve sa place (selon son rang
     // dans le fil) et chevauche plus ou moins la carte du dessus, sans sortir de la zone
     pile.querySelectorAll('.carte-pile:not([data-rang="0"])').forEach(c => {
       const k = Number(c.dataset.indice), e = ECHELLE_DESSOUS;

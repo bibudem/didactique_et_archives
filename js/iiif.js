@@ -74,7 +74,7 @@
     return [String(v)];
   }
 
-  // Le texte des manifestes peut contenir un peu de HTML : on n'en garde que le texte.
+  // Le texte des manifestes peut contenir un peu de HTML : on n'en conserve que le texte.
   function texteSeul(t) {
     if (!/[<&]/.test(t)) return t.trim();
     const d = new DOMParser().parseFromString(t, 'text/html');

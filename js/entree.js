@@ -13,7 +13,7 @@
    points cliquables ») : comme les détails des cartes de la pile (js/pile.js), aucune marque au repos; la main invite à
    toucher. Toucher l'objet ailleurs montre 2 secondes de fins cercles aux zones; toucher une zone ouvre, à côté, la
    vignette de la source où elle mène, avec son libellé; toucher la vignette pose cette source sur la pile. En mode édition,
-   les points gardent leur vignette ronde, toujours visible. Photo 360 et image; le modèle 3D garde ses points visibles. */
+   les points conservent leur vignette ronde, toujours visible. Photo 360 et image; le modèle 3D conserve ses points visibles. */
 (function () {
   'use strict';
   const Mur = window.Mur = window.Mur || {};
@@ -219,7 +219,7 @@
     (def.points || []).forEach((p, i) => {
       if (p.x == null || !p.objet) return;
       let b;
-      if (def.edition) {   // mode édition : le point garde sa vignette ronde, toujours visible
+      if (def.edition) {   // mode édition : le point conserve sa vignette ronde, toujours visible
         b = pastille(i, 'point-entree point-tour');
         ecouter(b, () => activer(i));
       } else b = zone(i, div, ecouter);

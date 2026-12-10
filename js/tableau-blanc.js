@@ -3,7 +3,7 @@
    isCollabDisabled = isRunningInIframe(). La salle s'ouvre donc dans une fenêtre à part, posée sur la zone
    du tableau blanc (colonnes 3 à 9 de la rangée du bas). « Réduire le tableau blanc » ferme cette fenêtre;
    le contenu reste dans la salle.
-   Le lien de la salle contient sa clé de chiffrement : il n'est jamais écrit dans le dépôt.
+   Le lien de la salle contient sa clé de chiffrement : il n'est jamais écrit dans le répertoire GitHub.
    Il se donne dans l'adresse de la page, après le # (partie jamais transmise au serveur) :
      index.html#salle=<identifiant>,<clé>
    ou par le champ des consignes; il est alors gardé dans ce navigateur (localStorage). */

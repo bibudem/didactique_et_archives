@@ -135,7 +135,7 @@
     if (iu !== O.iu) { O.iu = iu; O.el.titre.classList.toggle('iu', iu); }
     if (etat === O.etat) return;
     O.etat = etat;
-    O.el.titre.className = (etat === 2 ? 'visible sortie' : etat === 1 ? 'visible' : '') + (O.iu ? ' iu' : '');   // « sortie » garde les mots posés
+    O.el.titre.className = (etat === 2 ? 'visible sortie' : etat === 1 ? 'visible' : '') + (O.iu ? ' iu' : '');   // « sortie » conserve les mots posés
   }
 
   function basculer() {
