@@ -12,7 +12,7 @@ Une personne choisit un scénario, puis construit un parcours en touchant des im
 | --- | --- | --- |
 | Titre et question | Colonnes 1 et 2, rangées 1 et 2 (16:9 : 440 px à gauche) | Titre et question du scénario |
 | Objet | Colonnes 3 à 6, rangées 1 et 2 (16:9 : 928 × 928 px au centre) | Un seul objet : l'objet de départ (vidéo ou photo 360), puis l'image choisie |
-| Notice | Colonnes 7 à 9, rangées 1 et 2 (16:9 : 520 px à droite) | Notice de l'image au centre, en deux niveaux selon le gabarit; au départ, les consignes de la fiche |
+| Notice | Colonnes 7 à 9, rangées 1 et 2 (16:9 : 520 px à droite) | Notice de l'image au centre, tirée de l'EDSR; au départ, les consignes de la fiche |
 | Bas | Colonnes 1 à 9, rangée 3 (16:9 : bande de 120 px) | Menu du coin et fil des images vues; tableau blanc |
 
 | État | Déclencheur | Effet |
@@ -28,7 +28,7 @@ Principes du parcours (option A, « un objet à la fois », 10 décembre 2026) :
 - un seul objet au centre : l'objet de départ, puis l'image choisie; son plein écran est au bout de sa légende. Plus de cartes étalées, de flèches, de X ni de constellation;
 - aucun point sur l'image : elle reste intacte (une main animée indique qu'elle se touche). Toucher un détail ouvre, à côté, la vignette ronde de l'image où il mène, avec le nom du détail; toucher la vignette pose cette image au centre. Toucher l'image ailleurs fait apparaître 2 secondes de fins cercles aux détails, pour montrer où toucher. Un seul choix ouvert à la fois. Une zone sans source liée (droits à confirmer, par exemple) n'apparaît pas; en mode édition, la vignette reste sur son endroit;
 - rien en filigrane sur les cartes : la légende donne le titre court, puis le crédit court, en texte discret;
-- la notice de la carte du dessus s'ouvre au premier toucher, puis d'elle-même à chaque choix. Elle suit le gabarit, en deux niveaux : d'abord le titre court, la date ou l'époque, et le texte pédagogique s'il est rédigé par l'équipe; puis, par « Voir la source », la contextualisation, le crédit complet (avec son lien), les cinq premiers mots-clés et, pour un objet, les matériaux et les dimensions. Le deuxième niveau reste ouvert d'une carte à l'autre jusqu'à « Masquer la source ». Aucun texte rédigé pour la maquette. La notice s'aligne sur le haut de l'image de la carte; au mur, elle prend toute sa zone, en plus gros;
+- la notice de la carte du dessus s'ouvre au premier toucher, puis d'elle-même à chaque choix. Elle reprend la notice de l'EDSR, sans bouton : le titre court, puis les champs Auteur(s), Date de création, Notice et Permalien de la notice des Collections spéciales (sans ces champs, le crédit complet). Aucun texte rédigé pour la maquette. La notice s'aligne sur le haut de l'image de la carte; au mur, elle prend toute sa zone, en plus gros;
 - une image ne revient jamais deux fois dans le même fil;
 - au bas, le fil : une vignette ronde par image vue, l'objet de départ en premier (avec le pictogramme de son type), l'image au centre en surbrillance; toucher une vignette y revient; un nouveau choix remplace les images qui suivaient; jamais les choix à venir, qui se découvrent sur l'image;
 - au départ d'une vidéo, qui n'a pas encore de zones (moments de la vidéo, phase 4), « Suite », dans le fil, pose l'image de départ du parcours;
@@ -84,7 +84,7 @@ Avec `?parcours=1`, la page note chaque geste et son heure dans le navigateur de
 
 | Fichier | Contenu |
 | --- | --- |
-| `donnees/objets.json` | Objets : identifiant (lien permanent), manifeste IIIF ou image du site, vues de la photo 360 (`vues_360`), titre court, date ou époque (`date`; sinon celle du manifeste), texte pédagogique (`texte_pedagogique`; `texte_indicatif: true` : rédigé pour la maquette, non affiché), contextualisation, thèmes, mots-clés (les cinq premiers s'affichent, dans l'ordre du fichier), matériaux et dimensions (`materiaux`, `dimensions`), crédits court et complet |
+| `donnees/objets.json` | Objets : identifiant (lien permanent), manifeste IIIF ou image du site, vues de la photo 360 (`vues_360`), titre court, date ou époque (`date`), texte pédagogique (`texte_pedagogique`; `texte_indicatif: true` : rédigé pour la maquette), contextualisation, thèmes, mots-clés, matériaux et dimensions (`materiaux`, `dimensions`), crédits court et complet (le crédit court s'affiche dans la légende de la carte; la notice affichée vient de l'EDSR) |
 | `donnees/scenarios.json` | Thème (affiché sur la vidéo d'ouverture et en tête de l'accueil) et son titre en inuktitut (`theme_inuktitut`), intitulé de l'accueil (`accueil` : `titre` et `texte`), vidéo d'ouverture (moment d'apparition du titre, `titre_apres`, et du titre en inuktitut, `titre_inuktitut_apres`; vide : avec le titre) et liste des trois scénarios |
 | `donnees/scenario-N.json` | Parcours d'un scénario : entrée (`video`, `modele3d`, `image`, `photo360` ou `carte-interactive`), zones de l'objet de départ (`points`), image de départ, éléments de chaque image (`x`, `y`, `libelle`, `vers`), question |
 | `donnees/carte-interactive/` | Carte interactive du scénario 3 (exportation qgis2web), avec ses propres bibliothèques; affichée dans un cadre, où la page ajoute ses styles et sa légende sans modifier aucun de ses fichiers |

@@ -111,9 +111,6 @@
     const od = depart && E.objets.get(depart);
     noter('scénario choisi', { scenario: sc.numero, titre: s.titre, objet: depart, detail: od ? (od.titre_court || od.titre || '') : '' });
     reduireVideo();
-    // nouveau scénario : la notice montre son premier niveau; « Voir la source » ouvre le deuxième, qui reste ouvert d'une
-    // image à l'autre jusqu'à « Masquer la source » (10 décembre 2026, réalignement sur le gabarit)
-    E.niveau = '1';
     boiteAGauche(false);   // le titre seul, à droite, jusqu'à ce que l'entrée prenne sa taille
     fermerObjet();
     scene.classList.remove('un-objet', 'au-depart');
@@ -517,7 +514,6 @@
     const jeton = ++E.jeton;
     if (!E.courant || E.courant.id !== id) noter('notice ouverte', { objet: id, titre: o.titre });   // pas deux fois la même notice de suite
     scene.dataset.objet = 'oui';
-    scene.dataset.niveau = E.niveau || '1';   // le deuxième niveau garde son état d'une notice à l'autre
     ajuster($('carre-gauche'));   // titre et question du scénario, à gauche, dans la boîte inversée
     E.courant = { id, service: null, champs: { titre: o.titre } };
     remplirDescription(id, E.courant.champs, 'lecture');
@@ -531,7 +527,7 @@
       const src = adresse(o.image);
       E.courant = { id, service: null, image: src, champs: o.notice === false ? { titre: ch.titre, sansNotice: true } : ch };
       remplirDescription(id, ch, o.notice === false ? 'sans-notice' : undefined);   // "notice": false (objets.json) : titre seul
-      if (o.notice !== false) niveaux(o, ch);
+      if (o.notice !== false) niveaux(o);
       if (!apercu()) return;
       messageImage('Chargement de l\'image…');
       E.viewer = Mur.visionneuse.ouvrirImage($('visionneuse'), src, APERCU);
@@ -544,7 +540,7 @@
       const src = adresse(o.modele3d);
       E.courant = { id, service: null, modele: src, champs: ch };
       remplirDescription(id, ch);
-      niveaux(o, ch);
+      niveaux(o);
       if (!apercu()) return;
       messageImage('Chargement du modèle 3D…');
       E.modele = creerModele($('visionneuse'), src, o.titre);
@@ -563,7 +559,7 @@
       const svc = Mur.iiif.service(m);
       E.courant = { id, service: svc, champs: ch };
       remplirDescription(id, ch);
-      niveaux(o, ch);
+      niveaux(o);
       if (!apercu()) return;
       if (!svc) { messageImage('Aucune image dans le manifeste.'); return; }
       E.viewer = Mur.visionneuse.ouvrir($('visionneuse'), svc, APERCU);
@@ -616,7 +612,7 @@
     if (ch.entrees && ch.entrees.length) {
       /* Notice de l'EDSR au complet : toutes les entrées du manifeste, dans leur ordre, avec leurs étiquettes.
          Sans les mots-clés; « [placeholder] » s'affiche « à venir ». Sert à la vérification des notices (?notices=1); au
-         mur, niveaux() la remplace par la notice en deux niveaux du gabarit. */
+         mur, niveaux() n'en garde que le titre court et quatre champs. */
       const ATTENTE = Mur.iiif.ATTENTE;
       for (const e of ch.entrees) {
         if (e.etiquette === 'Mot-clé (s)' || e.etiquette === 'Mots-clés') continue;
@@ -646,56 +642,27 @@
     d.appendChild(dl);
   }
 
-  /* Notice en deux niveaux (10 décembre 2026, réalignement sur le gabarit : champs d'une source) :
-     - niveau 1 : le titre court, la date ou l'époque (donnees/objets.json, sinon la date du manifeste), et le texte
-       pédagogique s'il est rédigé par l'équipe (un texte marqué « texte_indicatif » ne s'affiche pas);
-     - niveau 2, par « Voir la source » : la contextualisation, le crédit complet (avec son lien), les mots-clés (les cinq
-       premiers, dans l'ordre des données) et, pour un objet, les matériaux et les dimensions.
-     Le crédit complet remplace les champs Auteur(s), Date de création, Notice et Permalien de la notice précédente. Sans
-     contenu au deuxième niveau, pas de bouton. Aucun texte rédigé pour la maquette. */
-  const MOTS_CLES = 5;
-  function niveaux(o, ch) {
+  /* Notice (10 décembre 2026) : celle de l'EDSR, sans bouton. Le titre court de la carte, puis seulement de vrais champs
+     de la notice des Collections spéciales, réduits à ceux qui servent au mur : Auteur(s), Date de création, Notice et
+     Permalien (ou leurs équivalents). Aucun texte rédigé pour la maquette. Sans ces champs (objet hors IIIF), la référence
+     complète. La notice en deux niveaux du gabarit (« Voir la source ») est retirée le même jour, à la demande de l'équipe. */
+  const CHAMPS_NOTICE = [['Auteur(s)', 'Auteur', 'Créateur'], ['Date de création', 'Date'], ['Notice'], ['Permalien', 'Lien permanent']];
+  function niveaux(o) {
     const d = $('objet-description');
-    d.textContent = '';
-    d.appendChild(element('h3', 'titre', o.titre_court || (ch && ch.titre) || o.titre || o.id));
-    const date = valeur(liste(o.date)) || valeur(ch && ch.date);
-    if (date) d.appendChild(element('p', 'date', date));
-    if (o.texte_pedagogique && !o.texte_indicatif) d.appendChild(element('p', 'texte-pedagogique', o.texte_pedagogique));
-    const n2 = element('div', 'niveau-2');
-    n2.id = 'notice-niveau-2';
-    if (o.contextualisation) n2.appendChild(element('p', 'contexte', o.contextualisation));
-    if (o.credit) { const c = element('p', 'credit-complet'); c.innerHTML = reference(o.credit); n2.appendChild(c); }
-    const mots = liste(o.mots_cles).slice(0, MOTS_CLES);
-    if (mots.length) {
-      n2.appendChild(element('p', 'sous-titre', 'Mots-clés'));
-      const ul = element('ul', 'mots');
-      mots.forEach(m => ul.appendChild(element('li', null, m)));
-      n2.appendChild(ul);
+    const titre = d.querySelector('.titre');
+    if (titre && o.titre_court) titre.textContent = o.titre_court;
+    const dl = d.querySelector('dl');
+    const champs = element('dl', 'champs');
+    if (dl) {
+      const dts = [...dl.querySelectorAll('dt')];
+      for (const noms of CHAMPS_NOTICE) {
+        const dt = dts.find(x => noms.includes(x.textContent.trim()));
+        if (dt && dt.nextElementSibling && !dt.nextElementSibling.classList.contains('a-venir')) champs.append(dt.cloneNode(true), dt.nextElementSibling.cloneNode(true));
+      }
     }
-    const materiaux = valeur(liste(o.materiaux)), dimensions = valeur(liste(o.dimensions));
-    if (materiaux || dimensions) {
-      const dl = element('dl', 'champs');
-      if (materiaux) dl.append(element('dt', null, 'Matériaux'), element('dd', null, materiaux));
-      if (dimensions) dl.append(element('dt', null, 'Dimensions'), element('dd', null, dimensions));
-      n2.appendChild(dl);
-    }
-    if (n2.children.length) {
-      const b = element('button', 'bouton voir-source');
-      b.type = 'button';
-      b.setAttribute('aria-controls', n2.id);
-      const maj = () => {
-        const ouvert = scene.dataset.niveau === '2';
-        b.textContent = ouvert ? 'Masquer la source' : 'Voir la source';
-        b.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
-      };
-      b.addEventListener('click', () => {
-        E.niveau = scene.dataset.niveau = scene.dataset.niveau === '2' ? '1' : '2';
-        maj();
-        noter(E.niveau === '2' ? 'source affichée' : 'source masquée', { objet: o.id, titre: o.titre_court || o.titre });
-      });
-      maj();
-      d.append(b, n2);
-    }
+    [...d.children].forEach(e => { if (e !== titre) e.remove(); });
+    if (champs.children.length) d.appendChild(champs);
+    else if (o.credit) { const c = element('p', 'credit-complet'); c.innerHTML = reference(o.credit); d.appendChild(c); }
     alignerNotice();
   }
   /* Notice alignée sur le haut de l'image de la carte du dessus (10 décembre 2026, capture annotée) */

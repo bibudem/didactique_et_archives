@@ -923,11 +923,6 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 .ancre-zone { width: 0; height: 0; }   /* superposition d'OpenSeadragon : la zone se centre sur l'ancre */
 .entree-image .main-toucher { left: 50%; top: 82%; }
 .entree-image.montre .main-toucher, #scene.edition .entree-image .main-toucher { opacity: 0; visibility: hidden; }
-/* Notice en deux niveaux (js/etat.js) : la date discrète sous le titre court; « Voir la source » ouvre le deuxième niveau */
-#objet-description :is(.date, .texte-pedagogique, .contexte, .credit-complet) { margin: 0; }
-#objet-description .date { font-size: var(--taille-texte); color: var(--discret); }
-#objet-description .voir-source { align-self: flex-start; margin-top: 0.3em; }
-#scene:not(.e169) #objet-description :is(.date, .contexte, .sous-titre, .mots li, .voir-source) { font-size: calc(var(--t) * 1.1); }
 /* Titre en inuktitut, sous le titre du thème (js/ouverture.js) : en syllabaire, s'il est rempli; polices du système
    (Euphemia UCAS sur macOS et Windows, Noto Sans Canadian Aboriginal si elle est installée) */
 #ouverture-iu { display: block; margin-top: 0.3em; font-size: 0.5em; font-weight: 600; letter-spacing: 0; text-transform: none;
