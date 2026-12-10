@@ -63,6 +63,7 @@
     P.objetDepart = o.objetDepart || null;
     P.temps = null;
     P.decouverts = new Set();   // zones de l'objet de départ déjà ouvertes : leur vignette est sur la ligne des moments
+    P.ouverts = new Set();   // images déjà ouvertes : le point qui y mène est coché (css/mur.css)
     P.nouveau = null;
     P.hist = [];
     P.i = -1;
@@ -92,6 +93,7 @@
     const deja = P.hist.slice(0, P.i + 1).findIndex(h => h.id === vers);
     if (deja >= 0) { aller(deja); return; }   // image déjà dans le fil : on y revient, sans la reposer une deuxième fois
     P.animer = P.i < 0;   // depuis l'objet de départ : la carte sort de sa vignette (rendre)
+    if (P.ouverts) P.ouverts.add(vers);
     P.hist = P.hist.slice(0, P.i + 1);   // comme dans un navigateur : un nouveau choix remplace les cartes suivantes
     P.hist.push({ id: vers, libelle: texte || null });
     P.i = P.hist.length - 1;
@@ -235,10 +237,10 @@
     // éléments à toucher (zones), sans ceux qui mènent à une image déjà dans le fil
     const zones = elements(h.id, k);
     const suivante = P.hist[k + 1];
-    /* Détails de l'image (10 décembre 2026, à la demande de l'équipe) : aucun point visible, l'image reste intacte.
-       Toucher un détail ouvre, à côté, la vignette de l'image où il mène, avec le nom du détail; toucher la vignette pose
-       cette image sur la pile. Toucher ailleurs sur l'image fait apparaître 2 secondes de fins cercles aux détails, pour
-       montrer où toucher. Un seul choix ouvert à la fois. En mode édition, la vignette reste sur son endroit. */
+    /* Détails de l'image (10 décembre 2026, à la demande de l'équipe) : un point toujours visible à chaque détail (proposition
+       A : double contour, pulsation de 3 secondes à l'ouverture, coché une fois l'image vue; css/mur.css). Toucher un détail
+       ouvre, à côté, la vignette de l'image où il mène, avec le nom du détail; toucher la vignette pose cette image sur la
+       pile. Un seul choix ouvert à la fois. En mode édition, la vignette reste sur son endroit. */
     let reperesMinuterie = null;
     const reperer = () => {
       cadre.classList.add('reperes');
@@ -255,9 +257,10 @@
         d.style.left = (100 * z.x) + '%';
         d.style.top = (100 * z.y) + '%';
         if (suivante && suivante.id === z.vers) d.classList.add('choisie');
+        if (vu(z.vers)) d.classList.add('vu');   // image déjà ouverte : point coché
         const point = element('button', 'detail-point');
         point.type = 'button';
-        point.setAttribute('aria-label', z.libelle + ' : afficher le choix');
+        point.setAttribute('aria-label', z.libelle + (vu(z.vers) ? ' (déjà vu)' : '') + ' : afficher le choix');
         point.setAttribute('aria-expanded', 'false');
         const choix = element('button', 'detail-choix');
         choix.type = 'button';
@@ -402,6 +405,8 @@
      ligne des moments, et y retourne en se refermant (le mouvement montre d'où elle vient et où elle va). Sans mouvement si
      le système demande de réduire les animations. */
   function ouverte() { return !!P.objetDepart && !P.edition && P.i >= 0; }
+  // image déjà ouverte (depuis un détail, une zone de l'objet de départ ou la ligne des moments)
+  function vu(id) { return !!id && ((P.ouverts && P.ouverts.has(id)) || (P.decouverts && P.decouverts.has(id))); }
   // notice intégrée à la carte : avec un objet de départ, dans la disposition « un objet à la fois », hors mode édition
   function noticeIntegree() { return !!P.objetDepart && !P.edition && !!P.el.pile.closest('.un-objet') && !!document.getElementById('bloc-description'); }
   function ramenerNotice() {
@@ -466,12 +471,16 @@
       const cadre = c.querySelector('.carte-image');
       cadre.style.width = c.style.width = Math.max(0, l * s) + 'px';   // la carte a la largeur de son image : un long titre se raccourcit (…)
       cadre.style.height = Math.max(0, h * s) + 'px';
-      if (N) {   // la carte : l'image (au moins la moitié de la hauteur en largeur) et la notice; toute la hauteur offerte, pour la notice
+      if (N) {   // la carte : l'image en passe-partout (marge M) et la notice; toute la hauteur offerte, pour la notice
+        const M = parseFloat(cs.getPropertyValue('--passe-partout')) || 0;
+        const hc = maxH * reduction, s2 = Math.max(0, Math.min((maxL * reduction - 2 * M) / l, (hc - 2 * M) / h));
+        cadre.style.width = (l * s2) + 'px';
+        cadre.style.height = (h * s2) + 'px';
         const visuel = c.querySelector('.carte-visuel');
-        const lv = Math.max(l * s, maxH * reduction * 0.5);
+        const lv = Math.max(l * s2 + 2 * M, hc * 0.5);
         if (visuel) visuel.style.width = lv + 'px';
         c.style.width = (lv + N) + 'px';
-        c.style.height = (maxH * reduction) + 'px';
+        c.style.height = hc + 'px';
       } else c.style.height = '';
       if (c.dataset.rang === '0') dessus = c;
     });
@@ -785,7 +794,7 @@
   }
 
   Mur.pile = {
-    init, charger, vider, choisir, aller, temps, decouvrir, ouverte, fermer, libelle, edition, rafraichir, vignette, poserVignette, MAIN,
+    init, charger, vider, choisir, aller, temps, decouvrir, ouverte, fermer, vu, libelle, edition, rafraichir, vignette, poserVignette, MAIN,
     get fil() { return P.hist.map(h => h.id); },
     get indice() { return P.i; },
     get choix() { return P.hist.filter(h => h.libelle).length; },   // cartes posées par un choix (la carte de départ n'en est pas une)

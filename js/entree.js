@@ -60,7 +60,7 @@
     return b;
   }
 
-  // Zone de l'objet de départ, hors mode édition : une zone sensible invisible et, à côté, le choix (vignette et libellé)
+  // Zone de l'objet de départ, hors mode édition : un point toujours visible (coché une fois la source vue) et, à côté, le choix (vignette et libellé)
   function bouton(classe) {
     const b = document.createElement('button');
     b.type = 'button';
@@ -80,6 +80,7 @@
     const d = document.createElement('div');
     d.className = 'detail' + (p.x > 0.6 ? ' a-gauche' : '');   // près du bord droit : le choix s'ouvre à gauche
     d.dataset.indice = i;
+    if (p.objet && Mur.pile && Mur.pile.vu && Mur.pile.vu(p.objet)) d.classList.add('vu');   // source déjà vue : point coché (css/mur.css)
     const point = bouton('detail-point');
     point.setAttribute('aria-label', (p.libelle || 'Zone ' + (i + 1)) + ' : afficher le choix');
     point.setAttribute('aria-expanded', 'false');
@@ -99,7 +100,7 @@
       point.setAttribute('aria-expanded', ouvrir ? 'true' : 'false');
       montrer();
     });
-    ecouter(choix, () => { fermerChoix(hote); activer(i); });
+    ecouter(choix, () => { fermerChoix(hote); d.classList.add('vu'); activer(i); });
     d.append(point, choix);
     return d;
   }

@@ -169,15 +169,24 @@ p { margin: 0; }
   padding: 0.12em 0.55em; white-space: nowrap; background: rgba(0, 0, 0, 0.72); border-radius: var(--rayon-puce);
 }
 .zone.a-gauche .zone-etiquette { left: auto; right: calc(100% + 0.35em); }
-/* Détails de l'image (js/pile.js; 10 décembre 2026) : aucun point visible; une zone sensible, assez grande pour le
-   doigt, à l'endroit de chaque détail. Toucher l'image ailleurs : de fins cercles s'y montrent 2 secondes. Toucher un
-   détail : son cercle reste, et la vignette de l'image où il mène s'ouvre à côté, avec le nom du détail */
+/* Détails de l'image et zones de l'objet de départ (js/pile.js, js/entree.js) : une zone sensible, assez grande pour le
+   doigt (1,3 point : environ 98 px en 16:9, au-dessus des 44 px de WCAG 2.5.5), à l'endroit de chaque détail. Toucher un
+   détail : la vignette de l'image où il mène s'ouvre à côté, avec le nom du détail.
+   Points toujours visibles (proposition A, 10 décembre 2026, à la demande de l'équipe; ils n'apparaissaient qu'au toucher) :
+   un point blanc cerclé de noir, puis d'un fin halo blanc, lisible sur une gravure pâle comme sur une photo sombre (au moins
+   3:1 contre le fond, WCAG 1.4.11); il pulse doucement 3 secondes à l'ouverture de l'image; une fois sa source vue, il
+   devient noir, coché. */
 .detail { position: absolute; z-index: 2; width: calc(var(--point) * 1.3); height: calc(var(--point) * 1.3); transform: translate(-50%, -50%); }
 .detail-point { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
-.detail-point::after { content: ''; position: absolute; left: 50%; top: 50%; width: calc(var(--point) * 0.5); height: calc(var(--point) * 0.5);
-  transform: translate(-50%, -50%); box-sizing: border-box; border-radius: 50%; border: max(1.5px, calc(var(--bouton) * 0.04)) solid #fff;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(0, 0, 0, 0.45); opacity: 0; transition: opacity 0.3s; }
-.carte-image.reperes .detail-point::after, .detail.ouvert .detail-point::after { opacity: 1; }
+.detail-point::after { content: ''; position: absolute; left: 50%; top: 50%; width: calc(var(--point) * 0.36); height: calc(var(--point) * 0.36);
+  transform: translate(-50%, -50%); box-sizing: border-box; border-radius: 50%; border: calc(var(--point) * 0.07) solid #111; background: #fff;
+  box-shadow: 0 0 0 max(1.5px, calc(var(--point) * 0.025)) rgba(255, 255, 255, 0.95), 0 2px 6px rgba(0, 0, 0, 0.45); }
+.detail-point::before { content: ''; position: absolute; left: 50%; top: 50%; width: calc(var(--point) * 0.36); height: calc(var(--point) * 0.36);
+  transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; animation: repere-pulse 1.5s ease-out 2; }
+@keyframes repere-pulse { from { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.8); } to { box-shadow: 0 0 0 calc(var(--point) * 0.32) rgba(255, 255, 255, 0); } }
+.detail.vu .detail-point::after { border-color: #fff; box-shadow: 0 0 0 max(1.5px, calc(var(--point) * 0.025)) #111, 0 2px 6px rgba(0, 0, 0, 0.45);
+  background: #111 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 64% no-repeat; }
+@media (prefers-reduced-motion: reduce) { .detail-point::before { animation: none; } }
 .detail-choix { position: absolute; left: calc(100% - var(--point) * 0.1); top: 50%; transform: translateY(-50%); display: none; align-items: center; gap: 0.45em;
   padding: calc(var(--point) * 0.06) 0.8em calc(var(--point) * 0.06) calc(var(--point) * 0.06); border: 0; border-radius: var(--point);
   background: rgba(0, 0, 0, 0.75); color: #fff; font: inherit; font-size: var(--taille-texte); white-space: nowrap; cursor: pointer; touch-action: manipulation; }
@@ -934,7 +943,6 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
    2 secondes quand on touche l'objet ailleurs; photo 360 : seulement sur leur vue, l'objet en grand, hors rotation */
 .entree-tour .detail { display: none; }
 #scene.entree-grande .entree-tour:not(.tourne) .detail.vue-active { display: block; }
-.entree-tour.reperes .detail-point::after, .entree-image.reperes .detail-point::after { opacity: 1; }
 .ancre-zone { width: 0; height: 0; }   /* superposition d'OpenSeadragon : la zone se centre sur l'ancre */
 .entree-image .main-toucher { left: 50%; top: 82%; }
 .entree-image.montre .main-toucher, #scene.edition .entree-image .main-toucher { opacity: 0; visibility: hidden; }
@@ -977,7 +985,7 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 /* sous le voile, l'objet de départ ne réagit pas : ses étiquettes et ses commandes s'effacent (« Glisser pour faire tourner »,
    source en filigrane, plein écran, lecture, zoom), aux scénarios 1 et 2 (10 décembre 2026, à la demande de l'équipe) */
 #scene.un-objet:not(.au-depart):not(.video-plein) #video-bloc :is(.tour-invite, .filigrane, #video-plein-barre, #entree-commandes, #btn-lecture, #video-titre) { visibility: hidden; }
-#scene.un-objet:not(.au-depart) #pile { z-index: 5; pointer-events: auto; --pile-echelle: 0.84; background: rgba(0, 0, 0, 0.62); transition: background-color 0.26s; }
+#scene.un-objet:not(.au-depart) #pile { z-index: 5; pointer-events: auto; --pile-echelle: 0.84; background: rgba(0, 0, 0, 0.75); transition: background-color 0.26s; }   /* voile à 75 % : la carte se détache du fond */
 #scene.un-objet:not(.au-depart) #pile.fermeture { background: transparent; }
 .carte-retour { position: absolute; z-index: 2; top: calc(var(--bouton) * 0.3); right: calc(var(--bouton) * 0.3); }   /* X : en haut à droite de la carte, comme les autres pictogrammes */
 @media (prefers-reduced-motion: reduce) { #scene.un-objet:not(.au-depart) #pile { transition: none; } }
@@ -985,18 +993,23 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
    of Common Region » : ce qui partage un cadre se lit comme un tout) : l'image à gauche, sa notice à droite, dans la même
    carte; la carte et son voile couvrent aussi la zone de la notice. La notice, en couches (js/etat.js) : cartel en tête,
    puis trois groupes, l'étiquette au-dessus de sa valeur; une colonne de 50 à 70 caractères, qui défile. */
-#scene.e169.un-objet #pile { --notice-largeur: 440px; }
-#scene.un-objet:not(.e169) #pile { --notice-largeur: 1900px; }
+#scene.e169.un-objet #pile { --notice-largeur: 440px; --passe-partout: 24px; }
+#scene.un-objet:not(.e169) #pile { --notice-largeur: 1900px; --passe-partout: 72px; }
 #scene.e169.un-objet:not(.au-depart) #pile { right: -504px; }
 #scene.un-objet:not(.e169):not(.au-depart) #pile { right: calc(var(--marge) - 3840px); }
-.carte-pile.avec-notice { flex-direction: row; background: var(--surface-panneau, #1c1c1c); }
-.carte-visuel { position: relative; flex: none; display: flex; align-items: center; justify-content: center; min-width: 0; background: #000; }
+/* cadre commun (10 décembre 2026, à la demande de l'équipe) : une seule surface pour l'image et sa notice, un contour clair
+   (#6b6b6b : 3,5:1 contre le voile, WCAG 1.4.11) et une ombre; l'image en passe-partout, sur la même surface, alignée sur
+   le haut de la notice; un filet entre les deux */
+.carte-pile.avec-notice { flex-direction: row; background: #262626; border: 1px solid #6b6b6b; box-sizing: border-box; }
+.carte-visuel { position: relative; flex: none; display: flex; align-items: flex-start; justify-content: center; min-width: 0;
+  box-sizing: border-box; padding-top: var(--passe-partout); background: none; }
+.carte-pile.avec-notice .carte-image { border-radius: 4px; }
 .carte-pile.avec-notice .carte-legende { position: absolute; right: 0; bottom: 0; padding: calc(var(--bouton) * 0.3); }
 .carte-pile.avec-notice .carte-legende :is(.carte-titre, .carte-credit) { display: none; }
-.carte-notice { position: relative; flex: 1 1 auto; min-width: 0; }
+.carte-notice { position: relative; flex: 1 1 auto; min-width: 0; border-left: 1px solid #3f3f3f; }
 .carte-notice #bloc-description { position: absolute; inset: 0; }
-.carte-notice #objet-description { box-sizing: border-box; height: 100%; max-width: none; padding: 22px calc(var(--bouton) * 1.7) 28px 26px; gap: 0.35em; }
-#scene:not(.e169) .carte-notice #objet-description { padding: 130px calc(var(--bouton) * 1.7) 160px 150px; }
+.carte-notice #objet-description { box-sizing: border-box; height: 100%; max-width: none; padding: var(--passe-partout) calc(var(--bouton) * 1.7) 28px 26px; gap: 0.35em; }
+#scene:not(.e169) .carte-notice #objet-description { padding: var(--passe-partout) calc(var(--bouton) * 1.7) 160px 150px; }
 .carte-notice #objet-description .notice-court { margin: 0; font-size: calc(var(--taille-sous-titre) * 1.3); line-height: 1.15; font-weight: 600; color: var(--texte); text-wrap: balance; }
 #scene:not(.e169) .carte-notice #objet-description .notice-court { font-size: calc(var(--t) * 2.2); }
 .carte-notice #objet-description .titre { display: block; -webkit-line-clamp: unset; overflow: visible; font-size: var(--taille-texte); font-weight: 500; line-height: 1.35; }
