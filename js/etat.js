@@ -127,8 +127,8 @@
     $('theme').textContent = insecables(nom);   // pas de « : » en début de ligne
     // la même boîte, à gauche, inversée, quand la notice prend la zone de droite (css/mur.css)
     $('carre-gauche').querySelector('.titre').textContent = insecables(nom);
-    $('carre-gauche').querySelector('.question').textContent = s.question || '';
-    $('question-scenario').textContent = s.question || '';   // dans le carré, sous le titre (soir du 12 novembre 2026); \n : saut de ligne (css/mur.css)
+    $('carre-gauche').querySelector('.question').textContent = insecables(s.question || '');
+    $('question-scenario').textContent = insecables(s.question || '');   // dans le carré, sous le titre (soir du 12 novembre 2026); \n : saut de ligne (css/mur.css)
     ajusterCarre();
     fermerCarteInteractive();
     if (s.entree && s.entree.type === 'carte-interactive') {   // carte interactive (scénario 3) : seule, sur toute la page
@@ -659,8 +659,9 @@
   function liste(v) { return v == null || v === '' ? [] : (Array.isArray(v) ? v : [v]); }
 
   /* champs du manifeste jamais affichés dans les notices (10 décembre 2026, à la demande de l'équipe) : le champ interne
-     de l'EDSR et le lien permanent, sans utilité pour les lecteurs (la vérification des notices, ?notices=1, le conserve) */
-  const CHAMPS_INTERNES = ['coll_uuid', 'Permalien', 'dc.identifier.uri'];
+     de l'EDSR, le lien permanent et les noms de fichiers de numérisation (« No image », « Source »), sans utilité pour les
+     lecteurs (la vérification des notices, ?notices=1, conserve le lien permanent) */
+  const CHAMPS_INTERNES = ['coll_uuid', 'Permalien', 'dc.identifier.uri', 'No image', 'Source'];
   function remplirDescription(id, ch, etat, erreur, cible) {
     const d = cible || $('objet-description');
     d.textContent = '';
@@ -685,7 +686,7 @@
       const ATTENTE = Mur.iiif.ATTENTE;
       for (const e of ch.entrees) {
         if (e.etiquette === 'Mot-clé (s)' || e.etiquette === 'Mots-clés') continue;
-        if (CHAMPS_INTERNES.includes(e.etiquette)) continue;   // champ interne ou lien permanent : sans utilité pour le lecteur
+        if (CHAMPS_INTERNES.includes(e.etiquette)) continue;   // champ interne, lien permanent ou nom de fichier : sans utilité pour le lecteur
         const vals = e.valeurs.filter(v => !ATTENTE.test(v)).map(v => v.replace(/^https?:\/\//, ''));
         if (e.etiquette === 'Titre' && vals.join(' ') === ch.titre) continue;   // déjà en tête de la notice
         const nom = /^[a-zà-ÿ]+$/.test(e.etiquette) ? e.etiquette.charAt(0).toUpperCase() + e.etiquette.slice(1) : e.etiquette;   // « description » → « Description »; les autres étiquettes telles quelles
@@ -825,7 +826,29 @@
       if (intitule.texte) tete.appendChild(element('p', 'invitation-texte', intitule.texte));
       acc.appendChild(tete);
     }
-    for (const sc of E.scenarios.scenarios) {
+    const portes = E.scenarios.scenarios;
+    acc.dataset.portes = portes.length;   // nombre de portes : la grille de l'accueil s'y ajuste (css/mur.css)
+    acc.style.setProperty('--portes', portes.length);
+    for (const sc of portes) {
+      /* porte réservée à un scénario à venir (« a_venir », scenarios.json; 10 décembre 2026, à la demande de l'équipe) :
+         une image grisée, la mention « À venir » en diagonale, sans lien; la place de la question reste vide, pour que
+         les images s'alignent */
+      if (sc.a_venir) {
+        const carte = element('article', 'carte porte a-venir');
+        const v = element('div', 'vignette-video a-decrire');
+        v.setAttribute('role', 'img');
+        v.setAttribute('aria-label', 'Scénario à venir');
+        v.appendChild(element('span', 'image vide'));
+        v.appendChild(element('span', 'mention-a-venir', 'À venir'));
+        carte.appendChild(v);
+        const infos = element('div', 'infos');
+        const place = element('p', 'question-porte');
+        place.setAttribute('aria-hidden', 'true');
+        infos.appendChild(place);
+        carte.appendChild(infos);
+        acc.appendChild(carte);
+        continue;
+      }
       const carte = element('article', 'carte porte');
       const jouable = !!sc.donnees;
       const question = (jouable && sc.donnees.question) || sc.titre || sc.entree || ('Scénario ' + sc.numero);
@@ -858,7 +881,7 @@
       }
       carte.appendChild(v);
       const infos = element('div', 'infos');
-      const h = element('h2', 'question-porte', question);
+      const h = element('h2', 'question-porte', insecables(question));
       if (jouable) h.addEventListener('click', () => choisirScenario(sc));   // la question se touche aussi
       infos.appendChild(h);
       if (!jouable) infos.appendChild(element('p', 'meta', 'À décrire'));
@@ -892,7 +915,12 @@
   }
 
   // Typographie : espace insécable avant le deux-points (pas de « : » en début de ligne)
-  function insecables(t) { return t == null ? t : String(t).replace(/ :/g, '\u00a0:'); }
+  /* pas de « : » en début de ligne; pas de coupure au trait d'union d'une inversion (« permettait-il », « a-t-elle ») :
+     un gluon (U+2060) de chaque côté du trait d'union (10 décembre 2026) */
+  function insecables(t) {
+    return t == null ? t : String(t).replace(/ :/g, '\u00a0:')
+      .replace(/(-t)?-(il|elle|ils|elles|on)(?![\p{L}-])/gu, m => m.replace(/-/g, '\u2060-\u2060'));
+  }
 
   /* Accueil : plus de vidéo depuis le soir du 12 novembre 2026 (la vidéo d'introduction est devenue celle du scénario 3;
      la vidéo du scénario 3 est devenue la vidéo d'ouverture); la zone du bas n'a plus que le menu du coin */
