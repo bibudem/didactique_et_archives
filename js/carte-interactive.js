@@ -36,7 +36,9 @@
   font: 500 calc(var(--b) * .38)/1 "Segoe UI", Roboto, Inter, Arial, sans-serif !important; box-shadow: 0 2px 10px rgba(0,0,0,.5) !important; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
 .mur-bouton svg { width: calc(var(--b) * .55); height: calc(var(--b) * .55); }   /* pictogrammes : 55 % du bouton, au trait de 2, comme ceux de la page */
 .mur-bouton[aria-pressed="true"] { background: var(--texte) !important; color: #0f0f0f !important; }
-.mur-question { width: var(--b); padding: 0 !important; justify-content: center; }
+.mur-question, .mur-icone { width: var(--b); padding: 0 !important; justify-content: center; }
+.mur-couches-btn .fermer, .mur-couches-btn[aria-expanded="true"] .ouvrir { display: none; }
+.mur-couches-btn[aria-expanded="true"] .fermer { display: block; }
 .mur-question[aria-pressed] { background: var(--fond-bouton) !important; color: var(--texte) !important; }
 .mur-themes { display: flex; gap: calc(var(--b) * .2); }
 .mur-themes[hidden], .mur-panneau[hidden], .mur-compte[hidden] { display: none; }
@@ -148,9 +150,14 @@
     }
     const sources = doc.querySelector('.bouton-sources');
     if (sources) barre.appendChild(sources.closest('.leaflet-control') || sources);
-    const btn = element(doc, 'button', 'mur-bouton',
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="m2 13 10 5 10-5"/><path d="m2 17.5 10 5 10-5" opacity=".6"/></svg><span>Couches</span>');
+    /* Couches : pictogramme seul (10 décembre 2026, à la demande de l'équipe) : les couches quand les thèmes sont cachés, un X
+       quand ils sont affichés; le nom ne change pas (« Couches », aria-expanded dit si les thèmes sont affichés) */
+    const btn = element(doc, 'button', 'mur-bouton mur-icone mur-couches-btn',
+      '<svg class="ouvrir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="m2 13 10 5 10-5"/><path d="m2 17.5 10 5 10-5" opacity=".6"/></svg>' +
+      '<svg class="fermer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>');
     btn.type = 'button';
+    btn.setAttribute('aria-label', 'Couches');
+    btn.title = 'Couches';
     btn.setAttribute('aria-expanded', 'false');
     const themes = element(doc, 'div', 'mur-themes');
     themes.hidden = true;
@@ -243,7 +250,6 @@
     btn.addEventListener('click', () => {
       themes.hidden = !themes.hidden;
       btn.setAttribute('aria-expanded', String(!themes.hidden));
-      btn.querySelector('span').textContent = themes.hidden ? 'Couches' : 'Fermer';
       if (themes.hidden) { choisi = null; boutons.forEach(([y]) => y.setAttribute('aria-pressed', 'false')); afficher(); }
       majComptes();
     });
