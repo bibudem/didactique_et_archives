@@ -1,7 +1,7 @@
 {
   "id": "scenario-3",
   "titre": "Le retour des attelages : revitalisation et transmission",
-  "question": "Comment la course de traîneaux à chiens et le retour des attelages contribuent-ils à transmettre les savoirs liés au qimmiq d’une génération à l’autre?",
+  "question": "Comment la relation entre les humains et les chiens a-t-elle participé (et participe toujours) à l’organisation de la vie sur le territoire?",
   "entree": {
     "type": "carte-interactive",
     "page": "donnees/carte-interactive/index.html"

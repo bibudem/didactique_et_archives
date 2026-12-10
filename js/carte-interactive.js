@@ -27,7 +27,9 @@
 .mur-barre .leaflet-control { margin: 0 !important; float: none !important; clear: none !important; }
 .mur-barre .leaflet-bar { display: flex; border: 0 !important; border-radius: calc(var(--b) * .2) !important; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,.5) !important; }
 .mur-barre .leaflet-bar a { width: var(--b) !important; height: var(--b) !important; line-height: var(--b) !important; font-size: calc(var(--b) * .62) !important;
+  display: flex !important; align-items: center; justify-content: center;
   background: var(--fond-bouton) !important; color: var(--texte) !important; border: 0 !important; border-right: 1px solid var(--filet) !important; border-radius: 0 !important; }
+.mur-barre .leaflet-bar a svg { width: calc(var(--b) * .46); height: calc(var(--b) * .46); }
 .mur-barre .leaflet-bar a:last-child { border-right: 0 !important; }
 .mur-bouton, .mur-barre .bouton-sources { display: flex; align-items: center; gap: calc(var(--b) * .2); height: var(--b) !important; padding: 0 calc(var(--b) * .33) !important;
   border: 0 !important; border-radius: calc(var(--b) * .2) !important; background: var(--fond-bouton) !important; color: var(--texte) !important;
@@ -100,7 +102,9 @@
     const gauche = (coin ? coin.offsetLeft : 4) + b + Math.round(b * 0.2);
     const st = doc.createElement('style');
     st.id = 'mur-styles';
-    st.textContent = CSS + `:root { --b: ${b}px; --marge: ${marge}px; --gauche: ${gauche}px; }`;
+    // fond des boutons : celui que la page donne aux boutons sur la carte (css/mur.css, --fond-bouton-carte), le même que le menu du coin
+    const fond = getComputedStyle(document.documentElement).getPropertyValue('--fond-bouton-carte').trim();
+    st.textContent = CSS + `:root { --b: ${b}px; --marge: ${marge}px; --gauche: ${gauche}px;${fond ? ` --fond-bouton: ${fond};` : ''} }`;
     doc.head.appendChild(st);
 
     const mc = map.getContainer();
@@ -112,7 +116,19 @@
     const barre = element(doc, 'div', 'mur-barre');
     barre.setAttribute('role', 'toolbar');
     barre.setAttribute('aria-label', 'Commandes de la carte');
-    if (w.zoomControl && w.zoomControl.getContainer) barre.appendChild(w.zoomControl.getContainer());
+    if (w.zoomControl && w.zoomControl.getContainer) {
+      const zc = w.zoomControl.getContainer();
+      /* « + » et « − » : dessinés (comme les autres pictogrammes du site) plutôt qu'en caractères, que la police plaçait trop
+         bas dans leur case (10 décembre 2026); libellés en français */
+      [['.leaflet-control-zoom-in', 'M12 5v14M5 12h14', 'Zoom avant'], ['.leaflet-control-zoom-out', 'M5 12h14', 'Zoom arrière']].forEach(([sel, d, nom]) => {
+        const a = zc.querySelector(sel);
+        if (!a) return;
+        a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="' + d + '"/></svg>';
+        a.title = nom;
+        a.setAttribute('aria-label', nom);
+      });
+      barre.appendChild(zc);
+    }
     const sources = doc.querySelector('.bouton-sources');
     if (sources) barre.appendChild(sources.closest('.leaflet-control') || sources);
     const btn = element(doc, 'button', 'mur-bouton',
