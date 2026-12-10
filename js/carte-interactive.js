@@ -29,12 +29,12 @@
 .mur-barre .leaflet-bar a { width: var(--b) !important; height: var(--b) !important; line-height: var(--b) !important; font-size: calc(var(--b) * .62) !important;
   display: flex !important; align-items: center; justify-content: center;
   background: var(--fond-bouton) !important; color: var(--texte) !important; border: 0 !important; border-right: 1px solid var(--filet) !important; border-radius: 0 !important; }
-.mur-barre .leaflet-bar a svg { width: calc(var(--b) * .46); height: calc(var(--b) * .46); }
+.mur-barre .leaflet-bar a svg { width: calc(var(--b) * .55); height: calc(var(--b) * .55); }
 .mur-barre .leaflet-bar a:last-child { border-right: 0 !important; }
 .mur-bouton, .mur-barre .bouton-sources { display: flex; align-items: center; gap: calc(var(--b) * .2); height: var(--b) !important; padding: 0 calc(var(--b) * .33) !important;
   border: 0 !important; border-radius: calc(var(--b) * .2) !important; background: var(--fond-bouton) !important; color: var(--texte) !important;
   font: 500 calc(var(--b) * .38)/1 "Segoe UI", Roboto, Inter, Arial, sans-serif !important; box-shadow: 0 2px 10px rgba(0,0,0,.5) !important; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
-.mur-bouton svg { width: calc(var(--b) * .52); height: calc(var(--b) * .52); }
+.mur-bouton svg { width: calc(var(--b) * .55); height: calc(var(--b) * .55); }   /* pictogrammes : 55 % du bouton, au trait de 2, comme ceux de la page */
 .mur-bouton[aria-pressed="true"] { background: var(--texte) !important; color: #0f0f0f !important; }
 .mur-question { width: var(--b); padding: 0 !important; justify-content: center; }
 .mur-question[aria-pressed] { background: var(--fond-bouton) !important; color: var(--texte) !important; }
@@ -65,7 +65,7 @@
 .mur-fermer { flex: none; align-self: flex-start; display: grid; place-items: center; width: calc(var(--b) * .8); height: calc(var(--b) * .8);
   margin: calc(var(--b) * .06) calc(var(--b) * -.2) 0 calc(var(--b) * -.1); padding: 0; border: 0; border-radius: 50%; background: none; color: var(--texte); cursor: pointer; touch-action: manipulation; }
 .mur-fermer:hover, .mur-fermer:active { background: var(--filet); }
-.mur-fermer svg { width: calc(var(--b) * .46); height: calc(var(--b) * .46); }
+.mur-fermer svg { width: calc(var(--b) * .55); height: calc(var(--b) * .55); }
 .mur-bouton[hidden] { display: none !important; }
 `;
 
@@ -140,7 +140,7 @@
       [['.leaflet-control-zoom-in', 'M12 5v14M5 12h14', 'Zoom avant'], ['.leaflet-control-zoom-out', 'M5 12h14', 'Zoom arrière']].forEach(([sel, d, nom]) => {
         const a = zc.querySelector(sel);
         if (!a) return;
-        a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="' + d + '"/></svg>';
+        a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="' + d + '"/></svg>';
         a.title = nom;
         a.setAttribute('aria-label', nom);
       });
@@ -171,9 +171,13 @@
     const compter = g => (g.children || []).filter(c => c.layer && map.hasLayer(c.layer)).length;
     const boutons = [];
     let choisi = null;
-    // toutes les couches des thèmes (pour « Réinitialiser » : remise à zéro)
+    // toutes les couches des thèmes (pour « Réinitialiser » : remise à zéro), sans le fond de carte (10 décembre 2026 : il était
+    // compris, et « Réinitialiser » le retirait aussi, d'où une carte toute blanche)
     const couchesThemes = [];
-    for (const g of w.overlaysTree) for (const c of g.children || []) if (c.layer) couchesThemes.push(c.layer);
+    for (const g of w.overlaysTree) {
+      if (/fond de carte/i.test(texte(g.label))) continue;
+      for (const c of g.children || []) if (c.layer) couchesThemes.push(c.layer);
+    }
     const majComptes = () => {
       boutons.forEach(([x, g]) => { const k = compter(g); const s = x.querySelector('.mur-compte'); s.textContent = k; s.hidden = !k; });
       reinit.hidden = themes.hidden || !couchesThemes.some(l => map.hasLayer(l));
@@ -208,7 +212,7 @@
         cb.addEventListener('change', () => { if (cb.checked) map.addLayer(c.layer); else map.removeLayer(c.layer); majComptes(); afficher(); });
       }
       const fermer = element(doc, 'button', 'mur-fermer',
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>');
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>');
       fermer.type = 'button';
       fermer.setAttribute('aria-label', 'Fermer le panneau');
       fermer.addEventListener('click', () => { choisi = null; boutons.forEach(([y]) => y.setAttribute('aria-pressed', 'false')); afficher(); });

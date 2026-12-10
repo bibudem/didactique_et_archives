@@ -161,13 +161,13 @@
   },
   "video": "https://www.onf.ca/film/qimmiq-canadas-arctic-dog/",
   "moments": [
-    { "objet": "20.500.14927/23251", "timecode": null },
-    { "objet": "20.500.14927/23245", "timecode": null },
-    { "objet": "20.500.14927/23239", "timecode": null },
-    { "objet": "20.500.14927/23249", "timecode": null },
-    { "objet": "20.500.14927/23244", "timecode": null },
-    { "objet": "20.500.14927/23250", "timecode": null },
-    { "objet": "20.500.14927/23246", "timecode": null }
+    { "objet": "20.500.14927/23251", "timecode": 1 },
+    { "objet": "20.500.14927/23245", "timecode": 5 },
+    { "objet": "20.500.14927/23239", "timecode": 9 },
+    { "objet": "20.500.14927/23249", "timecode": 13 },
+    { "objet": "20.500.14927/23244", "timecode": 17 },
+    { "objet": "20.500.14927/23250", "timecode": 21 },
+    { "objet": "20.500.14927/23246", "timecode": 25 }
   ],
   "titre_video": "Qimmiq: Canada's Arctic Dog",
   "sous_titres": null,

@@ -188,12 +188,29 @@
                        : (s.moments || []).filter(m => m && m.objet).map(m => ({ objet: m.objet, libelle: m.libelle || null, timecode: m.timecode != null ? Number(m.timecode) : null })) }
       : null;
     Mur.pile.charger({ objets: E.objets, titre: s.titre, parcours, vide, main: true, objetDepart });
-    // moments à timecode : ils apparaissent au fil de la vidéo, si son lecteur donne le temps (pas le lecteur de l'ONF)
+    /* Moments à timecode : ils apparaissent au fil de la vidéo, si son lecteur donne le temps; sinon (lecteur de l'ONF), au fil
+       d'une minuterie qui part à l'arrivée et ne compte que pendant que l'objet de départ est affiché : elle s'arrête quand
+       une source s'ouvre et reprend quand on la réduit (10 décembre 2026, à la demande de l'équipe) */
+    clearInterval(E.minuterieMoments);
     const lecteur = Mur.video.element;
-    if (!ent && lecteur && !lecteur.integre && lecteur.addEventListener) {
+    const aTemps = !!objetDepart && objetDepart.moments.some(m => m.timecode != null);
+    if (!ent && aTemps && lecteur && !lecteur.integre && lecteur.addEventListener) {
       const ceScenario = E.scenario;
       Mur.pile.temps(lecteur.currentTime || 0);
       lecteur.addEventListener('timeupdate', () => { if (E.scenario === ceScenario) Mur.pile.temps(lecteur.currentTime); });
+    } else if (aTemps) {
+      const ceScenario = E.scenario, fin = Math.max(...objetDepart.moments.map(m => m.timecode || 0));
+      let t = 0, avant = performance.now();
+      Mur.pile.temps(0);
+      E.minuterieMoments = setInterval(() => {
+        const maintenant = performance.now(), dt = (maintenant - avant) / 1000;
+        avant = maintenant;
+        if (E.scenario !== ceScenario) { clearInterval(E.minuterieMoments); return; }
+        if (!scene.classList.contains('au-depart') || E.vue !== 'B') return;
+        t += dt;
+        Mur.pile.temps(t);
+        if (t > fin) clearInterval(E.minuterieMoments);
+      }, 250);
     }
     boiteAGauche(true);   // option A : le titre et la question, toujours à gauche
     relancerInactivite();
@@ -318,13 +335,13 @@
      perspective pour un modèle 3D; cadre avec montagnes et soleil pour une image; flèche qui tourne pour une photo 360;
      carte pliée pour la carte interactive (dessinés pour le projet) */
   function iconeEntree(type) {
-    if (type === 'carte-interactive') return '<svg viewBox="0 0 24 24" focusable="false"><path d="M3 6.2 8.6 4l6.8 2.4L21 4.2v13.6L15.4 20l-6.8-2.4L3 19.8Z" opacity=".55"/><path d="M8.6 4v13.6l6.8 2.4V6.4Z"/></svg>';
-    // photo 360 : un axe et une orbite fléchée autour de lui (10 décembre 2026 : l'ancien dessin, flèche vers le haut sur un arc
-    // dont la pointe ne touchait pas le bout, se lisait comme « téléverser »)
-    if (type === 'photo360') return '<svg viewBox="0 0 24 24" focusable="false" class="trait"><path d="M12 4.5v9"/><path d="M3.5 13c0-2.3 3.8-4.2 8.5-4.2s8.5 1.9 8.5 4.2-3.8 4.2-8.5 4.2c-1.6 0-3.1-.2-4.4-.6"/><path d="M9.3 14.6 7 16.6l2.6 1.5"/></svg>';
-    if (type === 'modele3d') return '<svg viewBox="0 0 24 24" focusable="false"><path d="M12 3.2 19.6 7.6 12 12 4.4 7.6Z"/><path d="M4.4 8.7 11.4 12.8V20.9L4.4 16.8Z" opacity=".72"/><path d="M19.6 8.7 12.6 12.8V20.9L19.6 16.8Z" opacity=".46"/></svg>';
-    if (type === 'image') return '<svg viewBox="0 0 24 24" focusable="false"><path fill-rule="evenodd" d="M3 5h18v14H3ZM5 7v10h14V7Z"/><path d="M6.5 15.5 10 11l3 3.6 2-2.1 2.5 3Z"/><circle cx="15.3" cy="9.7" r="1.5"/></svg>';
-    return '<svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z"/></svg>';
+    // tous au trait (10 décembre 2026), comme les autres pictogrammes du site; photo 360 : un axe et une orbite fléchée
+    const svg = d => '<svg viewBox="0 0 24 24" focusable="false">' + d + '</svg>';
+    if (type === 'carte-interactive') return svg('<path d="M3 6.5 9 4l6 2.5 6-2.5v13.5L15 20l-6-2.5L3 20Z"/><path d="M9 4v13.5M15 6.5V20"/>');
+    if (type === 'photo360') return svg('<path d="M12 4.5v9"/><path d="M3.5 13c0-2.3 3.8-4.2 8.5-4.2s8.5 1.9 8.5 4.2-3.8 4.2-8.5 4.2c-1.6 0-3.1-.2-4.4-.6"/><path d="M9.3 14.6 7 16.6l2.6 1.5"/>');
+    if (type === 'modele3d') return svg('<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>');
+    if (type === 'image') return svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 16.5 5-5 4 4 2.5-2.5 5.5 5.5"/><circle cx="15.5" cy="9.5" r="1.5"/>');
+    return svg('<path d="M8 5.5v13l10.5-6.5Z"/>');
   }
 
   /* Retour à l'accueil après inactivité (10 décembre 2026, interface commune) : dans un scénario, après INACTIVITE secondes
@@ -416,6 +433,7 @@
     scene.classList.remove('un-objet', 'au-depart');
     E.sourceVideo = null;
     clearTimeout(I.minuterie);
+    clearInterval(E.minuterieMoments);
     annulerAvertissement();
     E.scenario = null;
     $('theme').textContent = '«\u00a0' + E.scenarios.theme + '\u00a0»';

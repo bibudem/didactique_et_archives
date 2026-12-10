@@ -259,7 +259,7 @@
     if (vues.length < 2) return;
     const invite = document.createElement('span');
     invite.className = 'tour-invite';
-    invite.innerHTML = '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M4.5 12a7.5 3.5 0 0 0 15 0"/><path d="M16.5 14.6 19.5 12l-3.6-1.2"/><path d="M12 4.5v4M10 6.5h4" opacity=".6"/></svg><span>Glisser pour faire tourner</span>';
+    invite.innerHTML = '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M12 4.5v9"/><path d="M3.5 13c0-2.3 3.8-4.2 8.5-4.2s8.5 1.9 8.5 4.2-3.8 4.2-8.5 4.2c-1.6 0-3.1-.2-4.4-.6"/><path d="M9.3 14.6 7 16.6l2.6 1.5"/></svg><span>Glisser pour faire tourner</span>';   // même pictogramme 360 que l'accueil
     div.appendChild(invite);
     const T = N.tour = { p: 0, depart: null, x0: 0 };
     const n = vues.length;

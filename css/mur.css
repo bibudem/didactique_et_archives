@@ -96,7 +96,7 @@ p { margin: 0; }
   display: flex; align-items: center; justify-content: center;
   background: rgba(0, 0, 0, 0.6); border-radius: 50%; transition: background 0.2s, transform 0.2s;
 }
-.vignette-video .lecture svg { width: 55%; height: 55%; fill: #fff; }   /* triangle centré : le tracé porte déjà son décalage optique */
+.vignette-video .lecture svg { width: 55%; height: 55%; fill: none; stroke: var(--texte); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }   /* pictogramme au trait, comme tous les autres (10 décembre 2026) */
 .vignette-video:hover .lecture, .vignette-video:active .lecture { background: rgba(0, 0, 0, 0.8); transform: translate(-50%, -50%) scale(1.06); }
 .carte .infos { flex: none; height: calc(var(--t) * 5.4); min-width: 0; display: flex; flex-direction: column; gap: 0.3em; overflow: hidden; }
 .carte h2 { margin: 0; font-size: var(--taille-sous-titre); line-height: 1.2; color: var(--texte); font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
@@ -256,10 +256,12 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
    réinitialiser | plein écran, fermer) : icônes au trait, sans fond, sur une barre arrondie et translucide */
 .barre { display: flex; align-items: center; gap: 0.15em; padding: 0 0.3em; background: var(--fond-bouton); border-radius: 999px; }   /* barre sur une image, une vidéo ou un modèle 3D : même hauteur que les boutons */
 .barre[hidden] { display: none; }
-.icone { flex: none; width: var(--bouton); height: var(--bouton); padding: 0; border: 0; border-radius: 50%; background: none; color: #cfcfcf; cursor: pointer; touch-action: manipulation; display: flex; align-items: center; justify-content: center; }
-.icone svg { stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; fill: none; }
-.icone svg { width: 62%; height: 62%; }
-.icone:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
+.icone { flex: none; width: var(--bouton); height: var(--bouton); padding: 0; border: 0; border-radius: 50%; background: none; color: var(--texte); cursor: pointer; touch-action: manipulation; display: flex; align-items: center; justify-content: center; }
+/* Pictogrammes (10 décembre 2026, à la demande de l'équipe) : un seul style partout, au trait (épaisseur 2 sur 24), de la couleur
+   du texte (#f1f1f1), à 55 % de la hauteur de leur bouton ou de leur pastille; le survol change le fond, pas la couleur */
+.icone svg { stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.icone svg { width: 55%; height: 55%; }
+.icone:hover { color: var(--texte); background: rgba(255, 255, 255, 0.1); }
 .icone:active { transform: translateY(2px); }
 .icone:disabled { color: var(--eteint); background: none; cursor: default; transform: none; }
 .separateur { align-self: stretch; width: 2px; margin: 0.3em 0.3em; background: rgba(255, 255, 255, 0.35); }
@@ -267,7 +269,7 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
    Flèches de la pile, plein écran d'une carte, « v » de défilement de la notice. */
 .icone.seule { background: var(--fond-bouton); }
 .icone.seule:hover { background: var(--fond-bouton-survol); }
-.icone svg .plein { fill: currentColor; stroke: none; }
+.icone svg .plein { fill: none; }
 /* flèches de la pile : placées par js/pile.js de part et d'autre de la carte du dessus */
 .fleche { position: absolute; z-index: 4; }
 .fleche[hidden] { display: none; }
@@ -358,11 +360,11 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
 /* pastille de lecture sur la vidéo : même taille et même gris que les autres boutons */
 .lecture-video {
   position: absolute; left: 50%; top: 50%; z-index: 2; width: var(--bouton); height: var(--bouton); transform: translate(-50%, -50%);
-  display: flex; align-items: center; justify-content: center; padding: 0; color: #cfcfcf;
+  display: flex; align-items: center; justify-content: center; padding: 0; color: var(--texte);
   background: var(--fond-bouton); border: 0; border-radius: 50%; cursor: pointer; touch-action: manipulation; transition: background 0.2s;
 }
-.lecture-video:hover { color: #fff; background: var(--fond-bouton-survol); }
-.lecture-video svg { width: 50%; height: 50%; fill: currentColor; }
+.lecture-video:hover { background: var(--fond-bouton-survol); }
+.lecture-video svg { width: 55%; height: 55%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .lecture-video:focus-visible { outline: 8px solid var(--lien); outline-offset: 4px; }
 /* entrée d'un scénario par un modèle 3D ou une image (js/entree.js) */
 #entree-hote { position: absolute; inset: 0; z-index: 1; overflow: hidden; background: #000; }   /* overflow : un point hors du cadre ne déborde pas sur le parcours */
@@ -391,9 +393,9 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
 /* Main qui touche : sur l'image de la carte du dessus; elle invite à toucher, et se cache pendant que les éléments sont
    affichés */
 .main-toucher { position: absolute; z-index: 3; width: calc(var(--bouton) * 1.15); height: calc(var(--bouton) * 1.15); margin: calc(var(--bouton) * -0.575) 0 0 calc(var(--bouton) * -0.575);
-  border-radius: 50%; background: var(--fond-bouton); color: #fff; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; background: var(--fond-bouton); color: var(--texte); box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center;
   pointer-events: none; transition: opacity 0.3s, visibility 0.3s; animation: main-toucher 1.6s ease-in-out infinite; }
-.main-toucher svg { width: 64%; height: 64%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.main-toucher svg { width: 55%; height: 55%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .main-toucher svg .arcs { animation: main-arcs 1.6s ease-in-out infinite; }
 @keyframes main-toucher { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
 @keyframes main-arcs { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
@@ -543,7 +545,7 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
 .carte-invite.visible { opacity: 1; visibility: visible; transition: opacity 0.4s; }
 .carte-invite .geste { position: relative; width: calc(var(--bouton) * 3); height: calc(var(--bouton) * 1.4); }
 .carte-invite .main { position: absolute; left: 50%; top: 50%; width: calc(var(--bouton) * 1.2); height: calc(var(--bouton) * 1.2); margin: calc(var(--bouton) * -0.6) 0 0 calc(var(--bouton) * -0.6); opacity: 0; }
-.carte-invite .main svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.carte-invite .main svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .carte-invite .main svg .arcs { display: none; }
 .carte-invite .doigt { position: absolute; left: 50%; top: 50%; width: calc(var(--bouton) * 0.42); height: calc(var(--bouton) * 0.42); margin: calc(var(--bouton) * -0.21) 0 0 calc(var(--bouton) * -0.21);
   border-radius: 50%; border: max(2px, calc(var(--bouton) * 0.06)) solid #fff; background: rgba(255, 255, 255, 0.25); opacity: 0; }
@@ -642,7 +644,6 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
 .e169 .coin-action { gap: 8px; }
 .e169 .lecture-video:focus-visible { outline-width: 3px; outline-offset: 2px; }
 .e169 .point-entree { border-width: 2px; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35); }
-.e169 .main-toucher svg { stroke-width: 1.8; }
 .e169 #entree-commandes { bottom: 10px; }
 /* le texte ne dépasse jamais le coin de la zone du haut (bord gauche de la zone grise, à 1 280 px) */
 /* 16:9 : titre de la vidéo (ou de l'entrée) en bas à gauche, à droite du bouton du coin (12 novembre 2026) */
@@ -816,7 +817,7 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 #btn-ouverture-pause[hidden], #btn-ouverture-pause[hidden] + .separateur, #btn-ouverture-son[hidden] { display: none; }
 #btn-fermer-objet[hidden] { display: none; }
 #btn-ouverture-pause .lecture, #btn-ouverture-pause.en-pause .pause { display: none; }
-#btn-ouverture-pause.en-pause .lecture { display: inline; fill: currentColor; stroke: none; }
+#btn-ouverture-pause.en-pause .lecture { display: inline; }
 #ouverture .lecture-video { z-index: 3; top: 59%; }   /* au centre de la vidéo */
 #ouverture .filigrane { z-index: 3; }
 .e169 #ouverture-commandes { right: 12px; bottom: 12px; }
@@ -910,11 +911,10 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
   pointer-events: none; user-select: none; -webkit-user-drag: none; transition: opacity 0.15s linear; }
 .entree-tour.tourne img { transition: none; }
 .tour-invite { position: absolute; left: 40%; bottom: calc(2 * var(--marge) + var(--bouton)); transform: translateX(-50%); z-index: 2; display: flex; align-items: center; gap: 0.5em;
-  padding: 0.3em 0.8em; border-radius: var(--rayon-puce); background: rgba(0, 0, 0, 0.72); color: #fff; font-size: var(--taille-texte); white-space: nowrap;
+  padding: 0.3em 0.8em; border-radius: var(--rayon-puce); background: rgba(0, 0, 0, 0.72); color: var(--texte); font-size: var(--taille-texte); white-space: nowrap;
   pointer-events: none; transition: opacity 0.4s, visibility 0.4s; }
 .tour-invite.cachee { opacity: 0; visibility: hidden; }
-.tour-invite svg { width: 1.6em; height: 1.6em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.vignette-video .lecture svg.trait { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }   /* icône de la photo 360, à l'accueil */
+.tour-invite svg { width: 1.05em; height: 1.05em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Notice sans image (9 décembre 2026) : l'image est déjà sur la pile (ou dans l'entrée); la notice ne garde que le texte,
    et la place libérée agrandit les images de la pile. En 16:9, la notice a 520 px de large. */
@@ -1084,3 +1084,7 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 .bouton, .icone.seule, .fil-vignette { box-shadow: var(--ombre-bouton); }
 #carre-gauche .titre, #accueil .invitation-titre { box-shadow: var(--ombre-titre); }
 #accueil .invitation-titre { position: relative; z-index: 1; }
+/* moments qui apparaissent au fil du temps : un fondu et un léger grossissement à leur arrivée */
+#scene.un-objet #fil .fil-element { transition: opacity 0.5s ease, transform 0.5s ease; }
+#scene.un-objet #fil .fil-element.a-venir { opacity: 0; transform: scale(0.8); }
+@media (prefers-reduced-motion: reduce) { #scene.un-objet #fil .fil-element { transition: none; } }

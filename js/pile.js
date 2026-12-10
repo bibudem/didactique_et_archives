@@ -101,6 +101,13 @@
     return (P.cartes[id] || []).filter(z => z.vers && !vus.has(z.vers) && !(P.objets.get(z.vers) || {}).image_edsr).slice(0, 3);
   }
 
+  // nom d'une vignette : le titre court sans sa référence finale entre parenthèses (« Traîneaux (Parry, 1824) » → « Traîneaux »);
+  // la référence est dans la notice, qui s'ouvre au toucher (10 décembre 2026, à la demande de l'équipe)
+  function nomVignette(id) {
+    const t = libelle(id), court = t.replace(/\s*\([^()]*\)\s*$/, '');
+    return court || t;
+  }
+
   // temps de la vidéo de départ (secondes), si son lecteur le donne : les moments à venir restent cachés (js/etat.js)
   function temps(t) {
     P.temps = t;
@@ -440,12 +447,11 @@
         b.type = 'button';
         b.dataset.objet = m.objet;
         if (m.timecode != null) b.dataset.timecode = m.timecode;
-        b.setAttribute('aria-label', libelle(m.objet));
-        b.title = libelle(m.objet);
+        b.setAttribute('aria-label', nomVignette(m.objet));
         if (m.objet === racine) b.setAttribute('aria-current', 'step');
         const v = element('span', 'fil-vignette');
         poserVignette(v, m.objet);
-        b.append(v, element('span', 'fil-libelle', libelle(m.objet)));
+        b.append(v, element('span', 'fil-libelle', nomVignette(m.objet)));
         b.addEventListener('click', () => {
           if (m.objet === racine) { if (P.i !== -1) aller(-1); return; }   // réduire : retour à l'objet de départ
           P.i = -1;

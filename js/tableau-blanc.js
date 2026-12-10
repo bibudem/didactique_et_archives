@@ -73,7 +73,10 @@
           ? 'Le tableau blanc est ouvert dans une fenêtre à part, posée sur cette zone.'
           : 'Le tableau blanc s\'ouvre dans une fenêtre à part.');
     T.el.ramener.hidden = !T.salle;
-    T.el.ramener.textContent = T.onglet ? (ouverte ? 'Afficher l\'onglet' : 'Ouvrir l\'onglet') : (ouverte ? 'Ramener la fenêtre' : 'Ouvrir la fenêtre');
+    // pictogramme seul (10 décembre 2026) : le nom de l'action va au libellé accessible et à l'infobulle
+    const nom = T.onglet ? (ouverte ? 'Afficher l\'onglet' : 'Ouvrir l\'onglet') : (ouverte ? 'Ramener la fenêtre' : 'Ouvrir la fenêtre');
+    T.el.ramener.setAttribute('aria-label', nom);
+    T.el.ramener.title = nom;
   }
 
   // Position de la zone du tableau blanc à l'écran (coordonnées de l'écran, en pixels CSS)

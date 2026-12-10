@@ -120,18 +120,18 @@
           <form id="salle-formulaire" hidden>
             <label for="salle-champ">Lien de la salle Excalidraw</label>
             <input id="salle-champ" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://excalidraw.com/#room=…">
-            <button type="submit" class="bouton">Utiliser ce lien</button>
+            <button type="submit" class="icone seule" aria-label="Utiliser ce lien" title="Utiliser ce lien"><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
             <p id="salle-erreur" role="alert"></p>
           </form>
-          <button type="button" id="btn-oublier" class="lien-discret" hidden>Changer de salle</button>
+          <button type="button" id="btn-oublier" class="icone seule" aria-label="Changer de salle" title="Changer de salle" hidden><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8"/><path d="M20 4v4h-4"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 16"/><path d="M4 20v-4h4"/></svg></button>
         </div>
         <!-- toujours à portée de main, même quand la fenêtre du tableau blanc couvre sa zone -->
-        <button type="button" id="btn-reduire-consignes" class="bouton">Réduire le tableau blanc</button>
+        <button type="button" id="btn-reduire-consignes" class="icone seule" aria-label="Réduire le tableau blanc" title="Réduire le tableau blanc"><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M14 10l6-6M14 10V5M14 10h5M10 14l-6 6M10 14v5M10 14H5"/></svg></button>
       </div>
       <div id="tableau">
         <!-- Excalidraw désactive la collaboration dans un cadre (iframe) : la salle s'ouvre dans une fenêtre à part, posée sur cette zone -->
-        <div id="tableau-cadre"><p id="tableau-message"></p><button type="button" id="btn-ramener" class="bouton" hidden>Ouvrir la fenêtre</button></div>
-        <div id="tableau-commandes"><button type="button" id="btn-reduire" class="bouton">Réduire le tableau blanc</button></div>
+        <div id="tableau-cadre"><p id="tableau-message"></p><button type="button" id="btn-ramener" class="icone seule" aria-label="Ouvrir la fenêtre" title="Ouvrir la fenêtre" hidden><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></svg></button></div>
+        <div id="tableau-commandes"><button type="button" id="btn-reduire" class="icone seule" aria-label="Réduire le tableau blanc" title="Réduire le tableau blanc"><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M14 10l6-6M14 10V5M14 10h5M10 14l-6 6M10 14v5M10 14H5"/></svg></button></div>
       </div>
     </section>
 
