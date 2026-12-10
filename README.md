@@ -25,8 +25,7 @@ Une personne choisit un scénario, puis construit un parcours en touchant des im
 Principes du parcours :
 
 - les commandes sont regroupées en bas à gauche, dans une rangée à droite du menu du coin : flèches de la pile, plein écran, « Source » de la notice; l'enseignant n'a pas à se déplacer;
-- chaque zone d'une image est une vignette ronde, sans numéro, qui montre l'objet où elle mène; la toucher pose l'image liée sur la pile. Les vignettes sont rangées en colonne sur le côté droit de l'image, dans l'ordre de hauteur de leur endroit; un trait fin relie chacune à un petit point posé sur l'endroit qu'elle désigne (en mode édition, la vignette reste sur son endroit). Une zone sans source liée (droits à confirmer, par exemple) n'apparaît pas;
-- les vignettes de la carte du dessus s'affichent au premier toucher de l'image (avant, une main animée indique qu'elle se touche), puis restent;
+- rien sur l'image avant son premier toucher (une main animée indique qu'elle se touche); ensuite, un petit point à l'endroit de chaque détail. Toucher un point ouvre, à côté, la vignette ronde de l'image où il mène, avec le nom du détail; toucher la vignette pose cette image sur la pile. Un seul choix ouvert à la fois; toucher l'image ailleurs le referme. Une zone sans source liée (droits à confirmer, par exemple) n'apparaît pas; en mode édition, la vignette reste sur son endroit;
 - la notice de la carte du dessus s'ouvre au premier toucher, puis d'elle-même à chaque choix. Elle est courte : le titre court et le texte pédagogique, puis, avec « Source », la contextualisation et la référence complète, dont le permalien mène à la notice des Collections spéciales; le tableau de la notice et les mots-clés ne s'affichent plus;
 - « Source » est activé par défaut et le reste d'une image à l'autre; le désactiver dégage la notice;
 - une image ne revient jamais deux fois dans le même fil;

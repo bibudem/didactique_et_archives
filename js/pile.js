@@ -174,28 +174,49 @@
     // éléments à toucher (zones), sans ceux qui mènent à une image déjà dans le fil
     const zones = elements(h.id, k);
     const suivante = P.hist[k + 1];
-    /* Vignettes en colonne (9 décembre 2026 : sur l'image, trop intrusives) : sur le côté droit de l'image, toujours au
-       même endroit, dans l'ordre de hauteur de leur endroit; un trait fin mène de chaque vignette à un petit point posé sur
-       l'endroit qu'elle désigne. En mode édition, la vignette reste sur son endroit, qu'on y déplace. */
-    const colonne = !P.edition;
-    const ordre = zones.map((z, j) => j).sort((a, b) => zones[a].y - zones[b].y);
-    const liens = [];   // [bouton, zone] : traits à tracer (colonne)
+    /* Détails de l'image (9 décembre 2026 : vignettes sur l'image, puis en colonne, trop intrusives) : l'image reste
+       intacte; son premier toucher affiche, à l'endroit de chaque détail, un petit point; toucher un point ouvre, à côté,
+       la vignette de l'image où il mène, avec le nom du détail; toucher la vignette pose cette image sur la pile. Un seul
+       choix ouvert à la fois. En mode édition, la vignette reste sur son endroit, qu'on y déplace. */
+    const fermerChoix = () => cadre.querySelectorAll('.detail.ouvert').forEach(x => {
+      x.classList.remove('ouvert');
+      x.querySelector('.detail-point').setAttribute('aria-expanded', 'false');
+    });
     zones.forEach((z, j) => {
+      if (!P.edition) {
+        const d = element('div', 'detail' + (z.x > 0.6 ? ' a-gauche' : ''));   // près du bord droit : la vignette s'ouvre à gauche
+        d.style.left = (100 * z.x) + '%';
+        d.style.top = (100 * z.y) + '%';
+        if (suivante && suivante.id === z.vers) d.classList.add('choisie');
+        const point = element('button', 'detail-point');
+        point.type = 'button';
+        point.setAttribute('aria-label', z.libelle + ' : afficher le choix');
+        point.setAttribute('aria-expanded', 'false');
+        const choix = element('button', 'detail-choix');
+        choix.type = 'button';
+        const v = element('span', 'zone-point');   // vignette ronde de l'image où mène le détail
+        poserVignette(v, z.vers);
+        choix.append(v, element('span', 'detail-libelle', z.libelle));
+        choix.setAttribute('aria-label', z.libelle + ' : ' + (z.vers ? libelle(z.vers) : 'sans lien'));
+        point.addEventListener('click', e => {
+          e.stopPropagation();
+          if (P.i !== k) return;
+          const ouvrir = !d.classList.contains('ouvert');
+          fermerChoix();
+          d.classList.toggle('ouvert', ouvrir);
+          point.setAttribute('aria-expanded', ouvrir ? 'true' : 'false');
+          montrer();
+        });
+        choix.addEventListener('click', e => { e.stopPropagation(); if (P.i === k) choisir(z.vers, z.libelle); });
+        d.append(point, choix);
+        cadre.appendChild(d);
+        return;
+      }
       const b = element('button', 'zone');
       b.type = 'button';
-      if (colonne) {
-        b.classList.add('en-colonne');
-        b.style.top = (100 * (ordre.indexOf(j) + 1) / (zones.length + 1)) + '%';
-        const cible = element('span', 'zone-cible');
-        cible.style.left = (100 * z.x) + '%';
-        cible.style.top = (100 * z.y) + '%';
-        cadre.appendChild(cible);
-        liens.push([b, z]);
-      } else {
-        b.style.left = (100 * z.x) + '%';
-        b.style.top = (100 * z.y) + '%';
-        if (z.x > 0.7) b.classList.add('a-gauche');   // étiquette à gauche du point, près du bord droit
-      }
+      b.style.left = (100 * z.x) + '%';
+      b.style.top = (100 * z.y) + '%';
+      if (z.x > 0.7) b.classList.add('a-gauche');   // étiquette à gauche du point, près du bord droit
       const pt = element('span', 'zone-point');   // vignette ronde de l'objet où mène l'élément (la même que dans la constellation)
       poserVignette(pt, z.vers);
       b.appendChild(pt);
@@ -212,34 +233,9 @@
       });
       cadre.appendChild(b);
     });
-    if (liens.length) {
-      const svg = document.createElementNS(NS, 'svg');
-      svg.setAttribute('class', 'zone-traits');
-      svg.setAttribute('aria-hidden', 'true');
-      cadre.prepend(svg);
-      const tracer = () => {
-        const W = cadre.clientWidth, H = cadre.clientHeight;
-        if (!W || !H) return;
-        svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-        svg.textContent = '';
-        for (const [b, z] of liens) {
-          const x1 = z.x * W, y1 = z.y * H, x2 = b.offsetLeft, y2 = b.offsetTop;   // bord gauche de la vignette, à mi-hauteur
-          for (const c of ['fond', 'trait']) {
-            const l = document.createElementNS(NS, 'line');
-            l.setAttribute('class', c);
-            l.setAttribute('x1', x1); l.setAttribute('y1', y1); l.setAttribute('x2', x2); l.setAttribute('y2', y2);
-            svg.appendChild(l);
-          }
-        }
-      };
-      if (window.ResizeObserver) {
-        const ro = new ResizeObserver(() => { if (!cadre.isConnected) { ro.disconnect(); return; } tracer(); });
-        ro.observe(cadre);
-      } else requestAnimationFrame(tracer);
-    }
-    /* les éléments (vignettes et étiquettes) ne s'affichent qu'au toucher de l'image (9 décembre 2026); la main animée
-       indique qu'elle se touche. Toucher l'image (ou Entrée, au clavier) ouvre sa notice dans la zone de droite et affiche
-       les éléments; ils restent ensuite, même quand on revient à cette carte. */
+    /* rien sur l'image avant son premier toucher (9 décembre 2026); la main animée indique qu'elle se touche. Toucher
+       l'image (ou Entrée, au clavier) ouvre sa notice dans la zone de droite et affiche les points des détails; ils restent
+       ensuite, même quand on revient à cette carte. */
     cadre.tabIndex = 0;
     cadre.setAttribute('role', 'button');
     const fin = P.main && !P.edition && k === P.i && !zones.length;   // bout du chemin (scénarios 1 et 3)
@@ -253,6 +249,7 @@
         return;
       }
       P.rappels.notice(h.id);
+      fermerChoix();
       if (zones.length) montrer();
     });
     function montrer() {

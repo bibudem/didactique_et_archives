@@ -166,19 +166,22 @@ p { margin: 0; }
   padding: 0.12em 0.55em; white-space: nowrap; background: rgba(0, 0, 0, 0.72); border-radius: var(--rayon-puce);
 }
 .zone.a-gauche .zone-etiquette { left: auto; right: calc(100% + 0.35em); }
-/* vignettes en colonne (js/pile.js; 9 décembre 2026) : sur le côté droit de l'image, dans l'ordre de hauteur de leur
-   endroit; un trait fin et un petit point désignent l'endroit; sans étiquette sur l'image (le libellé reste pour la lecture vocale) */
-.zone.en-colonne { left: auto; right: calc(var(--point) * 0.3); transform: translateY(-50%); }
-.zone.en-colonne .zone-etiquette { display: none; }
-.zone-cible { position: absolute; z-index: 2; width: calc(var(--point) * 0.2); height: calc(var(--point) * 0.2); transform: translate(-50%, -50%);
-  border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.55); pointer-events: none;
+/* Détails de l'image (js/pile.js; 9 décembre 2026) : rien avant le premier toucher; ensuite, un petit point à l'endroit de
+   chaque détail; toucher un point ouvre, à côté, la vignette de l'image où il mène et le nom du détail; la toucher pose l'image */
+.detail { position: absolute; z-index: 2; width: calc(var(--point) * 0.7); height: calc(var(--point) * 0.7); transform: translate(-50%, -50%);
   visibility: hidden; opacity: 0; transition: opacity 0.25s, visibility 0.25s; }
-.zone-traits { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; overflow: visible;
-  visibility: hidden; opacity: 0; transition: opacity 0.25s, visibility 0.25s; }
-.zone-traits line { fill: none; stroke-linecap: round; }
-.zone-traits .fond { stroke: rgba(0, 0, 0, 0.5); stroke-width: max(3.5px, calc(var(--bouton) * 0.06)); }
-.zone-traits .trait { stroke: #fff; stroke-width: max(1.5px, calc(var(--bouton) * 0.025)); }
-.carte-image.etiquettes .zone-cible, .carte-image.etiquettes .zone-traits { visibility: visible; opacity: 1; }
+.carte-image.etiquettes .detail { visibility: visible; opacity: 1; }
+.detail-point { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+.detail-point::after { content: ''; position: absolute; left: 50%; top: 50%; width: calc(var(--point) * 0.2); height: calc(var(--point) * 0.2);
+  transform: translate(-50%, -50%); border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.55); transition: box-shadow 0.2s; }
+.detail.ouvert .detail-point::after { box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.55), 0 0 0 calc(var(--point) * 0.09) rgba(255, 255, 255, 0.45); }
+.detail-choix { position: absolute; left: calc(100% - var(--point) * 0.1); top: 50%; transform: translateY(-50%); display: none; align-items: center; gap: 0.45em;
+  padding: calc(var(--point) * 0.06) 0.8em calc(var(--point) * 0.06) calc(var(--point) * 0.06); border: 0; border-radius: var(--point);
+  background: rgba(0, 0, 0, 0.75); color: #fff; font: inherit; font-size: var(--taille-texte); white-space: nowrap; cursor: pointer; touch-action: manipulation; }
+.detail.a-gauche .detail-choix { left: auto; right: calc(100% - var(--point) * 0.1); flex-direction: row-reverse;
+  padding: calc(var(--point) * 0.06) calc(var(--point) * 0.06) calc(var(--point) * 0.06) 0.8em; }
+.detail.ouvert .detail-choix { display: flex; }
+.detail-choix .zone-point { position: relative; inset: auto; flex: none; width: var(--point); height: var(--point); }
 .carte-image { cursor: pointer; }
 
 /* ---------- Zone « Visualisation et description de l'objet » : fond gris ---------- */
@@ -829,7 +832,7 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
   display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; pointer-events: none; }
 .entree-tour .point-tour { width: var(--point, calc(var(--bouton) * 1.5)); height: var(--point, calc(var(--bouton) * 1.5)); }
 .branche.suite .point { width: var(--bouton); height: var(--bouton); }   /* choix de la carte du dessus : assez grand pour reconnaître la vignette */
-#scene.entree-grande .carte-pile .zone, #scene.entree-grande .carte-pile .zone-cible, #scene.entree-grande .carte-pile .zone-traits { visibility: hidden; opacity: 0; }
+#scene.entree-grande .carte-pile .zone, #scene.entree-grande .carte-pile .detail { visibility: hidden; opacity: 0; }
 /* étoiles de la constellation : vignette de leur carte, sans numéro (numéro seulement si l'image manque) */
 .pastille { width: calc(var(--bouton) * 1.5); height: calc(var(--bouton) * 1.5); margin: calc(var(--bouton) * -0.75) 0 0 calc(var(--bouton) * -0.75); overflow: hidden; }
 .pastille.avec-vignette .numero { display: none; }
