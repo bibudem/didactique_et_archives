@@ -974,6 +974,9 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
    reste à sa place, assombri par un voile et sans réagir au toucher; la carte de la source, un peu plus petite, se pose
    par-dessus; toucher le voile, « Retour » ou Échap la referme (js/pile.js). La boîte du titre et de la question reste. */
 #scene.un-objet:not(.au-depart):not(.video-plein) #video-bloc { pointer-events: none; }
+/* sous le voile, l'objet de départ ne réagit pas : ses étiquettes et ses commandes s'effacent (« Glisser pour faire tourner »,
+   source en filigrane, plein écran, lecture, zoom), aux scénarios 1 et 2 (10 décembre 2026, à la demande de l'équipe) */
+#scene.un-objet:not(.au-depart):not(.video-plein) #video-bloc :is(.tour-invite, .filigrane, #video-plein-barre, #entree-commandes, #btn-lecture, #video-titre) { visibility: hidden; }
 #scene.un-objet:not(.au-depart) #pile { z-index: 5; pointer-events: auto; --pile-echelle: 0.84; background: rgba(0, 0, 0, 0.62); transition: background-color 0.26s; }
 #scene.un-objet:not(.au-depart) #pile.fermeture { background: transparent; }
 .carte-retour { position: absolute; z-index: 2; top: calc(var(--bouton) * 0.3); right: calc(var(--bouton) * 0.3); }   /* X : en haut à droite de la carte, comme les autres pictogrammes */
