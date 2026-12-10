@@ -109,8 +109,10 @@
   }
 
   // Image réduite par le service d'image (taille « ,h » : niveau 1 de l'API Image 2)
-  function vignette(svc, hauteur) {
-    return svc + '/full/,' + Math.round(hauteur) + '/0/default.jpg';
+  /* vignette : l'image entière, ou seulement la zone « region » (x,y,largeur,hauteur en pixels de l'image, API Image IIIF 2;
+     « vignette_region » dans donnees/objets.json : le sujet de l'image, pour la vignette ronde; 10 décembre 2026) */
+  function vignette(svc, hauteur, region) {
+    return svc + '/' + (region || 'full') + '/,' + Math.round(hauteur) + '/0/default.jpg';
   }
 
   Mur.iiif = { lire, champs, service, vignette, CHAMPS, ATTENTE };

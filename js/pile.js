@@ -138,7 +138,7 @@
     if (!o.manifeste) return Promise.resolve(null);
     if (!P.vignettes.has(id)) {
       P.vignettes.set(id, Mur.iiif.lire(o.manifeste)
-        .then(m => { const svc = Mur.iiif.service(m); return svc ? Mur.iiif.vignette(svc, 240) : null; })
+        .then(m => { const svc = Mur.iiif.service(m); return svc ? Mur.iiif.vignette(svc, 240, o.vignette_region) : null; })   // recadrée sur le sujet, s'il y a lieu
         .catch(() => null));
     }
     return P.vignettes.get(id);
