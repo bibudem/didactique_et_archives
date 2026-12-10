@@ -407,18 +407,16 @@
       P.el.progression.style.width = '0';
       f.textContent = '';
       /* un élément du fil (10 décembre 2026, à la demande de l'équipe) : la vignette ronde, puis son nom en dessous (le titre
-         court; « Vidéo » pour une vidéo de départ). Une vidéo n'a pas d'image à elle : sa vignette est une pastille sombre,
-         le pictogramme de lecture au centre, pour ne pas la confondre avec une image du parcours */
-      const vignetteFil = (k, id, titre, nom, src, video) => {
+         court), sans pictogramme par-dessus */
+      const vignetteFil = (k, id, titre, nom, src) => {
         const b = element('button', 'fil-element' + (k === P.i ? ' courante' : ''));
         b.type = 'button';
         b.dataset.indice = k;
         b.setAttribute('aria-label', (k < 0 ? 'Objet de départ : ' : '') + titre);
         b.title = titre;
         if (k === P.i) b.setAttribute('aria-current', 'step');
-        const v = element('span', 'fil-vignette' + (video ? ' fil-video' : ''));
-        if (video) { /* pas d'image */ }
-        else if (src) {
+        const v = element('span', 'fil-vignette');
+        if (src) {
           const img = new Image();
           img.alt = '';
           img.onload = () => v.classList.add('avec-vignette');
@@ -431,21 +429,26 @@
         return v;
       };
       const d = P.objetDepart;
-      if (d) {
-        const video = d.type === 'video';
-        const v = vignetteFil(-1, d.vignette, d.titre || 'Objet de départ', video ? 'Vidéo' : d.court, d.src, video);
-        // pictogramme : seulement sur la pastille de la vidéo, qui n'a pas d'image; jamais par-dessus une image (10 décembre 2026)
-        if (video && d.icone) { const s = element('span', 'fil-type'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = d.icone; v.appendChild(s); }
-      }
+      // l'objet de départ, en premier; pas la vidéo : son lecteur a déjà son bouton de lecture (10 décembre 2026, à la
+      // demande de l'équipe)
+      if (d && d.type !== 'video') vignetteFil(-1, d.vignette, d.titre || 'Objet de départ', d.court, d.src);
       P.hist.forEach((h, k) => vignetteFil(k, h.id, libelle(h.id), libelle(h.id)));
-      if (d && !d.zones && P.i < 0 && !P.hist.length && P.suite && !P.edition) {
-        const s = element('button', 'bouton fil-suite', 'Suite');
-        s.type = 'button';
-        s.setAttribute('aria-label', 'Suite : ' + libelle(P.suite));
-        s.addEventListener('click', () => choisir(P.suite, 'Suite'));
-        const place = element('span', 'fil-place');   // à la hauteur des vignettes : le bouton se centre sur elles
-        place.appendChild(s);
-        f.appendChild(place);
+      /* Vers la première image (10 décembre 2026, à la place de « Suite ») : au départ d'un objet sans zones (la vidéo du
+         scénario 1, d'ici ses moments), la vignette ronde de l'image de départ du parcours, avec son nom, à côté de
+         l'objet, comme la vignette d'une zone; un toucher la pose au centre */
+      const sd = P.el.suite;
+      if (sd) {
+        sd.textContent = '';
+        if (d && !d.zones && P.i < 0 && !P.hist.length && P.suite && !P.edition) {
+          const b = element('button', 'suite-choix');
+          b.type = 'button';
+          b.setAttribute('aria-label', 'Ouvrir : ' + libelle(P.suite));
+          const v = element('span', 'zone-point');
+          poserVignette(v, P.suite);
+          b.append(v, element('span', 'suite-nom', libelle(P.suite)));
+          b.addEventListener('click', () => choisir(P.suite, 'Suite'));
+          sd.appendChild(b);
+        }
       }
       return;
     }

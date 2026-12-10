@@ -349,9 +349,12 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
 #video-hote .youtube { background: #000; }   /* vidéo YouTube (js/video.js) : le voile capte les touchers */
 /* lecteur de l'ONF (js/video.js, LecteurIntegre; 9 décembre 2026) : il a son titre et ses commandes. Rien de la page ne
    s'y superpose : ni notre titre, ni la rangée, ni la source en filigrane, qui prennent la bande du bas, sous le lecteur. */
-#video-hote .youtube.integre { bottom: calc(2 * var(--marge) + var(--bouton)); height: auto; }
+#video-hote .youtube.integre { height: auto; }
 #video-bloc:has(.integre) #video-titre { display: none; }
-#video-bloc:has(.integre) .filigrane, .e169 #video-bloc:has(.integre) .filigrane { bottom: var(--marge); }
+/* 10 décembre 2026, à la demande de l'équipe : plus de libellé ni de bouton en double sur le lecteur de l'ONF, qui affiche déjà le
+   titre du film, son logo et son plein écran : ni la source en filigrane ni notre plein écran; le lecteur prend toute la place */
+#video-bloc:has(.integre) :is(.filigrane, #video-plein-barre) { display: none !important; }
+#video-hote .youtube.integre { bottom: 0; }
 /* pastille de lecture sur la vidéo : même taille et même gris que les autres boutons */
 .lecture-video {
   position: absolute; left: 50%; top: 50%; z-index: 2; width: var(--bouton); height: var(--bouton); transform: translate(-50%, -50%);
@@ -981,15 +984,6 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 .fil-libelle { max-width: 100%; font-size: var(--fil-texte); line-height: 1.2; text-align: center; display: -webkit-box; -webkit-box-orient: vertical;
   -webkit-line-clamp: 2; overflow: hidden; }
 .fil-element.courante .fil-libelle { font-weight: 600; }
-/* vidéo de départ : pastille sombre, sans image, le pictogramme de lecture au centre */
-.fil-vignette.fil-video { background: #000; }
-.fil-video .fil-type { left: 0; top: 0; right: 0; bottom: 0; width: auto; height: auto; background: none; }
-.fil-video .fil-type svg { width: 38%; height: 38%; }
-.fil-type { position: absolute; right: 8%; bottom: 8%; width: 36%; height: 36%; border-radius: 50%; background: rgba(0, 0, 0, 0.72); display: grid; place-items: center; pointer-events: none; }
-.fil-type svg { width: 62%; height: 62%; fill: #fff; }
-.fil-type svg.trait { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.fil-place { flex: none; height: var(--fil); display: flex; align-items: center; }   /* le bouton « Suite », centré sur les vignettes */
-.fil-suite { flex: none; }
 #scene.un-objet #carre-gauche { display: grid; }
 #scene.un-objet.au-depart #pile { visibility: hidden; }
 #scene.un-objet:not(.au-depart):not(.video-plein) #video-bloc { visibility: hidden; }   /* une image au centre : l'objet de départ attend dans le fil */
@@ -1027,11 +1021,18 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 /* Accueil, option A « trois portes » (js/etat.js) : une invitation, puis trois grandes images, chacune nommée par sa question */
 #accueil { grid-template-rows: auto minmax(0, 1fr); }
 #scene #accueil > .carte.porte { grid-row: 2; }   /* au mur, les portes passent sous l'intitulé (la règle des colonnes les plaçait en rangée 1) */
-/* l'intitulé : le thème du mur en surtitre, sans soulignement (dans le site, le soulignement signale un lien à toucher); le
-   titre dans la bande blanche du titre des scénarios (même identité, même marge intérieure), puis le sous-titre, en blanc,
-   sur une ligne, toute la largeur (une seule phrase : la limite de 80 caractères de WCAG 1.4.8 vise les blocs de plus
-   d'une phrase) */
-#accueil .invitation-theme { margin: 0 0 calc(var(--t) * 0.2); font-size: calc(var(--t) * 1.5); line-height: 1.2; font-weight: 600; color: var(--texte); }
+/* au départ d'un objet sans zones (vidéo du scénario 1) : la vignette de la première image, avec son nom, à droite de l'objet,
+   comme la vignette d'une zone (js/pile.js; 10 décembre 2026) */
+#suite-depart { display: none; }
+#scene.un-objet.au-depart #suite-depart:not(:empty) { display: block; }
+.suite-choix { display: inline-flex; align-items: center; gap: 0.6em; padding: calc(var(--point) * 0.08) 1em calc(var(--point) * 0.08) calc(var(--point) * 0.08);
+  border: 0; border-radius: var(--point); background: rgba(0, 0, 0, 0.75); color: #fff; font: inherit; font-size: var(--taille-sous-titre); font-weight: 600;
+  cursor: pointer; touch-action: manipulation; text-align: left; }
+.suite-choix .zone-point { position: relative; inset: auto; flex: none; width: var(--point); height: var(--point); overflow: hidden; }
+.suite-choix:active { transform: translateY(2px); }
+/* l'intitulé : le thème du mur dans la bande blanche du titre des scénarios (même identité, même marge intérieure), puis la
+   phrase d'accueil, en blanc, sur une ligne, toute la largeur (une seule phrase : la limite de 80 caractères de WCAG 1.4.8
+   vise les blocs de plus d'une phrase) */
 #accueil .invitation { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--t) * 0.6);
   padding: calc(var(--t) * 1.6) 0 calc(var(--t) * 1.4) 240px; }
 #accueil .invitation-titre { margin: 0 0 0 -240px; padding: 0.45em 0.9em 0.45em 240px; background: #fff; color: #111;

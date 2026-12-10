@@ -785,13 +785,12 @@
   function construireAccueil() {
     const acc = $('accueil');
     acc.textContent = '';
-    // intitulé de l'accueil (scenarios.json, « accueil » : titre et texte), dans la bande blanche du titre des scénarios;
-    // au-dessus, le thème du mur (« theme »), comme sur la vidéo d'ouverture
+    // intitulé de l'accueil : le thème du mur (« theme ») dans la bande blanche du titre des scénarios, puis la phrase
+    // d'accueil (« accueil.texte », scenarios.json); 10 décembre 2026, à la demande de l'équipe
     const intitule = E.scenarios.accueil || {};
-    if (E.scenarios.theme || intitule.titre || intitule.texte) {
+    if (E.scenarios.theme || intitule.texte) {
       const tete = element('div', 'invitation');
-      if (E.scenarios.theme) tete.appendChild(element('p', 'invitation-theme', E.scenarios.theme));
-      if (intitule.titre) tete.appendChild(element('h1', 'invitation-titre', intitule.titre));
+      if (E.scenarios.theme) tete.appendChild(element('h1', 'invitation-titre', E.scenarios.theme));
       if (intitule.texte) tete.appendChild(element('p', 'invitation-texte', intitule.texte));
       acc.appendChild(tete);
     }
@@ -905,7 +904,7 @@
 
     Mur.pile.init({
       elements: { pile: $('pile'), vide: $('pile-vide'), precedente: $('btn-precedente'), suivante: $('btn-suivante'),
-                  ligne: $('ligne-temps'), progression: $('ligne-progression'), pastilles: $('pastilles'), fil: $('fil') },
+                  ligne: $('ligne-temps'), progression: $('ligne-progression'), pastilles: $('pastilles'), fil: $('fil'), suite: $('suite-depart') },
       adresse,
       // carte du dessus changée : la notice ouverte suit la carte
       // carte du dessus changée : sa notice s'ouvre (9 décembre 2026; auparavant, seulement si une notice était déjà ouverte)

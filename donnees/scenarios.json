@@ -2,7 +2,6 @@
   "theme": "Les Inuit et les chiens",
   "theme_inuktitut": null,
   "accueil": {
-    "titre": "À l’aventure",
     "texte": "Choisis un parcours, compose ton itinéraire, explore la question posée et découvre de nouvelles perspectives."
   },
   "source": "Billoux, 2026",
@@ -13,8 +12,8 @@
     "credit": "tigris sakda. (2020, 8 octobre). *Ivakkak: the Return of the Inuit Dog* [vidéo]. YouTube. [youtu.be/kywyyiiMjOA](https://youtu.be/kywyyiiMjOA). Insérée par le lecteur de YouTube, à titre temporaire, à des fins pédagogiques.",
     "credit_court": "Ivakkak: the Return of the Inuit Dog · tigris sakda, 2020 · YouTube",
     "source": null,
-    "titre_apres": 20,
-    "titre_duree": 15,
+    "titre_apres": 10,
+    "titre_duree": 0,
     "titre_inuktitut_apres": null
   },
   "consignes": null,
