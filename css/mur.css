@@ -990,25 +990,26 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 /* Accueil, option A « trois portes » (js/etat.js) : une invitation, puis trois grandes images, chacune nommée par sa question */
 #accueil { grid-template-rows: auto minmax(0, 1fr); }
 #scene #accueil > .carte.porte { grid-row: 2; }   /* au mur, les portes passent sous l'intitulé (la règle des colonnes les plaçait en rangée 1) */
-/* l'intitulé : le thème du mur, souligné d'un trait blanc comme sur la vidéo d'ouverture; le titre dans la bande blanche du
-   titre des scénarios (même identité), puis le texte, en blanc, comme la question */
-#accueil .invitation-theme { margin: 0 0 calc(var(--t) * 0.2); padding-bottom: 0.25em; border-bottom: max(2px, calc(var(--t) * 0.08)) solid #fff;
-  font-size: calc(var(--t) * 1.5); line-height: 1.2; font-weight: 600; color: var(--texte); }
+/* l'intitulé : le thème du mur en surtitre, sans soulignement (dans le site, le soulignement signale un lien à toucher); le
+   titre dans la bande blanche du titre des scénarios (même identité, même marge intérieure), puis le texte, en blanc, en
+   lignes d'au plus 60 caractères environ (WCAG 1.4.8 : 80 au plus) */
+#accueil .invitation-theme { margin: 0 0 calc(var(--t) * 0.2); font-size: calc(var(--t) * 1.5); line-height: 1.2; font-weight: 600; color: var(--texte); }
 #accueil .invitation { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--t) * 0.6);
   padding: calc(var(--t) * 1.6) 0 calc(var(--t) * 1.4) 240px; }
-#accueil .invitation-titre { margin: 0 0 0 -240px; padding: 0.3em 0.9em 0.3em 240px; background: #fff; color: #111;
+#accueil .invitation-titre { margin: 0 0 0 -240px; padding: 0.45em 0.9em 0.45em 240px; background: #fff; color: #111;
   font-size: calc(var(--t) * 2.4); line-height: 1.15; font-weight: 600; }
-#accueil .invitation-texte { margin: 0; max-width: 64ch; font-size: calc(var(--t) * 1.5); line-height: 1.35; font-weight: 500; color: var(--texte); text-wrap: pretty; }
+#accueil .invitation-texte { margin: 0; max-width: 46ch; font-size: calc(var(--t) * 1.5); line-height: 1.35; font-weight: 500; color: var(--texte); text-wrap: balance; }
 .e169 #accueil .invitation { padding: 20px 0 18px; gap: 12px; }
 .e169 #accueil .invitation-titre { margin-left: -24px; padding-left: 24px; }
-/* les portes : l'image aux coins arrondis, la question en gros, en blanc et en semi-gras */
+/* les portes : l'image aux coins arrondis, la question en blanc et en semi-gras, au moins aussi grande que le texte de
+   l'intitulé (c'est elle qu'on touche) */
 .carte.porte .infos { height: auto; overflow: visible; }
 .carte.porte .vignette-video { border-radius: 40px; transition: transform 0.2s; }
 .carte.porte .vignette-video:active { transform: scale(0.985); }
 .e169 .carte.porte .vignette-video { border-radius: 12px; }
-.carte .question-porte { display: block; -webkit-line-clamp: unset; overflow: visible; font-size: calc(var(--t) * 1.4); line-height: 1.25; font-weight: 600;
-  color: var(--texte); text-wrap: pretty; cursor: pointer; min-height: calc(var(--t) * 1.75 * 5); }
-.e169 .carte .question-porte { min-height: calc(var(--t) * 1.75 * 3); }   /* même hauteur de texte partout : les trois images s'alignent */
+.carte .question-porte { display: block; -webkit-line-clamp: unset; overflow: visible; font-size: calc(var(--t) * 1.5); line-height: 1.25; font-weight: 600;
+  color: var(--texte); text-wrap: pretty; cursor: pointer; min-height: calc(1.25em * 6); }
+.e169 .carte .question-porte { min-height: calc(1.25em * 4); }   /* même hauteur de texte partout : les trois images s'alignent */
 
 /* Retour à l'accueil après inactivité (js/etat.js) : l'avertissement, au centre de la fenêtre; un toucher l'annule */
 #avertissement { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 100; display: flex; flex-direction: column; align-items: center; gap: 16px;
