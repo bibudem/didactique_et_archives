@@ -11,7 +11,9 @@
      droite, le ferme.
    - « Réinitialiser », à droite des thèmes, dès qu'une couche est cochée : toutes les couches de tous les thèmes sont
      décochées (remise à zéro); le fond de carte reste.
-   - Thème sombre de la page; le fond de carte (OpenStreetMap) n'est pas une couche à cocher. */
+   - Thème sombre de la page; le fond de carte (OpenStreetMap) n'est pas une couche à cocher.
+   - Légendes en colonnes (10 décembre 2026) : une entrée par rangée, qu'elle vienne d'un tableau (classes) ou d'une liste
+     (villages des orthophotos et de l'imagerie historique); chaque légende garde sa largeur. */
 (function () {
   'use strict';
   const Mur = window.Mur = window.Mur || {};
@@ -58,7 +60,13 @@
 .mur-classes:empty { display: none; }
 .mur-bloc h3 { margin: calc(var(--b) * .19) 0 calc(var(--b) * .1); height: calc(var(--b) * .43); line-height: calc(var(--b) * .43); font-size: calc(var(--b) * .31);
   font-weight: 600; color: var(--discret); letter-spacing: .04em; text-transform: uppercase; }
+.mur-bloc { flex: none; }   /* chaque légende garde sa largeur; le panneau défile s'il le faut (une légende ne s'écrase plus à côté des autres) */
+.mur-bloc h3 { white-space: nowrap; }
 .mur-bloc table { display: block; border-collapse: collapse; }
+.mur-entrees { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rangs, 10), calc(var(--b) * .52)); column-gap: calc(var(--b) * .52); }
+.mur-entree { display: flex; align-items: center; gap: calc(var(--b) * .12); height: calc(var(--b) * .52); white-space: nowrap; font-size: calc(var(--b) * .33); color: var(--texte); }
+.mur-entree a { color: var(--texte) !important; text-decoration: underline; text-decoration-color: var(--discret); text-underline-offset: .15em; }   /* toucher le village : la carte s'y rend */
+.mur-entree .mur-precision { color: var(--discret); }
 .mur-bloc tbody { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rangs, 10), calc(var(--b) * .52)); column-gap: calc(var(--b) * .52); }
 .mur-bloc tr { display: flex; align-items: center; gap: calc(var(--b) * .19); height: calc(var(--b) * .52); white-space: nowrap; font-size: calc(var(--b) * .33); }
 .mur-bloc td { padding: 0; }
@@ -213,7 +221,18 @@
           const h = doc.createElement('h3');
           h.textContent = texte(c.label);
           bloc.appendChild(h);
-          c.children.forEach(s => bloc.append(...html(s.label)));
+          /* une entrée par rangée, en colonnes, comme les classes en tableau (10 décembre 2026, à la demande de l'équipe) : les
+             villages des orthophotos et de l'imagerie historique (lien vers le village, puis l'année) se lisaient en un seul
+             paragraphe, en petits caractères; ils prennent l'aspect des photos obliques */
+          const entrees = element(doc, 'div', 'mur-entrees');
+          c.children.forEach(s => {
+            const n = html(s.label).filter(x => x.nodeType === 1 || x.textContent.trim());
+            if (n.length === 1 && n[0].nodeName === 'TABLE') { bloc.appendChild(n[0]); return; }
+            const r = element(doc, 'div', 'mur-entree');
+            n.forEach(x => r.appendChild(x.nodeType === 3 ? Object.assign(doc.createElement('span'), { className: 'mur-precision', textContent: x.textContent }) : x));
+            entrees.appendChild(r);
+          });
+          if (entrees.childNodes.length) bloc.appendChild(entrees);
           classes.appendChild(bloc);
         }
         cb.addEventListener('change', () => { if (cb.checked) map.addLayer(c.layer); else map.removeLayer(c.layer); majComptes(); afficher(); });
