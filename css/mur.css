@@ -146,6 +146,9 @@ p { margin: 0; }
 .carte-attente { position: absolute; inset: 0; margin: 0; display: flex; align-items: center; justify-content: center; color: var(--discret); font-size: var(--taille-texte); }
 .carte-legende { display: flex; align-items: center; justify-content: space-between; gap: 1em; padding: 0.45em 0.6em 0.45em 0.8em; font-size: var(--taille-texte); color: var(--texte); }
 .carte-titre { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+/* crédit court, après le titre court, en texte discret (10 décembre 2026, réalignement sur le gabarit; js/pile.js) : le titre
+   passe d'abord; ce qui ne tient pas s'efface en « … » */
+.carte-credit { flex: 1 1 0; min-width: 0; margin-left: -0.4em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.85em; color: var(--discret); }
 .carte-agrandir { flex: none; }
 .carte-actions { flex: none; display: flex; align-items: center; gap: 0.3em; }
 /* élément à toucher : vignette ronde de l'objet où il mène; vignettes et étiquettes s'affichent au toucher de l'image, puis
@@ -166,15 +169,15 @@ p { margin: 0; }
   padding: 0.12em 0.55em; white-space: nowrap; background: rgba(0, 0, 0, 0.72); border-radius: var(--rayon-puce);
 }
 .zone.a-gauche .zone-etiquette { left: auto; right: calc(100% + 0.35em); }
-/* Détails de l'image (js/pile.js; 9 décembre 2026) : rien avant le premier toucher; ensuite, un petit point à l'endroit de
-   chaque détail; toucher un point ouvre, à côté, la vignette de l'image où il mène et le nom du détail; la toucher pose l'image */
-.detail { position: absolute; z-index: 2; width: calc(var(--point) * 0.7); height: calc(var(--point) * 0.7); transform: translate(-50%, -50%);
-  visibility: hidden; opacity: 0; transition: opacity 0.25s, visibility 0.25s; }
-.carte-image.etiquettes .detail { visibility: visible; opacity: 1; }
+/* Détails de l'image (js/pile.js; 10 décembre 2026) : aucun point visible; une zone sensible, assez grande pour le
+   doigt, à l'endroit de chaque détail. Toucher l'image ailleurs : de fins cercles s'y montrent 2 secondes. Toucher un
+   détail : son cercle reste, et la vignette de l'image où il mène s'ouvre à côté, avec le nom du détail */
+.detail { position: absolute; z-index: 2; width: calc(var(--point) * 1.3); height: calc(var(--point) * 1.3); transform: translate(-50%, -50%); }
 .detail-point { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
-.detail-point::after { content: ''; position: absolute; left: 50%; top: 50%; width: calc(var(--point) * 0.2); height: calc(var(--point) * 0.2);
-  transform: translate(-50%, -50%); border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.55); transition: box-shadow 0.2s; }
-.detail.ouvert .detail-point::after { box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.55), 0 0 0 calc(var(--point) * 0.09) rgba(255, 255, 255, 0.45); }
+.detail-point::after { content: ''; position: absolute; left: 50%; top: 50%; width: calc(var(--point) * 0.5); height: calc(var(--point) * 0.5);
+  transform: translate(-50%, -50%); box-sizing: border-box; border-radius: 50%; border: max(1.5px, calc(var(--bouton) * 0.04)) solid #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(0, 0, 0, 0.45); opacity: 0; transition: opacity 0.3s; }
+.carte-image.reperes .detail-point::after, .detail.ouvert .detail-point::after { opacity: 1; }
 .detail-choix { position: absolute; left: calc(100% - var(--point) * 0.1); top: 50%; transform: translateY(-50%); display: none; align-items: center; gap: 0.45em;
   padding: calc(var(--point) * 0.06) 0.8em calc(var(--point) * 0.06) calc(var(--point) * 0.06); border: 0; border-radius: var(--point);
   background: rgba(0, 0, 0, 0.75); color: #fff; font: inherit; font-size: var(--taille-texte); white-space: nowrap; cursor: pointer; touch-action: manipulation; }
@@ -219,9 +222,14 @@ p { margin: 0; }
 #carre-gauche .question { grid-row: 3; align-self: start; margin: 0; padding-top: calc(var(--t) * 1.2); font-size: calc(var(--t) * 1.83); line-height: 1.4;
   font-weight: 500; color: var(--texte); white-space: pre-line; text-wrap: pretty; }   /* moins gras (500; auparavant, 600) */
 #carre-gauche .question:empty { display: none; }
-.e169 #carre-gauche { top: 12px; width: 548px; height: 548px; padding: 40px; }
+/* boîte du titre tout en haut (10 décembre 2026, capture annotée) : plus de bande grise au-dessus du titre */
+#carre-gauche { padding-top: 0; grid-template-rows: auto minmax(min-content, 1fr); }
+#carre-gauche .titre { grid-row: 1; }
+#carre-gauche .question { grid-row: 2; }
+#scene.e169 #carre-gauche, #scene.e169[data-entree="photo360"] #carre-gauche { padding-top: 0; }
+.e169 #carre-gauche { top: 0; width: 548px; height: 560px; padding: 40px; }
 .e169 #carre-gauche .titre { margin: 0 -96px 0 -40px; padding: 0.45em 96px 0.45em 40px; }
-#scene.e169[data-entree="photo360"] #carre-gauche { height: 336px; padding: 24px 40px; }
+#scene.e169[data-entree="photo360"] #carre-gauche { height: 348px; padding: 0 40px 24px; }
 #scene.e169[data-entree="photo360"] #carre-gauche .question { padding-top: 12px; }
 /* carré : la boîte du titre au centre; la question dessous (si elle est longue, la boîte monte d'autant) */
 #scene[data-base="B"] #question { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto minmax(min-content, 1fr); gap: 0; }
@@ -302,7 +310,7 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
 .cache-bas { top: 100%; bottom: 0; }
 .cache-haut { top: 0; height: 0; }
 .defilant .defiler { position: absolute; z-index: 2; left: calc(50% - var(--bouton) / 2); bottom: calc(var(--bouton) * -0.1); display: none; }   /* chevron seul, sans cercle, au ras du bas */
-.defilant .defiler { display: none !important; }   /* la suite : « Suite », dans la rangée du bas (js/etat.js) */
+.defilant.suite .defiler { display: flex; }   /* de retour dans la notice (10 décembre 2026) */
 .aucun { color: var(--discret); font-size: var(--taille-texte); }
 
 /* ---------- Zone « Vidéo/Tableau blanc » ---------- */
@@ -832,7 +840,6 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
   display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; pointer-events: none; }
 .entree-tour .point-tour { width: var(--point, calc(var(--bouton) * 1.5)); height: var(--point, calc(var(--bouton) * 1.5)); }
 .branche.suite .point { width: var(--bouton); height: var(--bouton); }   /* choix de la carte du dessus : assez grand pour reconnaître la vignette */
-#scene.entree-grande .carte-pile .zone, #scene.entree-grande .carte-pile .detail { visibility: hidden; opacity: 0; }
 /* étoiles de la constellation : vignette de leur carte, sans numéro (numéro seulement si l'image manque) */
 .pastille { width: calc(var(--bouton) * 1.5); height: calc(var(--bouton) * 1.5); margin: calc(var(--bouton) * -0.75) 0 0 calc(var(--bouton) * -0.75); overflow: hidden; }
 .pastille.avec-vignette .numero { display: none; }
@@ -842,7 +849,6 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 #scene:not(.entree-grande) .entree-tour .main-toucher, #scene.edition .entree-tour .main-toucher { opacity: 0; visibility: hidden; }
 #btn-source[aria-pressed="true"] { color: #0f0f0f; background: var(--texte); }
 #scene.video-plein #rangee, #bas:has(#parcours-panneau:not([hidden])) #rangee { visibility: hidden; }
-.carte-actions { display: none; }   /* plein écran de la carte : dans la rangée */
 .e169 #rangee { --rangee-ecart: 8px; }
 .e169 #rangee .bouton { padding: 0.35em 0.9em; }
 /* source en filigrane de la vidéo ou de l'entrée : à droite, juste au-dessus de la rangée (son titre est en haut à gauche;
@@ -882,6 +888,14 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 /* Notice sans image (9 décembre 2026) : l'image est déjà sur la pile (ou dans l'entrée); la notice ne garde que le texte,
    et la place libérée agrandit les images de la pile. En 16:9, la notice a 520 px de large. */
 #objet-image { display: none; }
+/* au mur, la notice prend toute la zone (3 840 × 1 440 px), sans la colonne de l'image; texte plus grand et lignes
+   lisibles (10 décembre 2026 : notice très petite, dans une fraction de la zone) */
+#scene:not(.e169) #bloc-description { grid-area: 1 / 1 / 3 / 3; }
+#scene:not(.e169) #objet-description { box-sizing: border-box; max-width: 2800px; padding: 140px 200px; gap: 0.6em; }
+#scene:not(.e169) #objet-description .titre { font-size: calc(var(--t) * 1.83); -webkit-line-clamp: 2; }
+#scene:not(.e169) #objet-description .texte-pedagogique { font-size: calc(var(--t) * 1.5); }
+#scene:not(.e169) #objet-description .credit-complet, #scene:not(.e169) #objet-description dl { font-size: calc(var(--t) * 1.1); }
+#objet-description dl.champs { gap: 0.5em 1em; }   /* notice : Auteur(s), Date de création, Notice, Permalien (js/etat.js) */
 .e169 #objet-description { padding: 16px 20px; }
 
 /* ---------- Objet de départ en grand (9 décembre 2026) : jusqu'au premier choix, la photo 360 occupe la gauche de l'écran,
@@ -899,3 +913,24 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 /* pendant que l'objet est en grand : le titre et la question dans le carré de droite, sans déborder sous l'objet */
 #scene.entree-grande #question-scenario, #scene.video-grande #question-scenario { display: block; }
 #scene.e169.entree-grande #theme { margin: 0 -40px; padding: 0.45em 40px; }
+
+/* ---------- Réalignement sur le gabarit (10 décembre 2026, phase 1) ---------- */
+/* Zones de l'objet de départ (js/entree.js) : les mêmes que les détails des cartes; aucune marque au repos, de fins cercles
+   2 secondes quand on touche l'objet ailleurs; photo 360 : seulement sur leur vue, l'objet en grand, hors rotation */
+.entree-tour .detail { display: none; }
+#scene.entree-grande .entree-tour:not(.tourne) .detail.vue-active { display: block; }
+.entree-tour.reperes .detail-point::after, .entree-image.reperes .detail-point::after { opacity: 1; }
+.ancre-zone { width: 0; height: 0; }   /* superposition d'OpenSeadragon : la zone se centre sur l'ancre */
+.entree-image .main-toucher { left: 50%; top: 82%; }
+.entree-image.montre .main-toucher, #scene.edition .entree-image .main-toucher { opacity: 0; visibility: hidden; }
+/* Notice en deux niveaux (js/etat.js) : la date discrète sous le titre court; « Voir la source » ouvre le deuxième niveau */
+#objet-description :is(.date, .texte-pedagogique, .contexte, .credit-complet) { margin: 0; }
+#objet-description .date { font-size: var(--taille-texte); color: var(--discret); }
+#objet-description .voir-source { align-self: flex-start; margin-top: 0.3em; }
+#scene:not(.e169) #objet-description :is(.date, .contexte, .sous-titre, .mots li, .voir-source) { font-size: calc(var(--t) * 1.1); }
+/* Titre en inuktitut, sous le titre du thème (js/ouverture.js) : en syllabaire, s'il est rempli; polices du système
+   (Euphemia UCAS sur macOS et Windows, Noto Sans Canadian Aboriginal si elle est installée) */
+#ouverture-iu { display: block; margin-top: 0.3em; font-size: 0.5em; font-weight: 600; letter-spacing: 0; text-transform: none;
+  font-family: "Noto Sans Canadian Aboriginal", "Euphemia UCAS", Euphemia, sans-serif; opacity: 0; transition: opacity 1.2s ease; }
+#ouverture-iu[hidden] { display: none; }
+#ouverture-titre.iu, #ouverture-titre.iu #ouverture-iu { opacity: 1; }

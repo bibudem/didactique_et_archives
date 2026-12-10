@@ -15,7 +15,7 @@ Le haut du panneau d'édition a deux commandes : **Annuler** et **Tester le parc
 
 - « Carte du dessus » : titre court et crédits de la carte du dessus de la pile;
 - « Éléments » : points de la carte du dessus, chacun lié à une autre image;
-- « Points du modèle 3D » ou « Zones de l'objet » : pour un scénario qui commence par un modèle 3D, ses points; pour un scénario qui commence par une photo 360, ses zones; elles s'affichent seulement en mode édition (depuis le 9 décembre 2026, la page ne met plus de point sur l'objet de départ). Chacun est lié à une image; une zone sans image n'apparaît pas dans la page;
+- « Points du modèle 3D » ou « Zones de l'objet » : pour un scénario qui commence par un modèle 3D, ses points; pour un scénario qui commence par une photo 360, ses zones. En mode édition, elles restent affichées en vignettes rondes; dans la page, elles agissent comme les détails des cartes (invisibles au repos, de fins cercles au toucher de l'objet, puis la vignette de la source et son libellé; 10 décembre 2026). Chacun est lié à une image; une zone sans image n'apparaît pas dans la page;
 - « Images du scénario » : images du parcours, image de départ et ajout d'images;
 - « Vérification » : problèmes du parcours et longueur du fil le plus court;
 - « Exporter » : téléchargement des fichiers de données.

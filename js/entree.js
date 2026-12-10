@@ -7,8 +7,13 @@
    Photo 360 (9 décembre 2026) : les vues d'un objet prises tout autour (« vues_360 » dans donnees/objets.json); glisser le
    doigt à l'horizontale fait tourner l'objet, d'une vue à la suivante, en fondu. Deux vues (face et dos) suffisent pour la
    maquette; une série prise sur un plateau tournant (24 à 36 vues) donne une rotation continue, sans autre changement.
-   Chaque point a sa vue (« vue », 0 pour la première) et sa place sur l'image de cette vue (x, y, en fraction); il ne
-   s'affiche que sur sa vue, numéroté comme son bouton dans la rangée du bas, quand « Éléments » est activé. */
+   Chaque point a sa vue (« vue », 0 pour la première) et sa place sur l'image de cette vue (x, y, en fraction); il n'agit
+   que sur sa vue.
+   Zones de l'objet de départ (10 décembre 2026, réalignement sur le gabarit : « les zones de la source de départ sont les
+   points cliquables ») : comme les détails des cartes de la pile (js/pile.js), aucune marque au repos; la main invite à
+   toucher. Toucher l'objet ailleurs montre 2 secondes de fins cercles aux zones; toucher une zone ouvre, à côté, la
+   vignette de la source où elle mène, avec son libellé; toucher la vignette pose cette source sur la pile. En mode édition,
+   les points gardent leur vignette ronde, toujours visible. Photo 360 et image; le modèle 3D garde ses points visibles. */
 (function () {
   'use strict';
   const Mur = window.Mur = window.Mur || {};
@@ -17,8 +22,8 @@
 
   function init(o) { N.el = o.elements; N.rappels = o.rappels; }   // elements : { hote }
 
-  /* def : { type: 'modele3d' | 'image' | 'photo360', src, vues (photo 360), titre,
-           points: [{ objet, libelle, position, normale } | { objet, libelle, x, y } | { objet, libelle } (photo 360 : bouton seulement)] } */
+  /* def : { type: 'modele3d' | 'image' | 'photo360', src, vues (photo 360), titre, edition (mode édition),
+           points: [{ objet, libelle, position, normale } | { objet, libelle, x, y, vue }] } */
   function charger(def) {
     vider();
     if (!def) return;
@@ -33,7 +38,8 @@
     if (N.modele) { N.modele.remove(); N.modele = null; }
     if (N.osd) { N.osd.destroy(); N.osd = null; }
     N.tour = null;
-    N.tourDiv = null;
+    N.tourDiv = N.surface = null;
+    clearTimeout(N.reperes);
     N.el.hote.textContent = '';
     N.el.hote.hidden = true;
     N.def = null;
@@ -52,6 +58,65 @@
     else b.textContent = String(i + 1);
     b.setAttribute('aria-label', 'Repère ' + (i + 1) + (p.libelle ? ' : ' + p.libelle : ''));
     return b;
+  }
+
+  // Zone de l'objet de départ, hors mode édition : une zone sensible invisible et, à côté, le choix (vignette et libellé)
+  function bouton(classe) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = classe;
+    return b;
+  }
+  function fermerChoix(hote) {
+    hote.querySelectorAll('.detail.ouvert').forEach(d => {
+      d.classList.remove('ouvert');
+      d.querySelector('.detail-point').setAttribute('aria-expanded', 'false');
+    });
+  }
+  /* hote : élément qui reçoit les cercles (« reperes »); ecouter(element, action) : branche le toucher (clic ordinaire,
+     ou MouseTracker d'OpenSeadragon pour une image) */
+  function zone(i, hote, ecouter) {
+    const p = N.def.points[i];
+    const d = document.createElement('div');
+    d.className = 'detail' + (p.x > 0.6 ? ' a-gauche' : '');   // près du bord droit : le choix s'ouvre à gauche
+    d.dataset.indice = i;
+    const point = bouton('detail-point');
+    point.setAttribute('aria-label', (p.libelle || 'Zone ' + (i + 1)) + ' : afficher le choix');
+    point.setAttribute('aria-expanded', 'false');
+    const choix = bouton('detail-choix');
+    const v = document.createElement('span');
+    v.className = 'zone-point';   // vignette ronde de la source où mène la zone
+    if (p.objet && Mur.pile && Mur.pile.poserVignette && N.rappels.objets) Mur.pile.poserVignette(v, p.objet, N.rappels.objets());
+    const l = document.createElement('span');
+    l.className = 'detail-libelle';
+    l.textContent = p.libelle || '';
+    choix.append(v, l);
+    choix.setAttribute('aria-label', (p.libelle || 'Zone ' + (i + 1)) + ' : ouvrir la source');
+    ecouter(point, () => {
+      const ouvrir = !d.classList.contains('ouvert');
+      fermerChoix(hote);
+      d.classList.toggle('ouvert', ouvrir);
+      point.setAttribute('aria-expanded', ouvrir ? 'true' : 'false');
+      montrer();
+    });
+    ecouter(choix, () => { fermerChoix(hote); activer(i); });
+    d.append(point, choix);
+    return d;
+  }
+  // Toucher l'objet ailleurs que sur une zone : de fins cercles 2 secondes aux zones, et le choix ouvert se ferme
+  function reperer(hote) {
+    fermerChoix(hote);
+    if (!hote.querySelector('.detail')) return;
+    hote.classList.add('reperes');
+    clearTimeout(N.reperes);
+    N.reperes = setTimeout(() => hote.classList.remove('reperes'), 2000);
+  }
+  function ajouterMain(hote) {
+    if (!Mur.pile || !Mur.pile.MAIN) return;
+    const main = document.createElement('span');
+    main.className = 'main-toucher';
+    main.innerHTML = Mur.pile.MAIN;
+    hote.appendChild(main);
   }
 
   // Points du modèle (hotspots de model-viewer), refaits sans recharger le modèle (mode édition : ajout, retrait, déplacement)
@@ -90,17 +155,38 @@
     const div = document.createElement('div');
     div.className = 'entree-image';
     N.el.hote.appendChild(div);
+    N.surface = div;
+    const OSD = window.OpenSeadragon;
     const v = Mur.visionneuse.ouvrirImage(div, def.src, { visibilityRatio: 0.9 });
+    // un toucher sur une superposition passe par le MouseTracker d'OpenSeadragon
+    const ecouter = (el, action) => new OSD.MouseTracker({ element: el, clickHandler: action });
     v.addOnceHandler('open', () => {
       const item = v.world.getItemAt(0);
       const t = item.getContentSize();
       (def.points || []).forEach((p, i) => {   // lieux de la photographie (superpositions d'OpenSeadragon)
         if (p.x == null) return;
-        const b = pastille(i, 'point-entree');
-        v.addOverlay({ element: b, location: item.imageToViewportCoordinates(p.x * t.x, p.y * t.y), placement: window.OpenSeadragon.Placement.CENTER, checkResize: false });
-        new window.OpenSeadragon.MouseTracker({ element: b, clickHandler: () => activer(i) });
+        const lieu = item.imageToViewportCoordinates(p.x * t.x, p.y * t.y);
+        if (def.edition) {
+          const b = pastille(i, 'point-entree');
+          v.addOverlay({ element: b, location: lieu, placement: OSD.Placement.CENTER, checkResize: false });
+          ecouter(b, () => activer(i));
+          return;
+        }
+        const ancre = document.createElement('div');   // ancre sans taille, à l'endroit de la zone : la zone se centre dessus (css/mur.css)
+        ancre.className = 'ancre-zone';
+        ancre.appendChild(zone(i, div, ecouter));
+        v.addOverlay({ element: ancre, location: lieu, placement: OSD.Placement.TOP_LEFT, checkResize: false });
       });
     });
+    if (!def.edition) {
+      if ((def.points || []).some(p => p.x != null)) ajouterMain(div);
+      v.addHandler('canvas-click', e => {   // toucher l'image ailleurs que sur une zone
+        const cible = e.originalEvent && e.originalEvent.target;
+        if (!e.quick || (cible && cible.closest && cible.closest('.detail'))) return;
+        reperer(div);
+        montrer();
+      });
+    }
     N.osd = v;
   }
 
@@ -125,11 +211,18 @@
       return img;
     });
     N.el.hote.appendChild(div);
+    // toucher une zone ou son choix ne fait pas tourner l'objet
+    const ecouter = (el, action) => {
+      el.addEventListener('click', e => { e.stopPropagation(); action(); });
+      el.addEventListener('pointerdown', e => e.stopPropagation());
+    };
     (def.points || []).forEach((p, i) => {
       if (p.x == null || !p.objet) return;
-      const b = pastille(i, 'point-entree point-tour');
-      b.addEventListener('click', e => { e.stopPropagation(); activer(i); });
-      b.addEventListener('pointerdown', e => e.stopPropagation());   // toucher un point ne fait pas tourner l'objet
+      let b;
+      if (def.edition) {   // mode édition : le point garde sa vignette ronde, toujours visible
+        b = pastille(i, 'point-entree point-tour');
+        ecouter(b, () => activer(i));
+      } else b = zone(i, div, ecouter);
       div.appendChild(b);
       points.push([b, p]);
     });
@@ -148,17 +241,11 @@
     if (window.ResizeObserver) new ResizeObserver(placer).observe(div);
     const vueVisible = v => points.forEach(([b, p]) => b.classList.toggle('vue-active', v != null && (p.vue || 0) === v));
     vueVisible(0);
-    N.tourDiv = div;
-    /* points cachés tant qu'on n'a pas touché l'objet (9 décembre 2026) : la main animée, comme sur les cartes de la pile,
-       indique qu'il se touche (css/mur.css) */
-    if (points.length && Mur.pile && Mur.pile.MAIN) {
-      const main = document.createElement('span');
-      main.className = 'main-toucher';
-      main.innerHTML = Mur.pile.MAIN;
-      div.appendChild(main);
-    }
-    /* toucher l'objet : ses points s'affichent et restent; touché sans glisser alors qu'il est réduit, il revient en grand
-       (js/etat.js). Un seul jeu de points à la fois : ceux de l'image au premier plan */
+    N.tourDiv = N.surface = div;
+    // la main animée, comme sur les cartes de la pile, indique que l'objet se touche (css/mur.css)
+    if (points.length) ajouterMain(div);
+    /* toucher l'objet sans glisser : de fins cercles 2 secondes aux zones; réduit, il revient en grand (js/etat.js). Un
+       seul jeu de zones à la fois : celles de l'image au premier plan */
     let x0 = null;
     div.addEventListener('pointerdown', e => { x0 = e.clientX; });
     div.addEventListener('pointerup', e => {
@@ -166,6 +253,7 @@
       const tape = Math.abs(e.clientX - x0) <= 8;
       x0 = null;
       if (tape && N.rappels.toucher) N.rappels.toucher();
+      if (tape && !def.edition) reperer(div);
       montrer();
     });
     if (vues.length < 2) return;
@@ -204,9 +292,9 @@
     div.addEventListener('pointercancel', fin);
   }
 
-  // Photo 360 : après un premier toucher, les points de la vue s'affichent et restent (9 décembre 2026)
+  // Après un premier toucher de l'objet, la main se retire (en mode édition, les points restent affichés)
   function montrer() {
-    if (N.tourDiv) N.tourDiv.classList.add('montre');
+    if (N.surface) N.surface.classList.add('montre');
   }
 
   // Point touché : l'entrée se centre sur le point, et la carte de l'objet lié se pose sur la pile du parcours

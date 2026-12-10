@@ -161,6 +161,9 @@
     cadre.append(attente);
     const legende = element('figcaption', 'carte-legende');
     legende.appendChild(element('span', 'carte-titre', libelle(h.id)));
+    /* crédit court dans la légende, après le titre court, en texte discret (10 décembre 2026, réalignement sur le
+       gabarit : son « crédit court » allait en filigrane; l'image reste intacte) */
+    if (o.credit_court) legende.appendChild(element('span', 'carte-credit', o.credit_court));
     const actions = element('span', 'carte-actions');
     const agrandir = element('button', 'icone seule carte-agrandir');
     agrandir.type = 'button';
@@ -174,10 +177,16 @@
     // éléments à toucher (zones), sans ceux qui mènent à une image déjà dans le fil
     const zones = elements(h.id, k);
     const suivante = P.hist[k + 1];
-    /* Détails de l'image (9 décembre 2026 : vignettes sur l'image, puis en colonne, trop intrusives) : l'image reste
-       intacte; son premier toucher affiche, à l'endroit de chaque détail, un petit point; toucher un point ouvre, à côté,
-       la vignette de l'image où il mène, avec le nom du détail; toucher la vignette pose cette image sur la pile. Un seul
-       choix ouvert à la fois. En mode édition, la vignette reste sur son endroit, qu'on y déplace. */
+    /* Détails de l'image (10 décembre 2026, à la demande de l'équipe) : aucun point visible, l'image reste intacte.
+       Toucher un détail ouvre, à côté, la vignette de l'image où il mène, avec le nom du détail; toucher la vignette pose
+       cette image sur la pile. Toucher ailleurs sur l'image fait apparaître 2 secondes de fins cercles aux détails, pour
+       montrer où toucher. Un seul choix ouvert à la fois. En mode édition, la vignette reste sur son endroit. */
+    let reperesMinuterie = null;
+    const reperer = () => {
+      cadre.classList.add('reperes');
+      clearTimeout(reperesMinuterie);
+      reperesMinuterie = setTimeout(() => cadre.classList.remove('reperes'), 2000);
+    };
     const fermerChoix = () => cadre.querySelectorAll('.detail.ouvert').forEach(x => {
       x.classList.remove('ouvert');
       x.querySelector('.detail-point').setAttribute('aria-expanded', 'false');
@@ -201,6 +210,7 @@
         point.addEventListener('click', e => {
           e.stopPropagation();
           if (P.i !== k) return;
+          P.rappels.notice(h.id);   // toucher un détail, c'est aussi toucher l'image : sa notice s'ouvre
           const ouvrir = !d.classList.contains('ouvert');
           fermerChoix();
           d.classList.toggle('ouvert', ouvrir);
@@ -250,7 +260,7 @@
       }
       P.rappels.notice(h.id);
       fermerChoix();
-      if (zones.length) montrer();
+      if (zones.length) { montrer(); reperer(); }
     });
     function montrer() {
       cadre.classList.add('etiquettes');
@@ -266,8 +276,7 @@
     }
     // au bout du chemin, à la place de la main : « Fin », au même endroit (13 novembre 2026, à la demande de l'équipe)
     if (fin) cadre.appendChild(element('span', 'fin-chemin', 'Fin'));
-    // source en filigrane (js/filigrane.js), si objets.json donne un crédit
-    if ((o.credit || o.credit_court) && Mur.filigrane) Mur.filigrane.creer(cadre).poser({ court: o.credit_court, complet: o.credit });
+    // plus de source en filigrane sur la carte (10 décembre 2026, capture annotée) : crédit court dans la légende, crédit complet dans la notice
     const jeton = P.jeton;
     sourceImage(o).then(src => {
       if (jeton !== P.jeton) return;

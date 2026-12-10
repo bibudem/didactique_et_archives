@@ -1,5 +1,6 @@
 {
   "theme": "Les Inuit et les chiens",
+  "theme_inuktitut": null,
   "source": "Billoux, 2026",
   "ouverture": {
     "video": "https://youtu.be/kywyyiiMjOA",
@@ -9,7 +10,8 @@
     "credit_court": "Ivakkak: the Return of the Inuit Dog · tigris sakda, 2020 · YouTube",
     "source": null,
     "titre_apres": 20,
-    "titre_duree": 15
+    "titre_duree": 15,
+    "titre_inuktitut_apres": null
   },
   "consignes": null,
   "scenarios": [

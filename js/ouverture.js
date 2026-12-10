@@ -5,8 +5,10 @@
    - après 20 secondes de vidéo (titre_apres), le titre du thème s'affiche au-dessus de la vidéo, sur le fond noir,
      centré, en capitales grasses, sans guillemets, mot par mot : chaque mot tombe, plus gros et flou, puis se fixe; un
      trait blanc le souligne; il reste 15 secondes (titre_duree; 0 : jusqu'à la fin de la vidéo), en grossissant très
-     lentement, puis s'efface (14 novembre 2026). Son nom en inuktitut, en syllabaire, qui suivait, est retiré depuis le
-     14 novembre 2026;
+     lentement, puis s'efface (14 novembre 2026). Son nom en inuktitut, en syllabaire, retiré le 14 novembre 2026,
+     revient le 10 décembre 2026 (réalignement sur le gabarit : « Titre en inuktitut », « Apparition du titre en
+     inuktitut (secondes) ») : sous le titre, seulement s'il est rempli (theme_inuktitut, scenarios.json), à son moment
+     (ouverture.titre_inuktitut_apres; vide : avec le titre); il s'efface avec lui;
    - toucher la vidéo, ou le bouton de pause, la met en pause ou la relance; le X (ou Échap) la quitte pour l'accueil;
      à la fin de la vidéo, l'accueil s'affiche;
    - la vidéo est un peu plus petite que l'écran (78 % de la hauteur; soir du 12 novembre 2026), en bas depuis le
@@ -26,17 +28,20 @@
 
   const $ = id => document.getElementById(id);
 
-  /* def : { video (adresse déjà résolue), titre (thème), credit, creditCourt, titreApres, titreDuree (secondes; 0 : jusqu'à la fin) }
+  /* def : { video (adresse déjà résolue), titre (thème), credit, creditCourt, titreApres, titreDuree (secondes; 0 : jusqu'à la fin),
+             titreInuktitut, titreInuktitutApres (secondes) }
      fini : appelée une fois, à la fermeture (X, Échap, fin de la vidéo) */
   function demarrer(def, fini) {
     const el = O.el = { racine: $('ouverture'), hote: $('ouverture-video'), absente: $('ouverture-absente'), titre: $('ouverture-titre'),
-                        fr: $('ouverture-fr'), pause: $('btn-ouverture-pause'), fermer: $('btn-ouverture-fermer'),
+                        fr: $('ouverture-fr'), iu: $('ouverture-iu'), pause: $('btn-ouverture-pause'), fermer: $('btn-ouverture-fermer'),
                         lecture: $('btn-ouverture-lecture'), son: $('btn-ouverture-son') };
     if (!el.racine) { if (fini) fini(); return; }
     O.fini = fini;
     O.def = def;
     O.etat = 0;
+    O.iu = false;
     poserTitre(def.titre || '', def.titreDuree);
+    if (el.iu) { el.iu.textContent = def.titreInuktitut || ''; el.iu.hidden = !def.titreInuktitut; }
     el.titre.className = '';
     el.racine.hidden = false;
     el.racine.classList.remove('ferme');
@@ -124,9 +129,12 @@
     const d = O.def;
     if (!d || !O.el) return;
     const etat = d.titreDuree > 0 && t >= d.titreApres + d.titreDuree ? 2 : t >= d.titreApres ? 1 : 0;
+    // titre en inuktitut : à son moment, tant que le titre n'est pas sorti
+    const iu = !!d.titreInuktitut && etat !== 2 && t >= (d.titreInuktitutApres != null ? d.titreInuktitutApres : d.titreApres);
+    if (iu !== O.iu) { O.iu = iu; O.el.titre.classList.toggle('iu', iu); }
     if (etat === O.etat) return;
     O.etat = etat;
-    O.el.titre.className = etat === 2 ? 'visible sortie' : etat === 1 ? 'visible' : '';   // « sortie » garde les mots posés
+    O.el.titre.className = (etat === 2 ? 'visible sortie' : etat === 1 ? 'visible' : '') + (O.iu ? ' iu' : '');   // « sortie » garde les mots posés
   }
 
   function basculer() {
