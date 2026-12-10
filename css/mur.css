@@ -986,14 +986,15 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 #accueil { grid-template-rows: auto minmax(0, 1fr); }
 #scene #accueil > .carte.porte { grid-row: 2; }   /* au mur, les portes passent sous l'intitulé (la règle des colonnes les plaçait en rangée 1) */
 /* l'intitulé : le thème du mur en surtitre, sans soulignement (dans le site, le soulignement signale un lien à toucher); le
-   titre dans la bande blanche du titre des scénarios (même identité, même marge intérieure), puis le texte, en blanc, en
-   lignes d'au plus 60 caractères environ (WCAG 1.4.8 : 80 au plus) */
+   titre dans la bande blanche du titre des scénarios (même identité, même marge intérieure), puis le sous-titre, en blanc,
+   sur une ligne, toute la largeur (une seule phrase : la limite de 80 caractères de WCAG 1.4.8 vise les blocs de plus
+   d'une phrase) */
 #accueil .invitation-theme { margin: 0 0 calc(var(--t) * 0.2); font-size: calc(var(--t) * 1.5); line-height: 1.2; font-weight: 600; color: var(--texte); }
 #accueil .invitation { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--t) * 0.6);
   padding: calc(var(--t) * 1.6) 0 calc(var(--t) * 1.4) 240px; }
 #accueil .invitation-titre { margin: 0 0 0 -240px; padding: 0.45em 0.9em 0.45em 240px; background: #fff; color: #111;
   font-size: calc(var(--t) * 2.4); line-height: 1.15; font-weight: 600; }
-#accueil .invitation-texte { margin: 0; max-width: 46ch; font-size: calc(var(--t) * 1.5); line-height: 1.35; font-weight: 500; color: var(--texte); text-wrap: balance; }
+#accueil .invitation-texte { margin: 0; font-size: calc(var(--t) * 1.75); line-height: 1.3; font-weight: 500; color: var(--texte); text-wrap: balance; }
 .e169 #accueil .invitation { padding: 20px 0 18px; gap: 12px; }
 .e169 #accueil .invitation-titre { margin-left: -24px; padding-left: 24px; }
 /* les portes : l'image aux coins arrondis, la question en blanc et en semi-gras, au moins aussi grande que le texte de
