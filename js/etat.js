@@ -124,7 +124,6 @@
     $('carre-gauche').querySelector('.titre').textContent = insecables(s.titre);
     $('carre-gauche').querySelector('.question').textContent = s.question || '';
     $('question-scenario').textContent = s.question || '';   // dans le carré, sous le titre (soir du 12 novembre 2026); \n : saut de ligne (css/mur.css)
-    $('consigne').textContent = s.consignes || '';   // option A : à droite, au départ, les consignes de la fiche (s'il y en a)
     ajusterCarre();
     fermerCarteInteractive();
     if (s.entree && s.entree.type === 'carte-interactive') {   // carte interactive (scénario 3) : seule, sur toute la page
@@ -179,7 +178,7 @@
     // objet de départ, au début du fil : sa vignette (l'objet, sinon l'image du scénario à l'accueil) et le pictogramme de son type
     const typeDepart = ent ? s.entree.type : 'video';
     const objetDepart = ent || s.video
-      ? { id: ent ? ent.id : 'video', titre: ent ? (s.titre_entree || ent.titre_court || ent.titre) : (s.titre_video || 'Vidéo'),
+      ? { id: ent ? ent.id : 'video', titre: ent ? (ent.titre_court || ent.titre) : (s.titre_video || 'Vidéo'),
           court: ent ? (ent.titre_court || ent.titre) : 'Vidéo',
           vignette: ent ? ent.id : sc.image, src: !ent && sc.image && !/^\d+(\.\d+)*\/\d+$/.test(sc.image) ? adresse(sc.image) : null,
           zones: !!ent && (s.points || []).some(p => p.objet), icone: iconeEntree(typeDepart), type: typeDepart }
@@ -215,19 +214,50 @@
      Chaque ouverture recharge la carte : chaque équipe part de la vue de départ. */
   function ouvrirCarteInteractive(page) {
     const sec = $('carte-interactive');
+    scene.classList.remove('titre-masque');   // la boîte du titre et de la question revient à chaque ouverture
     const cadre = sec.querySelector('iframe');
     // commandes de la carte regroupées en bas à gauche, à droite du menu du coin, et légende par thème (js/carte-interactive.js)
     cadre.addEventListener('load', () => {
       if (Mur.carteInteractive) Mur.carteInteractive.habiller(cadre, $('coin'));
-      try { cadre.contentWindow.document.addEventListener('pointerdown', () => { if (E.base === 'B') relancerInactivite(); }, true); } catch (e) { /* autre site */ }
+      try { cadre.contentWindow.document.addEventListener('pointerdown', () => { cacherInviteCarte(); if (E.base === 'B') relancerInactivite(); }, true); } catch (e) { /* autre site */ }
+      montrerInviteCarte(sec);
     }, { once: true });
     cadre.src = page;
     sec.hidden = false;
   }
+  /* Invite de la carte (10 décembre 2026) : pendant ses 5 premières secondes, une main glisse, puis deux doigts s'écartent,
+     avec « Glisser pour déplacer · Écarter deux doigts pour zoomer ». Elle ne bloque pas la carte et disparaît au premier
+     toucher; sans animation si le système la réduit (css/mur.css) */
+  const INVITE_CARTE = 5000;
+  function montrerInviteCarte(sec) {
+    let inv = sec.querySelector('.carte-invite');
+    if (!inv) {
+      inv = element('div', 'carte-invite');
+      inv.setAttribute('aria-hidden', 'true');
+      const geste = element('span', 'geste');
+      const main = element('span', 'main');
+      main.innerHTML = Mur.pile && Mur.pile.MAIN ? Mur.pile.MAIN : '';
+      geste.append(main, element('span', 'doigt g'), element('span', 'doigt d'));
+      inv.append(geste, element('span', 'invite-texte', 'Glisser pour déplacer · Écarter deux doigts pour zoomer'));
+      sec.appendChild(inv);
+    }
+    inv.classList.remove('visible');
+    void inv.offsetWidth;   // relance les animations
+    inv.classList.add('visible');
+    clearTimeout(E.inviteCarte);
+    E.inviteCarte = setTimeout(cacherInviteCarte, INVITE_CARTE);
+  }
+  function cacherInviteCarte() {
+    clearTimeout(E.inviteCarte);
+    const inv = document.querySelector('#carte-interactive .carte-invite');
+    if (inv) inv.classList.remove('visible');
+  }
   function fermerCarteInteractive() {
+    cacherInviteCarte();
     const sec = $('carte-interactive');
     if (sec.hidden) return;
     sec.hidden = true;
+    scene.classList.remove('titre-masque');
     sec.querySelector('iframe').removeAttribute('src');
   }
 
@@ -278,7 +308,9 @@
      carte pliée pour la carte interactive (dessinés pour le projet) */
   function iconeEntree(type) {
     if (type === 'carte-interactive') return '<svg viewBox="0 0 24 24" focusable="false"><path d="M3 6.2 8.6 4l6.8 2.4L21 4.2v13.6L15.4 20l-6.8-2.4L3 19.8Z" opacity=".55"/><path d="M8.6 4v13.6l6.8 2.4V6.4Z"/></svg>';
-    if (type === 'photo360') return '<svg viewBox="0 0 24 24" focusable="false" class="trait"><path d="M3.5 12.5c0 2.5 3.8 4.5 8.5 4.5s8.5-2 8.5-4.5"/><path d="m17.6 19.3 3-2.3-3.4-1.6"/><path d="M12 4v8M9 6.5l3-2.5 3 2.5" opacity=".7"/></svg>';
+    // photo 360 : un axe et une orbite fléchée autour de lui (10 décembre 2026 : l'ancien dessin, flèche vers le haut sur un arc
+    // dont la pointe ne touchait pas le bout, se lisait comme « téléverser »)
+    if (type === 'photo360') return '<svg viewBox="0 0 24 24" focusable="false" class="trait"><path d="M12 4.5v9"/><path d="M3.5 13c0-2.3 3.8-4.2 8.5-4.2s8.5 1.9 8.5 4.2-3.8 4.2-8.5 4.2c-1.6 0-3.1-.2-4.4-.6"/><path d="M9.3 14.6 7 16.6l2.6 1.5"/></svg>';
     if (type === 'modele3d') return '<svg viewBox="0 0 24 24" focusable="false"><path d="M12 3.2 19.6 7.6 12 12 4.4 7.6Z"/><path d="M4.4 8.7 11.4 12.8V20.9L4.4 16.8Z" opacity=".72"/><path d="M19.6 8.7 12.6 12.8V20.9L19.6 16.8Z" opacity=".46"/></svg>';
     if (type === 'image') return '<svg viewBox="0 0 24 24" focusable="false"><path fill-rule="evenodd" d="M3 5h18v14H3ZM5 7v10h14V7Z"/><path d="M6.5 15.5 10 11l3 3.6 2-2.1 2.5 3Z"/><circle cx="15.3" cy="9.7" r="1.5"/></svg>';
     return '<svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z"/></svg>';
@@ -592,6 +624,8 @@
   Mur.reference = reference;
   function liste(v) { return v == null || v === '' ? [] : (Array.isArray(v) ? v : [v]); }
 
+  // champs internes du manifeste, jamais affichés (10 décembre 2026, à la demande de l'équipe)
+  const CHAMPS_INTERNES = ['coll_uuid'];
   function remplirDescription(id, ch, etat, erreur, cible) {
     const d = cible || $('objet-description');
     d.textContent = '';
@@ -617,6 +651,7 @@
       const ATTENTE = Mur.iiif.ATTENTE;
       for (const e of ch.entrees) {
         if (e.etiquette === 'Mot-clé (s)' || e.etiquette === 'Mots-clés') continue;
+        if (CHAMPS_INTERNES.includes(e.etiquette)) continue;   // champ interne de l'EDSR, sans sens pour le lecteur
         const vals = e.valeurs.filter(v => !ATTENTE.test(v)).map(v => v.replace(/^https?:\/\//, ''));
         if (e.etiquette === 'Titre' && vals.join(' ') === ch.titre) continue;   // déjà en tête de la notice
         const nom = /^[a-zà-ÿ]+$/.test(e.etiquette) ? e.etiquette.charAt(0).toUpperCase() + e.etiquette.slice(1) : e.etiquette;   // « description » → « Description »; les autres étiquettes telles quelles

@@ -116,6 +116,20 @@
     const barre = element(doc, 'div', 'mur-barre');
     barre.setAttribute('role', 'toolbar');
     barre.setAttribute('aria-label', 'Commandes de la carte');
+    /* « Question » (10 décembre 2026) : la boîte du titre et de la question, par-dessus la carte, glisse vers la gauche et
+       laisse toute la place à la carte; un second toucher la ramène. Bouton à bascule (aria-pressed : la boîte est affichée),
+       dont le libellé ne change pas; dans la rangée du bas, à portée de main, comme les autres commandes */
+    const scene = document.getElementById('scene');
+    if (scene) {
+      const question = element(doc, 'button', 'mur-bouton mur-question',
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M9.5 4.5v15"/></svg><span>Question</span>');
+      question.type = 'button';
+      question.title = 'Afficher ou masquer le titre et la question';
+      const maj = () => question.setAttribute('aria-pressed', scene.classList.contains('titre-masque') ? 'false' : 'true');
+      question.addEventListener('click', () => { scene.classList.toggle('titre-masque'); maj(); });
+      maj();
+      barre.appendChild(question);
+    }
     if (w.zoomControl && w.zoomControl.getContainer) {
       const zc = w.zoomControl.getContainer();
       /* « + » et « − » : dessinés (comme les autres pictogrammes du site) plutôt qu'en caractères, que la police plaçait trop

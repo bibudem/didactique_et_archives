@@ -434,7 +434,8 @@
       if (d) {
         const video = d.type === 'video';
         const v = vignetteFil(-1, d.vignette, d.titre || 'Objet de départ', video ? 'Vidéo' : d.court, d.src, video);
-        if (d.icone) { const s = element('span', 'fil-type'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = d.icone; v.appendChild(s); }
+        // pictogramme : seulement sur la pastille de la vidéo, qui n'a pas d'image; jamais par-dessus une image (10 décembre 2026)
+        if (video && d.icone) { const s = element('span', 'fil-type'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = d.icone; v.appendChild(s); }
       }
       P.hist.forEach((h, k) => vignetteFil(k, h.id, libelle(h.id), libelle(h.id)));
       if (d && !d.zones && P.i < 0 && !P.hist.length && P.suite && !P.edition) {

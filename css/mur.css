@@ -411,6 +411,7 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
 #video-libelle { padding: 0.2em 0.6em; border-radius: var(--rayon-puce); background: rgba(0, 0, 0, 0.72);
   font-size: var(--taille-texte); line-height: 1.25; font-weight: 600; color: #fff; }
 #scene.video-plein #video-titre { display: none; }   /* vidéo en plein écran : seule la source reste, en filigrane */
+#video-titre { display: none !important; }   /* plus d'intitulé sur l'objet de départ, nulle part (10 décembre 2026, à la demande de l'équipe); le nom reste pour les lecteurs d'écran */
 #ligne-temps { position: relative; flex: 1; height: 160px; }   /* fil des choix (js/pile.js) */
 /* « Tableau blanc » : en bas à droite de la zone « Vidéo/Tableau blanc » */
 /* Menu du coin : en bas à gauche, toujours au même endroit (accueil et scénarios), par-dessus la vidéo ou le modèle 3D;
@@ -531,6 +532,28 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
 #carte-interactive { grid-area: 1 / 1 / -1 / -1; position: relative; z-index: 7; background: var(--fond); }
 #carte-interactive[hidden] { display: none; }
 #carte-interactive iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+/* Invite de la carte (js/etat.js; 10 décembre 2026) : 5 secondes au centre de la carte, par-dessus sans la bloquer; une main
+   glisse (déplacer), puis deux doigts s'écartent (zoomer); disparaît au premier toucher */
+.carte-invite { position: absolute; left: 50%; top: 50%; z-index: 2; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center;
+  gap: calc(var(--t) * 0.4); padding: calc(var(--t) * 0.7) calc(var(--t) * 1.1); border-radius: var(--rayon-puce); background: rgba(15, 15, 15, 0.8); color: #fff;
+  font-size: var(--taille-texte); white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0s linear 0.4s; }
+.carte-invite.visible { opacity: 1; visibility: visible; transition: opacity 0.4s; }
+.carte-invite .geste { position: relative; width: calc(var(--bouton) * 3); height: calc(var(--bouton) * 1.4); }
+.carte-invite .main { position: absolute; left: 50%; top: 50%; width: calc(var(--bouton) * 1.2); height: calc(var(--bouton) * 1.2); margin: calc(var(--bouton) * -0.6) 0 0 calc(var(--bouton) * -0.6); opacity: 0; }
+.carte-invite .main svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.carte-invite .main svg .arcs { display: none; }
+.carte-invite .doigt { position: absolute; left: 50%; top: 50%; width: calc(var(--bouton) * 0.42); height: calc(var(--bouton) * 0.42); margin: calc(var(--bouton) * -0.21) 0 0 calc(var(--bouton) * -0.21);
+  border-radius: 50%; border: max(2px, calc(var(--bouton) * 0.06)) solid #fff; background: rgba(255, 255, 255, 0.25); opacity: 0; }
+.carte-invite.visible .main { animation: carte-glisser 2.4s ease-in-out both; }
+.carte-invite.visible .doigt.g { animation: carte-ecarter-g 2.4s ease-in-out 2.4s both; }
+.carte-invite.visible .doigt.d { animation: carte-ecarter-d 2.4s ease-in-out 2.4s both; }
+@keyframes carte-glisser { 0% { opacity: 0; transform: translateX(-70%); } 15% { opacity: 1; } 50% { transform: translateX(70%); } 85% { opacity: 1; } 100% { opacity: 0; transform: translateX(-70%); } }
+@keyframes carte-ecarter-g { 0% { opacity: 0; transform: translateX(-30%); } 20% { opacity: 1; transform: translateX(-30%); } 80% { opacity: 1; transform: translateX(-220%); } 100% { opacity: 0; transform: translateX(-220%); } }
+@keyframes carte-ecarter-d { 0% { opacity: 0; transform: translateX(30%); } 20% { opacity: 1; transform: translateX(30%); } 80% { opacity: 1; transform: translateX(220%); } 100% { opacity: 0; transform: translateX(220%); } }
+@media (prefers-reduced-motion: reduce) {
+  .carte-invite.visible .main { animation: none; opacity: 1; }
+  .carte-invite.visible .doigt { animation: none; opacity: 0; }
+}
 #scene:is([data-etat="C"], [data-etat="D"]) #carte-interactive { visibility: hidden; }
 
 /* ---------- État D : affichage plein écran ---------- */
@@ -973,14 +996,13 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 #scene.un-objet .entree-tour img { object-position: 50% 50%; }
 #scene.un-objet.au-depart .entree-tour:not(.tourne) .detail.vue-active { display: block; }
 #scene.un-objet.au-depart .entree-tour:not(.montre):not(.tourne) .main-toucher { opacity: 1; visibility: visible; }
-/* à droite, au départ : les consignes de la fiche (le titre et la question sont à gauche) */
-#consigne { display: none; }
+/* à droite, au départ : la zone de la notice, vide jusqu'à la première image (le titre et la question sont à gauche; plus de consignes
+   ni d'intitulé, 10 décembre 2026, à la demande de l'équipe) */
 #scene.un-objet[data-objet="non"] #question { display: flex; flex-direction: column; justify-content: flex-start; align-self: stretch; justify-self: stretch;
   width: auto; height: auto; margin: 0; background: var(--fondu); }   /* toute la zone, avec le fond de la notice (le carré du titre n'y est plus) */
 #scene.e169.un-objet[data-objet="non"] #question { grid-area: 1 / 1 / 2 / 2; padding: 16px 20px; }
 #scene.un-objet:not(.e169)[data-objet="non"] #question { grid-area: 1 / 1 / 3 / 3; padding: 140px 200px; }
 #scene.un-objet #question :is(#theme, #question-scenario) { display: none; }
-#scene.un-objet #consigne { display: block; margin: 0; font-size: var(--taille-sous-titre); line-height: 1.4; color: var(--texte); }
 /* 16:9 : 440 px à gauche, 928 × 928 px au centre, 520 px à droite; le fil sur une bande de 120 px */
 #scene.e169.un-objet { --fil: 72px; --fil-ecart: 20px; --fil-bord: 3px; --fil-libelle: 150px; --fil-texte: 13px; }
 /* tableau blanc (état C) : la bande du bas reprend sa hauteur, pour les consignes */
@@ -1037,6 +1059,12 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 
 /* Scénario 3, option A « même cadre » : la boîte du titre et de la question, en haut à gauche, par-dessus la carte d'Anne */
 #scene[data-base="B"][data-entree="carte-interactive"] #carre-gauche { display: grid; z-index: 8; height: auto; }
+/* « Question », dans la rangée de la carte (js/carte-interactive.js) : la boîte glisse vers la gauche, hors de l'écran, et laisse
+   toute la place à la carte; elle revient au second toucher (10 décembre 2026). Sans animation si le système la réduit */
+#scene[data-base="B"][data-entree="carte-interactive"] #carre-gauche { transition: transform 0.35s ease, visibility 0s linear 0s; }
+#scene.titre-masque[data-base="B"][data-entree="carte-interactive"] #carre-gauche { transform: translateX(-100%); visibility: hidden;
+  transition: transform 0.35s ease, visibility 0s linear 0.35s; }
+@media (prefers-reduced-motion: reduce) { #scene[data-base="B"][data-entree="carte-interactive"] #carre-gauche { transition: none; } }
 #scene.e169[data-entree="carte-interactive"] #carre-gauche { width: 440px; padding: 0 32px 20px; }
 #scene.e169[data-entree="carte-interactive"] #carre-gauche .titre { margin: 0 -32px; padding: 0.45em 32px; }
 #scene:not(.e169)[data-entree="carte-interactive"] #carre-gauche { width: 2560px; padding: 0 160px 60px; }
