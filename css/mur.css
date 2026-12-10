@@ -981,6 +981,33 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 #scene.un-objet:not(.au-depart) #pile.fermeture { background: transparent; }
 .carte-retour { position: absolute; z-index: 2; top: calc(var(--bouton) * 0.3); right: calc(var(--bouton) * 0.3); }   /* X : en haut à droite de la carte, comme les autres pictogrammes */
 @media (prefers-reduced-motion: reduce) { #scene.un-objet:not(.au-depart) #pile { transition: none; } }
+/* Notice intégrée à la carte (proposition A, 10 décembre 2026, à la demande de l'équipe; Nielsen Norman Group, « The Principle
+   of Common Region » : ce qui partage un cadre se lit comme un tout) : l'image à gauche, sa notice à droite, dans la même
+   carte; la carte et son voile couvrent aussi la zone de la notice. La notice, en couches (js/etat.js) : cartel en tête,
+   puis trois groupes, l'étiquette au-dessus de sa valeur; une colonne de 50 à 70 caractères, qui défile. */
+#scene.e169.un-objet #pile { --notice-largeur: 440px; }
+#scene.un-objet:not(.e169) #pile { --notice-largeur: 1900px; }
+#scene.e169.un-objet:not(.au-depart) #pile { right: -504px; }
+#scene.un-objet:not(.e169):not(.au-depart) #pile { right: calc(var(--marge) - 3840px); }
+.carte-pile.avec-notice { flex-direction: row; background: var(--surface-panneau, #1c1c1c); }
+.carte-visuel { position: relative; flex: none; display: flex; align-items: center; justify-content: center; min-width: 0; background: #000; }
+.carte-pile.avec-notice .carte-legende { position: absolute; right: 0; bottom: 0; padding: calc(var(--bouton) * 0.3); }
+.carte-pile.avec-notice .carte-legende :is(.carte-titre, .carte-credit) { display: none; }
+.carte-notice { position: relative; flex: 1 1 auto; min-width: 0; }
+.carte-notice #bloc-description { position: absolute; inset: 0; }
+.carte-notice #objet-description { box-sizing: border-box; height: 100%; max-width: none; padding: 22px calc(var(--bouton) * 1.7) 28px 26px; gap: 0.35em; }
+#scene:not(.e169) .carte-notice #objet-description { padding: 130px calc(var(--bouton) * 1.7) 160px 150px; }
+.carte-notice #objet-description .notice-court { margin: 0; font-size: calc(var(--taille-sous-titre) * 1.3); line-height: 1.15; font-weight: 600; color: var(--texte); text-wrap: balance; }
+#scene:not(.e169) .carte-notice #objet-description .notice-court { font-size: calc(var(--t) * 2.2); }
+.carte-notice #objet-description .titre { display: block; -webkit-line-clamp: unset; overflow: visible; font-size: var(--taille-texte); font-weight: 500; line-height: 1.35; }
+#scene:not(.e169) .carte-notice #objet-description .titre { font-size: calc(var(--t) * 1.1); }
+.carte-notice #objet-description .notice-cartel { margin: 0.2em 0 0; font-size: var(--taille-texte); line-height: 1.4; color: var(--discret); }
+#scene:not(.e169) .carte-notice #objet-description .notice-cartel { font-size: calc(var(--t) * 1.1); }
+.carte-notice #objet-description .contexte { line-height: 1.45; }
+.carte-notice #objet-description .sous-titre { margin: 0.9em 0 0.1em; padding-top: 0.6em; border-top: 1px solid rgba(255, 255, 255, 0.14); }
+.carte-notice #objet-description dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.carte-notice #objet-description dt { margin-top: 0.55em; font-size: 0.88em; }
+.carte-notice #objet-description dd { line-height: 1.45; }
 #scene.un-objet .entree-tour img { object-position: 50% 50%; }
 #scene.un-objet.au-depart .entree-tour:not(.tourne) .detail.vue-active { display: block; }
 #scene.un-objet.au-depart .entree-tour:not(.montre):not(.tourne) .main-toucher { opacity: 1; visibility: visible; }

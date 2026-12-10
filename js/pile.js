@@ -76,6 +76,7 @@
   function vider() {
     P.hist = []; P.i = -1; P.titre = ''; P.jeton++;
     P.objetDepart = null; P.suite = null;
+    ramenerNotice();
     P.el.pile.textContent = '';
     P.el.pastilles.textContent = '';
     if (P.el.fil) P.el.fil.textContent = '';
@@ -210,7 +211,15 @@
     agrandir.addEventListener('click', () => P.rappels.agrandir(h.id));
     actions.append(agrandir);
     legende.appendChild(actions);
-    carte.append(cadre, legende);
+    /* Notice intégrée (proposition A, 10 décembre 2026, à la demande de l'équipe) : l'image et sa notice dans la même carte,
+       l'image à gauche, la notice à droite (rendre y place #bloc-description); la légende ne garde que le plein écran,
+       le titre et le crédit étant en tête de la notice */
+    if (noticeIntegree()) {
+      carte.classList.add('avec-notice');
+      const visuel = element('div', 'carte-visuel');
+      visuel.append(cadre, legende);
+      carte.append(visuel, element('div', 'carte-notice'));
+    } else carte.append(cadre, legende);
     /* X de fermeture (proposition A, 10 décembre 2026, à la demande de l'équipe; remplace « Réduire ») : le même X que le
        plein écran, pictogramme seul, en haut à droite de la carte, là où on attend la sortie d'une superposition (Nielsen
        Norman Group, « User Control and Freedom »); la source retourne dans sa vignette et l'objet de départ revient */
@@ -353,6 +362,7 @@
   function rendre(nouvelle) {
     P.jeton++;
     const pile = P.el.pile;
+    ramenerNotice();   // la notice retourne à sa place avant que les cartes disparaissent
     pile.textContent = '';
     P.el.vide.hidden = P.hist.length > 0 || !P.vide;   // texte seulement s'il y en a un (« Parcours à venir. »)
     P.el.vide.textContent = P.vide;
@@ -374,6 +384,8 @@
       }
     }
     P.el.precedente.hidden = P.el.suivante.hidden = true;   // option A : plus de flèches; le fil ramène aux images vues
+    const place = pile.querySelector('.carte-pile[data-rang="0"] .carte-notice'), bloc = document.getElementById('bloc-description');
+    if (place && bloc) place.appendChild(bloc);   // notice intégrée : dans la carte du dessus (js/etat.js la remplit)
     disposer();
     rendreFil();
     if (P.rappels.depart) P.rappels.depart(!!P.objetDepart && P.i < 0);   // objet de départ au centre, ou non (js/etat.js)
@@ -390,6 +402,12 @@
      ligne des moments, et y retourne en se refermant (le mouvement montre d'où elle vient et où elle va). Sans mouvement si
      le système demande de réduire les animations. */
   function ouverte() { return !!P.objetDepart && !P.edition && P.i >= 0; }
+  // notice intégrée à la carte : avec un objet de départ, dans la disposition « un objet à la fois », hors mode édition
+  function noticeIntegree() { return !!P.objetDepart && !P.edition && !!P.el.pile.closest('.un-objet') && !!document.getElementById('bloc-description'); }
+  function ramenerNotice() {
+    const bloc = document.getElementById('bloc-description'), maison = document.getElementById('visualisation');
+    if (bloc && maison && P.el.pile.contains(bloc)) maison.appendChild(bloc);
+  }
   function mouvementReduit() { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
   function vignetteDuFil(id) {
     const b = P.el.fil && [...P.el.fil.querySelectorAll('.fil-element')].find(e => e.dataset.objet === id);
@@ -436,16 +454,25 @@
     const reduction = parseFloat(cs.getPropertyValue('--pile-echelle')) || 1;   // carte du dessus plus petite que la zone (css/mur.css)
     let dessus = null;
     pile.querySelectorAll('.carte-pile').forEach(c => {
+      // notice intégrée : sa colonne (--notice-largeur, css/mur.css) se réserve à droite de l'image; la légende est sur l'image
+      const N = c.classList.contains('avec-notice') ? (parseFloat(cs.getPropertyValue('--notice-largeur')) || 440) : 0;
       const legende = c.querySelector('.carte-legende');
-      const lh = legende ? legende.offsetHeight : 0;
+      const lh = legende && !N ? legende.offsetHeight : 0;
       const l = Number(c.dataset.l) || 3, h = Number(c.dataset.h) || 2;
       // option A : plus de flèches; rien à réserver de part et d'autre de la carte
       const cote = P.el.precedente.hidden || P.el.precedente.closest('#rangee') ? decalage : fleche + decalage;
-      const maxL = W - 2 * cote, maxH = H - lh - 2 * decalage;
+      const maxL = W - 2 * cote - N, maxH = H - lh - 2 * decalage;
       const s = Math.min(maxL / l, maxH / h) * reduction;
       const cadre = c.querySelector('.carte-image');
       cadre.style.width = c.style.width = Math.max(0, l * s) + 'px';   // la carte a la largeur de son image : un long titre se raccourcit (…)
       cadre.style.height = Math.max(0, h * s) + 'px';
+      if (N) {   // la carte : l'image (au moins la moitié de la hauteur en largeur) et la notice; toute la hauteur offerte, pour la notice
+        const visuel = c.querySelector('.carte-visuel');
+        const lv = Math.max(l * s, maxH * reduction * 0.5);
+        if (visuel) visuel.style.width = lv + 'px';
+        c.style.width = (lv + N) + 'px';
+        c.style.height = (maxH * reduction) + 'px';
+      } else c.style.height = '';
       if (c.dataset.rang === '0') dessus = c;
     });
     // cartes précédentes : en désordre, de part et d'autre de la carte du dessus; chacune conserve sa place (selon son rang

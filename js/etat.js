@@ -662,9 +662,27 @@
      de l'EDSR, le lien permanent et les noms de fichiers de numérisation (« No image », « Source »), sans utilité pour les
      lecteurs (la vérification des notices, ?notices=1, conserve le lien permanent) */
   const CHAMPS_INTERNES = ['coll_uuid', 'Permalien', 'dc.identifier.uri', 'No image', 'Source'];
+  /* Notice en couches (10 décembre 2026, à la demande de l'équipe; V&A, « Gallery Text at the V&A : A Ten Point Guide » :
+     l'essentiel d'abord, puis les détails) :
+     1. en-tête, comme un cartel de musée : le titre court, le titre complet, puis l'auteur, la date et les droits sur une ligne;
+     2. les notes pédagogique et de contextualisation, si elles sont remplies;
+     3. la notice complète de l'EDSR, dans l'ordre du manifeste, en trois groupes : Identification, Contenu, Droits et
+        provenance (une étiquette inconnue va dans Contenu); l'étiquette au-dessus de sa valeur;
+     4. les mots-clés (niveaux()).
+     Masqués au mur : les champs « à venir » tant qu'ils sont vides, et « Note(s) » quand la description le contient déjà.
+     La vérification des notices (?notices=1, cible) les affiche tous, « à venir » compris. */
+  const GROUPES = [
+    ['Identification', ['Titre', 'Autre titre', 'Auteur(s)', 'Auteur', 'Créateur', 'Collectivité', 'Éditeur', 'Date de création', 'Date', 'Langue', 'Description matérielle', 'Dimensions']],
+    ['Contenu', ['Description', 'Note(s)', 'Sujet(s)', 'Thème', 'Regroupement']],
+    ['Droits et provenance', ['Droits', 'Licence', 'Collection', 'Notice', 'Source']],
+  ];
+  const NOTES = ['Note pédagogique', 'Note de contextualisation'];
   function remplirDescription(id, ch, etat, erreur, cible) {
     const d = cible || $('objet-description');
+    const verification = !!cible;
     d.textContent = '';
+    const court = Mur.pile && Mur.pile.libelle ? String(Mur.pile.libelle(id)).replace(/\s*\([^()]*\)\s*$/, '') : '';
+    if (court && court !== (ch.titre || id)) d.appendChild(element('p', 'notice-court', court));
     d.appendChild(element('h3', 'titre', ch.titre || id));
     if (etat === 'lecture') { d.appendChild(element('p', 'etat-lecture', 'Lecture du manifeste IIIF…')); return; }
     if (etat === 'sans-notice') return;
@@ -672,17 +690,9 @@
       d.appendChild(element('p', 'etat-lecture erreur', 'Manifeste illisible : ' + erreur + '. Voir la console du navigateur.'));
       return;
     }
-    if (valeur(ch.note_contextualisation)) d.appendChild(element('p', 'contexte', valeur(ch.note_contextualisation)));
-    const dl = element('dl');
-    const ligne = (nom, v, facultatif) => {
-      if (!v && facultatif) return;
-      dl.appendChild(element('dt', null, nom));
-      dl.appendChild(element('dd', v ? null : 'a-venir', v || 'à venir'));
-    };
+    // champs : [étiquette, valeur ou null], dans l'ordre du manifeste (EDSR) ou de donnees/objets.json
+    const champs = [];
     if (ch.entrees && ch.entrees.length) {
-      /* Notice de l'EDSR au complet : toutes les entrées du manifeste, dans leur ordre, avec leurs étiquettes.
-         Sans les mots-clés; « [placeholder] » s'affiche « à venir ». Au mur
-         comme à la vérification des notices (?notices=1); niveaux() y ajoute les mots-clés. */
       const ATTENTE = Mur.iiif.ATTENTE;
       for (const e of ch.entrees) {
         if (e.etiquette === 'Mot-clé (s)' || e.etiquette === 'Mots-clés') continue;
@@ -690,24 +700,40 @@
         const vals = e.valeurs.filter(v => !ATTENTE.test(v)).map(v => v.replace(/^https?:\/\//, ''));
         if (e.etiquette === 'Titre' && vals.join(' ') === ch.titre) continue;   // déjà en tête de la notice
         const nom = /^[a-zà-ÿ]+$/.test(e.etiquette) ? e.etiquette.charAt(0).toUpperCase() + e.etiquette.slice(1) : e.etiquette;   // « description » → « Description »; les autres étiquettes telles quelles
-        ligne(nom, vals.length ? vals.join(' · ') : null);
+        champs.push([nom, vals.length ? vals.join(' · ') : null]);
       }
-      const a = x => ch.entrees.some(e => e.etiquette === x);
-      if (!a('Note pédagogique')) ligne('Note pédagogique', valeur(ch.note_pedagogique));
-      d.appendChild(dl);
-      return;
+      if (!champs.some(c => c[0] === 'Note pédagogique')) champs.push(['Note pédagogique', valeur(ch.note_pedagogique)]);
+    } else {
+      champs.push(['Créateur', valeur(ch.createur)], ['Collectivité', valeur(ch.collectivite)], ['Date', valeur(ch.date)],
+        ['Autre titre', valeur(ch.autre_titre)], ['Description', valeur(ch.description)], ['Dimensions', valeur(ch.dimensions)],
+        ['Source', valeur(ch.source)], ['Droits', valeur(ch.droits)], ['Note pédagogique', valeur(ch.note_pedagogique)],
+        ['Licence', valeur(ch.licence)]);
+      if (valeur(ch.note_contextualisation)) champs.push(['Note de contextualisation', valeur(ch.note_contextualisation)]);
     }
-    ligne('Créateur', valeur(ch.createur), true);
-    ligne('Collectivité', valeur(ch.collectivite), true);
-    ligne('Date', valeur(ch.date));
-    ligne('Autre titre', valeur(ch.autre_titre), true);
-    ligne('Description', valeur(ch.description), true);
-    ligne('Dimensions', valeur(ch.dimensions), true);
-    ligne('Source', valeur(ch.source));
-    ligne('Droits', valeur(ch.droits), true);
-    ligne('Note pédagogique', valeur(ch.note_pedagogique));
-    ligne('Licence', valeur(ch.licence), true);
-    d.appendChild(dl);
+    const val = nom => { const c = champs.find(x => x[0] === nom); return c ? c[1] : null; };
+    // « Note(s) » contenue dans la description : en double, masquée
+    const desc = val('Description') || '';
+    const doublon = nom => nom === 'Note(s)' && !verification && !!val('Note(s)') && val('Note(s)').split(' · ').every(n => desc.includes(n));
+    // 1. cartel : auteur · date · droits (ces champs ne se répètent pas plus bas)
+    const cartel = [['Auteur(s)', 'Auteur', 'Créateur', 'Collectivité'], ['Date de création', 'Date'], ['Droits']]
+      .map(noms => noms.find(n => val(n))).filter(Boolean);
+    if (cartel.length) d.appendChild(element('p', 'notice-cartel', cartel.map(val).join(' · ')));
+    // 2. notes remplies, en paragraphes
+    for (const n of NOTES) if (val(n)) d.appendChild(element('p', 'contexte', val(n)));
+    // 3. notice complète, par groupes
+    const montrer = c => !cartel.includes(c[0]) && !doublon(c[0]) && (verification ? true : !!c[1]) && !(NOTES.includes(c[0]) && c[1]);
+    const groupe = nom => { const g = GROUPES.find(x => x[1].includes(nom)); return g ? g[0] : 'Contenu'; };
+    for (const [titre] of GROUPES) {
+      const lignes = champs.filter(c => groupe(c[0]) === titre && montrer(c));
+      if (!lignes.length) continue;
+      d.appendChild(element('h4', 'sous-titre', titre));
+      const dl = element('dl');
+      for (const [nom, v] of lignes) {
+        dl.appendChild(element('dt', null, nom));
+        dl.appendChild(element('dd', v ? null : 'a-venir', v || 'à venir'));
+      }
+      d.appendChild(dl);
+    }
   }
 
   /* Notice (10 décembre 2026, à la demande de l'équipe) : la notice de l'EDSR au complet, comme avant le 9 décembre :
@@ -740,7 +766,7 @@
   function alignerNotice() {
     const d = $('objet-description'), bloc = $('bloc-description');
     const img = document.querySelector('.carte-pile[data-rang="0"] .carte-image');
-    if (!img || scene.dataset.objet !== 'oui' || !bloc.offsetHeight) { d.style.paddingTop = ''; return; }
+    if (!img || scene.dataset.objet !== 'oui' || !bloc.offsetHeight || bloc.closest('.carte-notice')) { d.style.paddingTop = ''; return; }   // notice intégrée : en haut de la carte
     const echelle = scene.getBoundingClientRect().width / scene.offsetWidth || 1;
     const ecart = (img.getBoundingClientRect().top - bloc.getBoundingClientRect().top) / echelle;
     d.style.paddingTop = ecart > 0 ? Math.round(ecart) + 'px' : '';
