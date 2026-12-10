@@ -47,7 +47,7 @@
   }
 
   /* o : { objets (Map), titre (du scénario), parcours, vide (texte quand la pile est vide),
-           objetDepart : { id, titre, court (nom sous sa vignette du fil), vignette (lien permanent ou fichier), type, zones (l'objet a des zones) } (option A) }
+           objetDepart : { id, titre, court, vignette (lien permanent ou fichier), type, zones (l'objet a des zones), moments ([{ objet, timecode, libelle }] : la ligne des moments) } (option A) }
      Option A, « un objet à la fois » (10 décembre 2026) : un seul objet au centre. Avec un objet de départ (vidéo ou photo
      360), le parcours commence sur lui (indice -1); son fil commence par sa vignette. Sans zones (vidéo), « Suite » pose
      l'image de départ du parcours. En mode édition, l'image de départ est posée d'emblée, comme avant. */
@@ -59,6 +59,7 @@
     P.vide = o.vide || '';
     P.main = o.main !== false;   // main sur l'image du dessus
     P.objetDepart = o.objetDepart || null;
+    P.temps = null;
     P.hist = [];
     P.i = -1;
     tirerDisposition();   // nouveau parcours : nouvelle disposition de la pile en désordre
@@ -98,6 +99,13 @@
     const vus = new Set(P.hist.slice(0, k + 1).map(h => h.id));
     // sans les éléments qui mènent à un objet de l'EDSR dont l'image n'est pas encore traitée ("image_edsr" dans objets.json)
     return (P.cartes[id] || []).filter(z => z.vers && !vus.has(z.vers) && !(P.objets.get(z.vers) || {}).image_edsr).slice(0, 3);
+  }
+
+  // temps de la vidéo de départ (secondes), si son lecteur le donne : les moments à venir restent cachés (js/etat.js)
+  function temps(t) {
+    P.temps = t;
+    if (!P.el.fil) return;
+    P.el.fil.querySelectorAll('.fil-element[data-timecode]').forEach(b => b.classList.toggle('a-venir', t != null && t < Number(b.dataset.timecode)));
   }
 
   // k : indice dans le fil; -1 : l'objet de départ (option A)
@@ -179,6 +187,16 @@
     agrandir.setAttribute('aria-label', 'Affichage plein écran');
     agrandir.title = 'Affichage plein écran';
     agrandir.addEventListener('click', () => P.rappels.agrandir(h.id));
+    // « Réduire » (option A, 10 décembre 2026) : la source retourne en vignette sur la ligne des moments; l'objet de départ revient
+    if (P.objetDepart && !P.edition) {
+      const reduire = element('button', 'icone seule carte-reduire');
+      reduire.type = 'button';
+      reduire.innerHTML = SVG + '<path d="M14 10l6-6M14 10V5M14 10h5M10 14l-6 6M10 14v5M10 14H5"/></svg>';
+      reduire.setAttribute('aria-label', 'Réduire');
+      reduire.title = 'Réduire';
+      reduire.addEventListener('click', () => aller(-1));
+      actions.append(reduire);
+    }
     actions.append(agrandir);
     legende.appendChild(actions);
     carte.append(cadre, legende);
@@ -406,50 +424,35 @@
       P.el.pastilles.textContent = '';
       P.el.progression.style.width = '0';
       f.textContent = '';
-      /* un élément du fil (10 décembre 2026, à la demande de l'équipe) : la vignette ronde, puis son nom en dessous (le titre
-         court), sans pictogramme par-dessus */
-      const vignetteFil = (k, id, titre, nom, src) => {
-        const b = element('button', 'fil-element' + (k === P.i ? ' courante' : ''));
-        b.type = 'button';
-        b.dataset.indice = k;
-        b.setAttribute('aria-label', (k < 0 ? 'Objet de départ : ' : '') + titre);
-        b.title = titre;
-        if (k === P.i) b.setAttribute('aria-current', 'step');
-        const v = element('span', 'fil-vignette');
-        if (src) {
-          const img = new Image();
-          img.alt = '';
-          img.onload = () => v.classList.add('avec-vignette');
-          img.src = src;
-          v.appendChild(img);
-        } else poserVignette(v, id);
-        b.append(v, element('span', 'fil-libelle', nom || titre));
-        b.addEventListener('click', () => aller(k));
-        f.appendChild(b);
-        return v;
-      };
+      /* Ligne des moments (10 décembre 2026, à la demande de l'équipe; gabarit : « Moments » de la vidéo de départ,
+         « Zones » de l'objet de départ) : dans la bande du bas, une vignette ronde par source de niveau 1, avec son nom
+         (titre court). Vidéo : sur une ligne du temps; un moment qui a un timecode n'apparaît qu'une fois ce temps atteint,
+         si le lecteur donne le temps (le lecteur de l'ONF ne le donne pas : tout est affiché). Objet : ses zones.
+         Toucher une vignette ouvre sa source au centre, avec sa notice; la vignette de la source ouverte est en
+         surbrillance; la toucher de nouveau réduit la source et ramène l'objet de départ. */
       const d = P.objetDepart;
-      // l'objet de départ, en premier; pas la vidéo : son lecteur a déjà son bouton de lecture (10 décembre 2026, à la
-      // demande de l'équipe)
-      if (d && d.type !== 'video') vignetteFil(-1, d.vignette, d.titre || 'Objet de départ', d.court, d.src);
-      P.hist.forEach((h, k) => vignetteFil(k, h.id, libelle(h.id), libelle(h.id)));
-      /* Vers la première image (10 décembre 2026, à la place de « Suite ») : au départ d'un objet sans zones (la vidéo du
-         scénario 1, d'ici ses moments), la vignette ronde de l'image de départ du parcours, avec son nom, à côté de
-         l'objet, comme la vignette d'une zone; un toucher la pose au centre */
-      const sd = P.el.suite;
-      if (sd) {
-        sd.textContent = '';
-        if (d && !d.zones && P.i < 0 && !P.hist.length && P.suite && !P.edition) {
-          const b = element('button', 'suite-choix');
-          b.type = 'button';
-          b.setAttribute('aria-label', 'Ouvrir : ' + libelle(P.suite));
-          const v = element('span', 'zone-point');
-          poserVignette(v, P.suite);
-          b.append(v, element('span', 'suite-nom', libelle(P.suite)));
-          b.addEventListener('click', () => choisir(P.suite, 'Suite'));
-          sd.appendChild(b);
-        }
-      }
+      const moments = ((d && d.moments) || []).filter(m => P.objets.has(m.objet));
+      const racine = P.i >= 0 && P.hist[0] ? P.hist[0].id : null;
+      f.classList.toggle('temps', !!d && d.type === 'video');
+      moments.forEach(m => {
+        const avenir = m.timecode != null && P.temps != null && P.temps < m.timecode;
+        const b = element('button', 'fil-element' + (m.objet === racine ? ' courante' : '') + (avenir ? ' a-venir' : ''));
+        b.type = 'button';
+        b.dataset.objet = m.objet;
+        if (m.timecode != null) b.dataset.timecode = m.timecode;
+        b.setAttribute('aria-label', libelle(m.objet));
+        b.title = libelle(m.objet);
+        if (m.objet === racine) b.setAttribute('aria-current', 'step');
+        const v = element('span', 'fil-vignette');
+        poserVignette(v, m.objet);
+        b.append(v, element('span', 'fil-libelle', libelle(m.objet)));
+        b.addEventListener('click', () => {
+          if (m.objet === racine) { if (P.i !== -1) aller(-1); return; }   // réduire : retour à l'objet de départ
+          P.i = -1;
+          choisir(m.objet, m.libelle || 'Moment');
+        });
+        f.appendChild(b);
+      });
       return;
     }
     const c = P.el.pastilles;
@@ -684,7 +687,7 @@
   }
 
   Mur.pile = {
-    init, charger, vider, choisir, aller, libelle, edition, rafraichir, vignette, poserVignette, MAIN,
+    init, charger, vider, choisir, aller, temps, libelle, edition, rafraichir, vignette, poserVignette, MAIN,
     get fil() { return P.hist.map(h => h.id); },
     get indice() { return P.i; },
     get choix() { return P.hist.filter(h => h.libelle).length; },   // cartes posées par un choix (la carte de départ n'en est pas une)

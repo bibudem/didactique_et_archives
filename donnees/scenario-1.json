@@ -160,6 +160,15 @@
     }
   },
   "video": "https://www.onf.ca/film/qimmiq-canadas-arctic-dog/",
+  "moments": [
+    { "objet": "20.500.14927/23251", "timecode": null },
+    { "objet": "20.500.14927/23245", "timecode": null },
+    { "objet": "20.500.14927/23239", "timecode": null },
+    { "objet": "20.500.14927/23249", "timecode": null },
+    { "objet": "20.500.14927/23244", "timecode": null },
+    { "objet": "20.500.14927/23250", "timecode": null },
+    { "objet": "20.500.14927/23246", "timecode": null }
+  ],
   "titre_video": "Qimmiq: Canada's Arctic Dog",
   "sous_titres": null,
   "credit": "Office national du film du Canada. (s. d.). *Qimmiq: Canada's Arctic Dog* [film]. Scénario : Mary Anne DeWolf; narration : Campbell Lane. [onf.ca/film/qimmiq-canadas-arctic-dog](https://www.onf.ca/film/qimmiq-canadas-arctic-dog/). Inséré par le lecteur de l'ONF, à titre temporaire, à des fins pédagogiques.",

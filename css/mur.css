@@ -1021,15 +1021,6 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 /* Accueil, option A « trois portes » (js/etat.js) : une invitation, puis trois grandes images, chacune nommée par sa question */
 #accueil { grid-template-rows: auto minmax(0, 1fr); }
 #scene #accueil > .carte.porte { grid-row: 2; }   /* au mur, les portes passent sous l'intitulé (la règle des colonnes les plaçait en rangée 1) */
-/* au départ d'un objet sans zones (vidéo du scénario 1) : la vignette de la première image, avec son nom, à droite de l'objet,
-   comme la vignette d'une zone (js/pile.js; 10 décembre 2026) */
-#suite-depart { display: none; }
-#scene.un-objet.au-depart #suite-depart:not(:empty) { display: block; }
-.suite-choix { display: inline-flex; align-items: center; gap: 0.6em; padding: calc(var(--point) * 0.08) 1em calc(var(--point) * 0.08) calc(var(--point) * 0.08);
-  border: 0; border-radius: var(--point); background: rgba(0, 0, 0, 0.75); color: #fff; font: inherit; font-size: var(--taille-sous-titre); font-weight: 600;
-  cursor: pointer; touch-action: manipulation; text-align: left; }
-.suite-choix .zone-point { position: relative; inset: auto; flex: none; width: var(--point); height: var(--point); overflow: hidden; }
-.suite-choix:active { transform: translateY(2px); }
 /* l'intitulé : le thème du mur dans la bande blanche du titre des scénarios (même identité, même marge intérieure), puis la
    phrase d'accueil, en blanc, sur une ligne, toute la largeur (une seule phrase : la limite de 80 caractères de WCAG 1.4.8
    vise les blocs de plus d'une phrase) */
@@ -1070,3 +1061,26 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 #scene.e169[data-entree="carte-interactive"] #carre-gauche .titre { margin: 0 -32px; padding: 0.45em 32px; }
 #scene:not(.e169)[data-entree="carte-interactive"] #carre-gauche { width: 2560px; padding: 0 160px 60px; }
 #scene:not(.e169)[data-entree="carte-interactive"] #carre-gauche .titre { margin: 0 -160px; padding: 0.45em 160px; }
+
+/* ---------- Ligne des moments et quatre zones (10 décembre 2026, à la demande de l'équipe) ---------- */
+/* La bande du bas porte la ligne des moments (js/pile.js) : vidéo, une ligne du temps où les vignettes se répartissent;
+   objet de départ, ses zones, au centre. Un moment à venir (timecode pas encore atteint) reste caché. */
+#scene.un-objet #fil.temps { flex: 1; position: relative; justify-content: space-between; }
+#scene.un-objet #fil.temps::before { content: ""; position: absolute; z-index: 0; left: calc(var(--fil-libelle) / 2); right: calc(var(--fil-libelle) / 2);
+  top: calc(var(--fil) / 2); height: max(2px, calc(var(--fil-bord) * 0.6)); transform: translateY(-50%); background: rgba(255, 255, 255, 0.3); }
+#scene.un-objet #fil .fil-element { position: relative; z-index: 1; }
+#scene.un-objet #fil .fil-element.a-venir { visibility: hidden; }
+/* Quatre zones, chacune son fond (« common region » : ce qui partage un fond se lit comme un groupe) : au centre, l'objet sur le
+   fond le plus sombre; à gauche, le titre et la question, et à droite, la notice, sur un même gris de panneau; au bas, les
+   moments, sur un gris plus clair, séparé par un filet. Textes : contraste d'au moins 4,5:1 sur chaque fond (WCAG 1.4.3). */
+#scene.un-objet { --surface-panneau: #1c1c1c; --surface-moments: #262626; }
+#scene.un-objet #carre-gauche { background: var(--surface-panneau); }
+#scene.un-objet[data-objet="non"] #question, #scene.un-objet[data-objet="oui"] #visualisation { background: var(--surface-panneau); }
+#scene.un-objet:not(.video-plein) #bas { background: var(--surface-moments); box-shadow: inset 0 1px 0 #3a3a3a; }
+/* Ombres (10 décembre 2026, à la demande de l'équipe) : sur ce qui se touche (boutons, vignettes des moments), comme les
+   boutons de la carte, et sur la bande blanche des titres, posée sur son panneau; pas sur le texte, ni sur les panneaux :
+   en mode sombre, les ombres se voient mal, et les panneaux se distinguent par leur fond, plus clair que le centre */
+:root { --ombre-bouton: 0 2px 10px rgba(0, 0, 0, 0.5); --ombre-titre: 0 6px 18px rgba(0, 0, 0, 0.45); }
+.bouton, .icone.seule, .fil-vignette { box-shadow: var(--ombre-bouton); }
+#carre-gauche .titre, #accueil .invitation-titre { box-shadow: var(--ombre-titre); }
+#accueil .invitation-titre { position: relative; z-index: 1; }

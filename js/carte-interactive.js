@@ -36,6 +36,8 @@
   font: 500 calc(var(--b) * .38)/1 "Segoe UI", Roboto, Inter, Arial, sans-serif !important; box-shadow: 0 2px 10px rgba(0,0,0,.5) !important; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
 .mur-bouton svg { width: calc(var(--b) * .52); height: calc(var(--b) * .52); }
 .mur-bouton[aria-pressed="true"] { background: var(--texte) !important; color: #0f0f0f !important; }
+.mur-question { width: var(--b); padding: 0 !important; justify-content: center; }
+.mur-question[aria-pressed] { background: var(--fond-bouton) !important; color: var(--texte) !important; }
 .mur-themes { display: flex; gap: calc(var(--b) * .2); }
 .mur-themes[hidden], .mur-panneau[hidden], .mur-compte[hidden] { display: none; }
 .mur-compte { min-width: calc(var(--b) * .52); height: calc(var(--b) * .52); padding: 0 calc(var(--b) * .14); border-radius: calc(var(--b) * .26); background: var(--lien); color: #0f0f0f;
@@ -116,14 +118,15 @@
     const barre = element(doc, 'div', 'mur-barre');
     barre.setAttribute('role', 'toolbar');
     barre.setAttribute('aria-label', 'Commandes de la carte');
-    /* « Question » (10 décembre 2026) : la boîte du titre et de la question, par-dessus la carte, glisse vers la gauche et
-       laisse toute la place à la carte; un second toucher la ramène. Bouton à bascule (aria-pressed : la boîte est affichée),
-       dont le libellé ne change pas; dans la rangée du bas, à portée de main, comme les autres commandes */
+    /* Titre et question (10 décembre 2026) : la boîte du titre et de la question, par-dessus la carte, glisse vers la gauche
+       et laisse toute la place à la carte; un second toucher la ramène. Bouton à bascule à pictogramme seul, sombre comme les
+       autres (aria-pressed : la boîte est affichée; son nom pour les lecteurs d'écran ne change pas); dans la rangée du bas */
     const scene = document.getElementById('scene');
     if (scene) {
       const question = element(doc, 'button', 'mur-bouton mur-question',
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M9.5 4.5v15"/></svg><span>Question</span>');
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M9.5 4.5v15"/></svg>');
       question.type = 'button';
+      question.setAttribute('aria-label', 'Titre et question');   // pictogramme seul, sombre comme les autres (10 décembre 2026)
       question.title = 'Afficher ou masquer le titre et la question';
       const maj = () => question.setAttribute('aria-pressed', scene.classList.contains('titre-masque') ? 'false' : 'true');
       question.addEventListener('click', () => { scene.classList.toggle('titre-masque'); maj(); });

@@ -181,9 +181,20 @@
       ? { id: ent ? ent.id : 'video', titre: ent ? (ent.titre_court || ent.titre) : (s.titre_video || 'Vidéo'),
           court: ent ? (ent.titre_court || ent.titre) : 'Vidéo',
           vignette: ent ? ent.id : sc.image, src: !ent && sc.image && !/^\d+(\.\d+)*\/\d+$/.test(sc.image) ? adresse(sc.image) : null,
-          zones: !!ent && (s.points || []).some(p => p.objet), icone: iconeEntree(typeDepart), type: typeDepart }
+          zones: !!ent && (s.points || []).some(p => p.objet), icone: iconeEntree(typeDepart), type: typeDepart,
+          // ligne des moments (bande du bas) : les moments de la vidéo (« moments », scenario-N.json : objet et timecode en
+          // secondes), sinon les zones de l'objet de départ (« points » qui mènent à une source)
+          moments: ent ? (s.points || []).filter(p => p.objet).map(p => ({ objet: p.objet, libelle: p.libelle || null, timecode: null }))
+                       : (s.moments || []).filter(m => m && m.objet).map(m => ({ objet: m.objet, libelle: m.libelle || null, timecode: m.timecode != null ? Number(m.timecode) : null })) }
       : null;
     Mur.pile.charger({ objets: E.objets, titre: s.titre, parcours, vide, main: true, objetDepart });
+    // moments à timecode : ils apparaissent au fil de la vidéo, si son lecteur donne le temps (pas le lecteur de l'ONF)
+    const lecteur = Mur.video.element;
+    if (!ent && lecteur && !lecteur.integre && lecteur.addEventListener) {
+      const ceScenario = E.scenario;
+      Mur.pile.temps(lecteur.currentTime || 0);
+      lecteur.addEventListener('timeupdate', () => { if (E.scenario === ceScenario) Mur.pile.temps(lecteur.currentTime); });
+    }
     boiteAGauche(true);   // option A : le titre et la question, toujours à gauche
     relancerInactivite();
     majRangee();
@@ -904,7 +915,7 @@
 
     Mur.pile.init({
       elements: { pile: $('pile'), vide: $('pile-vide'), precedente: $('btn-precedente'), suivante: $('btn-suivante'),
-                  ligne: $('ligne-temps'), progression: $('ligne-progression'), pastilles: $('pastilles'), fil: $('fil'), suite: $('suite-depart') },
+                  ligne: $('ligne-temps'), progression: $('ligne-progression'), pastilles: $('pastilles'), fil: $('fil') },
       adresse,
       // carte du dessus changée : la notice ouverte suit la carte
       // carte du dessus changée : sa notice s'ouvre (9 décembre 2026; auparavant, seulement si une notice était déjà ouverte)
