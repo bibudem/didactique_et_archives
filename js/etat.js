@@ -180,6 +180,7 @@
     const typeDepart = ent ? s.entree.type : 'video';
     const objetDepart = ent || s.video
       ? { id: ent ? ent.id : 'video', titre: ent ? (s.titre_entree || ent.titre_court || ent.titre) : (s.titre_video || 'Vidéo'),
+          court: ent ? (ent.titre_court || ent.titre) : 'Vidéo',
           vignette: ent ? ent.id : sc.image, src: !ent && sc.image && !/^\d+(\.\d+)*\/\d+$/.test(sc.image) ? adresse(sc.image) : null,
           zones: !!ent && (s.points || []).some(p => p.objet), icone: iconeEntree(typeDepart), type: typeDepart }
       : null;

@@ -47,7 +47,7 @@
   }
 
   /* o : { objets (Map), titre (du scénario), parcours, vide (texte quand la pile est vide),
-           objetDepart : { id, titre, vignette (lien permanent ou fichier), type, zones (l'objet a des zones) } (option A) }
+           objetDepart : { id, titre, court (nom sous sa vignette du fil), vignette (lien permanent ou fichier), type, zones (l'objet a des zones) } (option A) }
      Option A, « un objet à la fois » (10 décembre 2026) : un seul objet au centre. Avec un objet de départ (vidéo ou photo
      360), le parcours commence sur lui (indice -1); son fil commence par sa vignette. Sans zones (vidéo), « Suite » pose
      l'image de départ du parcours. En mode édition, l'image de départ est posée d'emblée, comme avant. */
@@ -406,36 +406,45 @@
       P.el.pastilles.textContent = '';
       P.el.progression.style.width = '0';
       f.textContent = '';
-      const vignetteFil = (k, id, titre, src) => {
-        const b = element('button', 'fil-vignette' + (k === P.i ? ' courante' : ''));
+      /* un élément du fil (10 décembre 2026, à la demande de l'équipe) : la vignette ronde, puis son nom en dessous (le titre
+         court; « Vidéo » pour une vidéo de départ). Une vidéo n'a pas d'image à elle : sa vignette est une pastille sombre,
+         le pictogramme de lecture au centre, pour ne pas la confondre avec une image du parcours */
+      const vignetteFil = (k, id, titre, nom, src, video) => {
+        const b = element('button', 'fil-element' + (k === P.i ? ' courante' : ''));
         b.type = 'button';
         b.dataset.indice = k;
         b.setAttribute('aria-label', (k < 0 ? 'Objet de départ : ' : '') + titre);
         b.title = titre;
         if (k === P.i) b.setAttribute('aria-current', 'step');
-        if (src) {
+        const v = element('span', 'fil-vignette' + (video ? ' fil-video' : ''));
+        if (video) { /* pas d'image */ }
+        else if (src) {
           const img = new Image();
           img.alt = '';
-          img.onload = () => b.classList.add('avec-vignette');
+          img.onload = () => v.classList.add('avec-vignette');
           img.src = src;
-          b.appendChild(img);
-        } else poserVignette(b, id);
+          v.appendChild(img);
+        } else poserVignette(v, id);
+        b.append(v, element('span', 'fil-libelle', nom || titre));
         b.addEventListener('click', () => aller(k));
         f.appendChild(b);
-        return b;
+        return v;
       };
       const d = P.objetDepart;
       if (d) {
-        const b = vignetteFil(-1, d.vignette, d.titre || 'Objet de départ', d.src);
-        if (d.icone) { const s = element('span', 'fil-type'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = d.icone; b.appendChild(s); }
+        const video = d.type === 'video';
+        const v = vignetteFil(-1, d.vignette, d.titre || 'Objet de départ', video ? 'Vidéo' : d.court, d.src, video);
+        if (d.icone) { const s = element('span', 'fil-type'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = d.icone; v.appendChild(s); }
       }
-      P.hist.forEach((h, k) => vignetteFil(k, h.id, libelle(h.id)));
+      P.hist.forEach((h, k) => vignetteFil(k, h.id, libelle(h.id), libelle(h.id)));
       if (d && !d.zones && P.i < 0 && !P.hist.length && P.suite && !P.edition) {
         const s = element('button', 'bouton fil-suite', 'Suite');
         s.type = 'button';
         s.setAttribute('aria-label', 'Suite : ' + libelle(P.suite));
         s.addEventListener('click', () => choisir(P.suite, 'Suite'));
-        f.appendChild(s);
+        const place = element('span', 'fil-place');   // à la hauteur des vignettes : le bouton se centre sur elles
+        place.appendChild(s);
+        f.appendChild(place);
       }
       return;
     }

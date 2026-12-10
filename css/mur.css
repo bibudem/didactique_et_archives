@@ -937,15 +937,30 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 #scene.un-objet :is(#btn-precedente, #btn-suivante, #rangee, #ligne-temps) { display: none !important; }
 #fil { display: none; }
 #scene.un-objet #fil { display: flex; align-items: center; gap: var(--fil-ecart); min-width: 0; }
-.fil-vignette { position: relative; flex: none; width: var(--fil); height: var(--fil); padding: 0; border-radius: 50%; overflow: hidden; cursor: pointer;
-  border: var(--fil-bord) solid rgba(255, 255, 255, 0.35); background: var(--fond-bouton); opacity: 0.7; touch-action: manipulation; transition: transform 0.2s, opacity 0.2s; }
+/* un élément du fil : la vignette ronde, son nom en dessous (deux lignes au plus); l'élément affiché au centre : plus
+   grand, cerclé de blanc, son nom en semi-gras (10 décembre 2026) */
+#scene.un-objet #fil { align-items: flex-start; }
+.fil-element { flex: none; display: flex; flex-direction: column; align-items: center; gap: calc(var(--fil) * 0.12); width: var(--fil-libelle); padding: 0;
+  border: 0; background: none; color: var(--texte); font: inherit; cursor: pointer; opacity: 0.7; touch-action: manipulation; transition: opacity 0.2s; }
+.fil-element.courante { opacity: 1; }
+.fil-element:focus-visible { outline: none; }
+.fil-element:focus-visible .fil-vignette { outline: 3px solid var(--lien); outline-offset: 3px; }
+.fil-vignette { position: relative; flex: none; width: var(--fil); height: var(--fil); border-radius: 50%; overflow: hidden;
+  border: var(--fil-bord) solid rgba(255, 255, 255, 0.35); background: var(--fond-bouton); transition: transform 0.2s; }
 .fil-vignette img { display: none; }
 .fil-vignette.avec-vignette img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-.fil-vignette.courante { opacity: 1; border-color: #fff; transform: scale(1.18); }   /* l'image au centre : plus grande, cerclée de blanc */
-.fil-vignette:focus-visible { outline: 3px solid var(--lien); outline-offset: 3px; }
+.fil-element.courante .fil-vignette { border-color: #fff; transform: scale(1.18); }
+.fil-libelle { max-width: 100%; font-size: var(--fil-texte); line-height: 1.2; text-align: center; display: -webkit-box; -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2; overflow: hidden; }
+.fil-element.courante .fil-libelle { font-weight: 600; }
+/* vidéo de départ : pastille sombre, sans image, le pictogramme de lecture au centre */
+.fil-vignette.fil-video { background: #000; }
+.fil-video .fil-type { left: 0; top: 0; right: 0; bottom: 0; width: auto; height: auto; background: none; }
+.fil-video .fil-type svg { width: 38%; height: 38%; }
 .fil-type { position: absolute; right: 8%; bottom: 8%; width: 36%; height: 36%; border-radius: 50%; background: rgba(0, 0, 0, 0.72); display: grid; place-items: center; pointer-events: none; }
 .fil-type svg { width: 62%; height: 62%; fill: #fff; }
 .fil-type svg.trait { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.fil-place { flex: none; height: var(--fil); display: flex; align-items: center; }   /* le bouton « Suite », centré sur les vignettes */
 .fil-suite { flex: none; }
 #scene.un-objet #carre-gauche { display: grid; }
 #scene.un-objet.au-depart #pile { visibility: hidden; }
@@ -962,7 +977,7 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 #scene.un-objet #question :is(#theme, #question-scenario) { display: none; }
 #scene.un-objet #consigne { display: block; margin: 0; font-size: var(--taille-sous-titre); line-height: 1.4; color: var(--texte); }
 /* 16:9 : 440 px à gauche, 928 × 928 px au centre, 520 px à droite; le fil sur une bande de 120 px */
-#scene.e169.un-objet { --fil: 72px; --fil-ecart: 20px; --fil-bord: 3px; }
+#scene.e169.un-objet { --fil: 72px; --fil-ecart: 20px; --fil-bord: 3px; --fil-libelle: 150px; --fil-texte: 13px; }
 /* tableau blanc (état C) : la bande du bas reprend sa hauteur, pour les consignes */
 #scene.e169.un-objet:not([data-etat="C"]) { grid-template-rows: 960px 120px; }
 #scene.e169.un-objet:not([data-etat="C"]) #visualisation { grid-template-rows: 960px; }
@@ -974,7 +989,7 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 #scene.e169.un-objet.video-plein #bas #video-bloc { grid-area: auto; left: 0; bottom: 0; width: 1920px; height: 1080px; }
 #scene.e169.un-objet #bas #video-commandes { grid-area: 1 / 1 / 2 / -1; margin-left: 0; flex-direction: row; align-items: center; justify-content: center; padding: 0 24px 0 72px; }   /* plus fort que les règles de l'entrée (data-entree) */
 /* mur : colonnes 1 et 2 à gauche, 3 à 6 au centre, 7 à 9 à droite (rangées 1 et 2); le fil dans la rangée du bas */
-#scene.un-objet:not(.e169) { --fil: 360px; --fil-ecart: 80px; --fil-bord: 8px; }
+#scene.un-objet:not(.e169) { --fil: 360px; --fil-ecart: 80px; --fil-bord: 8px; --fil-libelle: 720px; --fil-texte: var(--taille-texte); }
 #scene.un-objet:not(.e169) #carre-gauche { left: 0; top: 0; width: 2560px; height: 1440px; padding: 0 160px 96px; }
 #scene.un-objet:not(.e169) #carre-gauche .titre { margin: 0 -160px; padding: 0.45em 160px; }
 #scene.un-objet:not(.e169) #pile { left: calc(2560px + var(--marge)); right: var(--marge); top: var(--marge); bottom: var(--marge); }
