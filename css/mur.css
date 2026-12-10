@@ -1040,6 +1040,12 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 .carte .question-porte { display: block; -webkit-line-clamp: unset; overflow: visible; font-size: calc(var(--t) * 1.5); line-height: 1.25; font-weight: 600;
   color: var(--texte); text-wrap: pretty; cursor: pointer; min-height: calc(1.25em * 6); }
 .e169 .carte .question-porte { min-height: calc(1.25em * 4); }   /* même hauteur de texte partout : les trois images s'alignent */
+/* nom court de chaque porte (10 décembre 2026, à la demande de l'équipe) : en haut de l'image, en blanc opaque, sur un dégradé
+   noir qui s'efface vers le bas (NN/g, « Ensure High Contrast for Text Over Images »). Un texte translucide donnait 1,0:1 sur le
+   blanc de la gravure; ici, au pire (bas des lettres sur du blanc pur), environ 4,5:1, au-dessus des 3:1 du gros texte (WCAG 1.4.3) */
+.vignette-video .nom-porte { position: absolute; z-index: 1; left: 0; right: 0; top: 0; padding: 0.5em 0.65em 1.5em; pointer-events: none;
+  font-size: calc(var(--t) * 2); line-height: 1.1; font-weight: 700; color: #fff; text-align: left; text-wrap: balance;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.5) 60%, rgba(0, 0, 0, 0) 100%); }
 
 /* Retour à l'accueil après inactivité (js/etat.js) : l'avertissement, au centre de la fenêtre; un toucher l'annule */
 #avertissement { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 100; display: flex; flex-direction: column; align-items: center; gap: 16px;
@@ -1064,7 +1070,8 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 
 /* ---------- Ligne des moments et quatre zones (10 décembre 2026, à la demande de l'équipe) ---------- */
 /* La bande du bas porte la ligne des moments (js/pile.js) : vidéo, une ligne du temps où les vignettes se répartissent;
-   objet de départ, ses zones, au centre. Un moment à venir (timecode pas encore atteint) reste caché. */
+   objet de départ, ses zones, au centre, une fois découvertes dans l'image. Un moment à venir (timecode pas encore
+   atteint) reste caché. */
 #scene.un-objet #fil.temps { flex: 1; position: relative; justify-content: space-between; }
 #scene.un-objet #fil.temps::before { content: ""; position: absolute; z-index: 0; left: calc(var(--fil-libelle) / 2); right: calc(var(--fil-libelle) / 2);
   top: calc(var(--fil) / 2); height: max(2px, calc(var(--fil-bord) * 0.6)); transform: translateY(-50%); background: rgba(255, 255, 255, 0.3); }
@@ -1087,4 +1094,7 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 /* moments qui apparaissent au fil du temps : un fondu et un léger grossissement à leur arrivée */
 #scene.un-objet #fil .fil-element { transition: opacity 0.5s ease, transform 0.5s ease; }
 #scene.un-objet #fil .fil-element.a-venir { opacity: 0; transform: scale(0.8); }
-@media (prefers-reduced-motion: reduce) { #scene.un-objet #fil .fil-element { transition: none; } }
+/* zone de l'objet de départ découverte (sa vignette touchée dans l'image) : même fondu à son arrivée sur la ligne */
+#scene.un-objet #fil .fil-element.nouveau { animation: moment-arrive 0.5s ease both; }
+@keyframes moment-arrive { from { opacity: 0; transform: scale(0.8); } }
+@media (prefers-reduced-motion: reduce) { #scene.un-objet #fil .fil-element { transition: none; } #scene.un-objet #fil .fil-element.nouveau { animation: none; } }

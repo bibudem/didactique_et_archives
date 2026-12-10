@@ -2,7 +2,7 @@
   "theme": "Les Inuit et les chiens",
   "theme_inuktitut": null,
   "accueil": {
-    "texte": "Choisis un parcours, compose un itinéraire et explore la question"
+    "texte": "Choisir un parcours, enquêter sur les traces du passé et réfléchir aux impacts aujourd’hui"
   },
   "source": "Billoux, 2026",
   "ouverture": {
@@ -22,6 +22,7 @@
       "id": "scenario-1",
       "numero": 1,
       "titre": "Le qimmiq, moteur de la mobilité et de la subsistance",
+      "titre_court": "Mobilité et subsistance",
       "entree": "Entrée par la vidéo",
       "description": null,
       "image": "20.500.14927/23251",
@@ -33,6 +34,7 @@
       "id": "scenario-2",
       "numero": 2,
       "titre": "La sédentarisation : une rupture dans l’occupation du territoire",
+      "titre_court": "Sédentarisation et rupture",
       "entree": "Entrée par un objet",
       "description": null,
       "image": "medias/scenario-2-poupee.jpg",
@@ -44,6 +46,7 @@
       "id": "scenario-3",
       "numero": 3,
       "titre": "Le retour des attelages : revitalisation et transmission",
+      "titre_court": "Organisation et territoire",
       "entree": "Entrée par le territoire",
       "description": null,
       "image": "medias/scenario-3-carte.jpg",

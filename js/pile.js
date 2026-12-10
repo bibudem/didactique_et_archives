@@ -60,6 +60,8 @@
     P.main = o.main !== false;   // main sur l'image du dessus
     P.objetDepart = o.objetDepart || null;
     P.temps = null;
+    P.decouverts = new Set();   // zones de l'objet de départ déjà ouvertes : leur vignette est sur la ligne des moments
+    P.nouveau = null;
     P.hist = [];
     P.i = -1;
     tirerDisposition();   // nouveau parcours : nouvelle disposition de la pile en désordre
@@ -113,6 +115,14 @@
     P.temps = t;
     if (!P.el.fil) return;
     P.el.fil.querySelectorAll('.fil-element[data-timecode]').forEach(b => b.classList.toggle('a-venir', t != null && t < Number(b.dataset.timecode)));
+  }
+
+  /* Zone de l'objet de départ ouverte (vignette touchée dans l'image, js/entree.js) : sa vignette apparaît sur la ligne des
+     moments, à la suite des précédentes (10 décembre 2026, à la demande de l'équipe). Le rendu suit, par choisir(). */
+  function decouvrir(id) {
+    if (!P.decouverts || P.decouverts.has(id)) return;
+    P.decouverts.add(id);
+    P.nouveau = id;
   }
 
   // k : indice dans le fil; -1 : l'objet de départ (option A)
@@ -434,16 +444,21 @@
       /* Ligne des moments (10 décembre 2026, à la demande de l'équipe; gabarit : « Moments » de la vidéo de départ,
          « Zones » de l'objet de départ) : dans la bande du bas, une vignette ronde par source de niveau 1, avec son nom
          (titre court). Vidéo : sur une ligne du temps; un moment qui a un timecode n'apparaît qu'une fois ce temps atteint,
-         si le lecteur donne le temps (le lecteur de l'ONF ne le donne pas : tout est affiché). Objet : ses zones.
+         selon le temps de son lecteur ou, à défaut (lecteur de l'ONF), d'une minuterie (js/etat.js). Objet : ses zones;
+         une zone n'apparaît qu'une fois sa vignette touchée dans l'image, dans l'ordre de la découverte (en mode
+         édition, toutes sont affichées).
          Toucher une vignette ouvre sa source au centre, avec sa notice; la vignette de la source ouverte est en
          surbrillance; la toucher de nouveau réduit la source et ramène l'objet de départ. */
       const d = P.objetDepart;
-      const moments = ((d && d.moments) || []).filter(m => P.objets.has(m.objet));
+      let moments = ((d && d.moments) || []).filter(m => P.objets.has(m.objet));
+      if (d && d.zones && !P.edition) moments = [...P.decouverts].map(id => moments.find(m => m.objet === id)).filter(Boolean);
       const racine = P.i >= 0 && P.hist[0] ? P.hist[0].id : null;
+      const nouveau = P.nouveau;
+      P.nouveau = null;   // le fondu d'arrivée ne joue qu'une fois
       f.classList.toggle('temps', !!d && d.type === 'video');
       moments.forEach(m => {
         const avenir = m.timecode != null && P.temps != null && P.temps < m.timecode;
-        const b = element('button', 'fil-element' + (m.objet === racine ? ' courante' : '') + (avenir ? ' a-venir' : ''));
+        const b = element('button', 'fil-element' + (m.objet === racine ? ' courante' : '') + (avenir ? ' a-venir' : '') + (m.objet === nouveau ? ' nouveau' : ''));
         b.type = 'button';
         b.dataset.objet = m.objet;
         if (m.timecode != null) b.dataset.timecode = m.timecode;
@@ -693,7 +708,7 @@
   }
 
   Mur.pile = {
-    init, charger, vider, choisir, aller, temps, libelle, edition, rafraichir, vignette, poserVignette, MAIN,
+    init, charger, vider, choisir, aller, temps, decouvrir, libelle, edition, rafraichir, vignette, poserVignette, MAIN,
     get fil() { return P.hist.map(h => h.id); },
     get indice() { return P.i; },
     get choix() { return P.hist.filter(h => h.libelle).length; },   // cartes posées par un choix (la carte de départ n'en est pas une)

@@ -831,7 +831,7 @@
       const typeEntree = jouable ? (sc.donnees.entree ? sc.donnees.entree.type : 'video') : null;
       if (jouable) {
         v.type = 'button';
-        v.setAttribute('aria-label', 'Ouvrir : ' + question);
+        v.setAttribute('aria-label', 'Ouvrir : ' + (sc.titre_court ? sc.titre_court + '. ' : '') + question);
         v.addEventListener('click', () => choisirScenario(sc));
       }
       // image : lien permanent d'un objet (image IIIF de l'EDSR) ou fichier du dépôt (medias/…)
@@ -845,6 +845,9 @@
         image.appendChild(img);
       }
       v.appendChild(image);
+      /* nom court du scénario (« titre_court », scenarios.json), en haut de l'image, sur un dégradé sombre (10 décembre 2026,
+         à la demande de l'équipe; css/mur.css) */
+      if (sc.titre_court) v.appendChild(element('span', 'nom-porte', sc.titre_court));
       if (jouable) {
         const lecture = element('span', 'lecture' + (typeEntree === 'video' ? '' : ' modele'));
         lecture.setAttribute('aria-hidden', 'true');
@@ -1041,7 +1044,8 @@
     $('btn-plein-entree').addEventListener('click', () => ouvrirPlein('entree'));
     $('btn-plein-video').addEventListener('click', () => videoPleinEcran(!scene.classList.contains('video-plein')));
     Mur.entree.init({ elements: { hote: $('entree-hote') },
-                      rappels: { repere: (id, libelle) => { if (E.base === 'B') Mur.pile.choisir(id, libelle); },
+                      // zone touchée dans l'image : sa vignette apparaît sur la ligne des moments, puis sa source s'ouvre
+                      rappels: { repere: (id, libelle) => { if (E.base === 'B') { Mur.pile.decouvrir(id); Mur.pile.choisir(id, libelle); } },
                                  objets: () => E.objets,   // vignettes des points (js/pile.js)
                                  // objet réduit, touché sans glisser : il revient en grand, avec ses points; à droite, le titre et
                                  // la question du scénario, comme au départ (la notice de la carte du dessus se ferme)
