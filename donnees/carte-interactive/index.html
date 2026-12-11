@@ -138,6 +138,8 @@
             min-width: 0; padding: 5px 0; vertical-align: top; border-bottom: 1px solid #e5ecf0;
         }
         .leaflet-popup-content tr:last-child th, .leaflet-popup-content tr:last-child td { border-bottom: none; }
+        /* plusieurs écoles à une même adresse : trait plus marqué entre deux écoles et avant la municipalité */
+        .leaflet-popup-content tr.ecole-suivante th, .leaflet-popup-content tr.ecole-suivante td { border-top: 2px solid #c9d6dd; }
         .leaflet-popup-content a { color: #1f6f94 !important; }   /* !important : qgis2web.css force tous les liens en gris */
         .popup-note { display: block; padding: 0 12px 10px; color: #6b7a83; line-height: 1.35; }
         /* Bouton de fermeture, blanc sur le bandeau de titre */
@@ -675,18 +677,30 @@
         });
         bounds_group.addLayer(layer_Transport_aerien_3);
         map.addLayer(layer_Transport_aerien_3);
-        // Une même école peut compter plusieurs enregistrements (un par bâtiment, parfois aux mêmes
-        // coordonnées) : ils partagent le code d'organisme. Les enregistrements sont donc regroupés par
-        // ce code, en une seule école dont la popup indique tous les niveaux; ses bâtiments distincts
-        // restent tous sur la carte (géométrie MultiPoint). Les données mêlent deux jeux :
-        // réseau public (CD_ORGNS / NOM_OFF_O / ORDRE_ENS / NOM_MUN_O) et réseau privé
-        // (CD_ORGNS_2 / NOM_OFFCL / ORDRE_ENS_ / NOM_MUNCP); quelques enregistrements portent les deux.
+        // Les écoles sont regroupées en deux temps :
+        // 1. par code d'organisme : une même école compte souvent plusieurs enregistrements (un par
+        //    bâtiment, parfois aux mêmes coordonnées) qui partagent ce code; ses niveaux sont réunis.
+        //    Au Nunavik (codes 769…, Kativik Ilisarniliriniq), les points d'une même école ne sont que des
+        //    positions voisines d'un seul bâtiment : ils sont ramenés à un seul, celui de l'enregistrement
+        //    qui porte le plus de niveaux (ses éventuels points au sud du 55e parallèle restent à part);
+        // 2. par adresse : chaque emplacement devient un seul point, dont la popup liste toutes les
+        //    écoles qui s'y trouvent (ex. une école primaire et un centre d'éducation aux adultes).
+        // Les données mêlent deux jeux : réseau public (CD_ORGNS / NOM_OFF_O / ORDRE_ENS / NOM_MUN_O)
+        // et réseau privé (CD_ORGNS_2 / NOM_OFFCL / ORDRE_ENS_ / NOM_MUNCP); quelques enregistrements portent les deux.
         var ORDRE_NIVEAUX_ECOLES = ['Préscolaire', 'Primaire', 'Secondaire', 'Formation professionnelle', 'Éducation aux adultes'];
+        var LATITUDE_SUD_NUNAVIK = 55;
+        function trierNiveauxEcoles(niveaux) {
+            return niveaux.sort(function (a, b) {
+                var ia = ORDRE_NIVEAUX_ECOLES.indexOf(a), ib = ORDRE_NIVEAUX_ECOLES.indexOf(b);
+                return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+            });
+        }
         function regrouperEcoles(collection) {
-            var parCode = {}, resultat = [];
+            var parCode = {}, ecoles = [], parAdresse = {}, points = [];
+            // 1. écoles, par code d'organisme
             collection.features.forEach(function (f) {
                 var p = f.properties;
-                var points = (f.geometry && f.geometry.coordinates) || [];
+                var coords = (f.geometry && f.geometry.coordinates) || [];
                 [['pub', p['CD_ORGNS'], p['NOM_OFF_O'], p['ORDRE_ENS'], p['NOM_MUN_O'] || p['NOM_MUNCP']],
                  ['priv', p['CD_ORGNS_2'], p['NOM_OFFCL'], p['ORDRE_ENS_'], p['NOM_MUNCP'] || p['NOM_MUN_O']]]
                 .forEach(function (s) {
@@ -694,50 +708,85 @@
                     var cle = s[0] + ':' + (s[1] || s[2]);   // à défaut de code, le nom
                     var ecole = parCode[cle];
                     if (!ecole) {
-                        ecole = {type: 'Feature', geometry: {type: 'MultiPoint', coordinates: []},
-                                 properties: {id: cle, nom: s[2] || '', niveaux: [], municipalite: s[4] || ''}};
+                        ecole = {id: cle, nom: s[2] || '', niveaux: [], municipalite: s[4] || '', batiments: [],
+                                 nunavik: String(s[1] || '').indexOf('769') === 0};
                         parCode[cle] = ecole;
-                        resultat.push(ecole);
+                        ecoles.push(ecole);
                     }
-                    var e = ecole.properties;
-                    if (!e.municipalite) { e.municipalite = s[4] || ''; }
-                    String(s[3] || '').split(' - ').forEach(function (n) {
-                        n = n.trim();
-                        if (n && e.niveaux.indexOf(n) < 0) { e.niveaux.push(n); }
-                    });
-                    points.forEach(function (pt) {   // un bâtiment déjà présent à ces coordonnées n'est pas répété
-                        var deja = ecole.geometry.coordinates.some(function (q) { return q[0] === pt[0] && q[1] === pt[1]; });
-                        if (!deja) { ecole.geometry.coordinates.push(pt); }
+                    if (!ecole.municipalite) { ecole.municipalite = s[4] || ''; }
+                    var niveaux = String(s[3] || '').split(' - ')
+                        .map(function (n) { return n.trim(); }).filter(Boolean);
+                    niveaux.forEach(function (n) { if (ecole.niveaux.indexOf(n) < 0) { ecole.niveaux.push(n); } });
+                    coords.forEach(function (pt) {
+                        var adresse = pt[0] + ' ' + pt[1];
+                        var bat = ecole.batiments.filter(function (b) { return b.adresse === adresse; })[0];
+                        if (!bat) { ecole.batiments.push({adresse: adresse, pt: pt, nbNiveaux: niveaux.length}); }
+                        else if (niveaux.length > bat.nbNiveaux) { bat.nbNiveaux = niveaux.length; }
                     });
                 });
             });
-            resultat.forEach(function (ecole) {
-                ecole.properties.niveaux.sort(function (a, b) {
-                    var ia = ORDRE_NIVEAUX_ECOLES.indexOf(a), ib = ORDRE_NIVEAUX_ECOLES.indexOf(b);
-                    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+            // Nunavik : un seul bâtiment par école
+            ecoles.forEach(function (ecole) {
+                if (!ecole.nunavik) { return; }
+                var principal = null;
+                ecole.batiments = ecole.batiments.filter(function (b) {
+                    if (b.pt[1] < LATITUDE_SUD_NUNAVIK) { return true; }
+                    if (!principal) { principal = b; }
+                    else if (b.nbNiveaux > principal.nbNiveaux) { principal = b; }
+                    return false;
+                });
+                if (principal) { ecole.batiments.unshift(principal); }
+            });
+            // 2. points, par adresse
+            ecoles.forEach(function (ecole) {
+                trierNiveauxEcoles(ecole.niveaux);
+                ecole.batiments.forEach(function (b) {
+                    var point = parAdresse[b.adresse];
+                    if (!point) {
+                        point = {type: 'Feature', geometry: {type: 'MultiPoint', coordinates: [b.pt]},
+                                 properties: {ecoles: []}};
+                        parAdresse[b.adresse] = point;
+                        points.push(point);
+                    }
+                    point.properties.ecoles.push(ecole);
                 });
             });
-            return {type: 'FeatureCollection', name: collection.name, features: resultat};
+            return {type: 'FeatureCollection', name: collection.name, features: points};
         }
         var json_Ecoles_4_groupes = regrouperEcoles(json_Ecoles_4);
         function echapperHtmlEcole(t) {
             return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         }
         function pop_Ecoles_4(feature, layer) {
-            var e = feature.properties, lignes = '';
-            var nbBatiments = feature.geometry.coordinates.length;
-            if (e.nom) {
-                lignes += '<tr><th scope="row">Nom</th><td>' + echapperHtmlEcole(e.nom) + '</td></tr>';
-            }
-            if (e.niveaux.length) {
-                lignes += '<tr><th scope="row">' + (e.niveaux.length > 1 ? 'Niveaux' : 'Niveau') + '</th><td>'
-                        + e.niveaux.map(echapperHtmlEcole).join('<br>') + '</td></tr>';
-            }
-            if (nbBatiments > 1) {
-                lignes += '<tr><th scope="row">Bâtiments</th><td>' + nbBatiments + '</td></tr>';
-            }
-            if (e.municipalite) {
-                lignes += '<tr><th scope="row">Municipalité</th><td>' + echapperHtmlEcole(e.municipalite) + '</td></tr>';
+            // un même établissement peut avoir deux codes à la même adresse (ex. éducation aux adultes et
+            // formation professionnelle) : réuni sous son nom, avec tous ses niveaux
+            var ecoles = [], lignes = '', municipalites = [];
+            feature.properties.ecoles.forEach(function (e) {
+                var meme = ecoles.filter(function (x) { return e.nom && x.nom === e.nom; })[0];
+                if (!meme) {
+                    ecoles.push({nom: e.nom, niveaux: e.niveaux.slice(), batiments: e.batiments, municipalite: e.municipalite});
+                    return;
+                }
+                e.niveaux.forEach(function (n) { if (meme.niveaux.indexOf(n) < 0) { meme.niveaux.push(n); } });
+                trierNiveauxEcoles(meme.niveaux);
+                if (e.batiments.length > meme.batiments.length) { meme.batiments = e.batiments; }
+            });
+            ecoles.forEach(function (e, i) {
+                var classe = i > 0 ? ' class="ecole-suivante"' : '';   // trait marqué entre deux écoles
+                var rangs = [];
+                if (e.nom) { rangs.push(['Nom', echapperHtmlEcole(e.nom)]); }
+                if (e.niveaux.length) {
+                    rangs.push([e.niveaux.length > 1 ? 'Niveaux' : 'Niveau', e.niveaux.map(echapperHtmlEcole).join('<br>')]);
+                }
+                if (e.batiments.length > 1) { rangs.push(['Bâtiments', e.batiments.length + ' adresses']); }
+                rangs.forEach(function (r, j) {
+                    lignes += '<tr' + (j === 0 ? classe : '') + '><th scope="row">' + r[0] + '</th><td>' + r[1] + '</td></tr>';
+                });
+                if (e.municipalite && municipalites.indexOf(e.municipalite) < 0) { municipalites.push(e.municipalite); }
+            });
+            if (municipalites.length) {
+                lignes += '<tr' + (ecoles.length > 1 ? ' class="ecole-suivante"' : '') + '><th scope="row">Municipalité</th><td>'
+                        + municipalites.map(echapperHtmlEcole).join('<br>') + '</td></tr>';
             }
             if (lignes) { layer.bindPopup('<table>' + lignes + '</table>', { maxHeight: 400 }); }  // pas de popup vide
         }
@@ -799,18 +848,20 @@
             attribution: 'MINISTÈRE DE L\'ÉDUCATION ET MINISTÈRE DE L\'ENSEIGNEMENT SUPÉRIEUR. Localisation des établissements d\'enseignement du réseau scolaire au Québec, [Jeu de données], dans Données Québec, 2017, mis à jour le 02 décembre 2026.',
             showCoverageOnHover: false,
             // Distance (px) sous laquelle les écoles sont regroupées. À partir du zoom 13, seuls les points
-            // très proches restent groupés (plusieurs écoles différentes peuvent partager les mêmes
-            // coordonnées) : un clic sur la pastille les étale en éventail.
+            // quasi superposés restent groupés (les écoles d'une même adresse forment déjà un seul point) :
+            // un clic sur la pastille les étale en éventail.
             maxClusterRadius: function (zoom) { return zoom >= 13 ? 1 : 50; },
             spiderfyOnMaxZoom: true,
             // traits de l'éventail non cliquables : sinon ils passent au-dessus des icônes et bloquent leur popup
             spiderLegPolylineOptions: {weight: 1.5, color: '#222', opacity: 0.5, interactive: false},
             iconCreateFunction: function (grappe) {
                 // nombre d'écoles (et non de bâtiments) : les bâtiments d'une même école comptent pour un
+                // et chaque école présente à une même adresse compte
                 var vues = {}, n = 0;
                 grappe.getAllChildMarkers().forEach(function (icone) {
-                    var id = icone.options.ecoleId;
-                    if (!id || !vues[id]) { n++; if (id) { vues[id] = true; } }
+                    var ids = icone.options.ecoleIds;
+                    if (!ids || !ids.length) { n++; return; }
+                    ids.forEach(function (id) { if (!vues[id]) { vues[id] = true; n++; } });
                 });
                 var taille = n < 10 ? 22 : (n < 100 ? 28 : 34);
                 return L.divIcon({
@@ -820,11 +871,12 @@
                 });
             }
         });
-        // Chaque école est un petit groupe (géométrie MultiPoint) qui n'est jamais affiché lui-même :
+        // Chaque adresse est un petit groupe (géométrie MultiPoint) qui n'est jamais affiché lui-même :
         // la popup du groupe est donc copiée sur chacune de ses icônes, sinon elle ne s'ouvre pas dans la grappe
         layer_Ecoles_4.eachLayer(function (groupe) {
-            if (groupe.eachLayer && groupe.feature) {   // identifiant de l'école, pour le compte des grappes
-                groupe.eachLayer(function (icone) { icone.options.ecoleId = groupe.feature.properties.id; });
+            if (groupe.eachLayer && groupe.feature) {   // identifiants des écoles du point, pour le compte des grappes
+                var ids = groupe.feature.properties.ecoles.map(function (e) { return e.id; });
+                groupe.eachLayer(function (icone) { icone.options.ecoleIds = ids; });
             }
             if (groupe.getPopup && groupe.getPopup() && groupe.eachLayer) {
                 var contenu = groupe.getPopup().getContent();
