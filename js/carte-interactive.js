@@ -10,8 +10,10 @@
      couches affichées); un thème ouvre, au-dessus de la rangée, ses couches à cocher; une couche cochée ajoute ses classes,
      en colonnes. Le panneau prend la place de son contenu, sans dépasser le tiers du bas de l'écran; un X, en haut à
      droite, le ferme.
-   - « Réinitialiser », à droite des thèmes, dès qu'une couche est cochée : toutes les couches de tous les thèmes sont
-     décochées (remise à zéro); le fond de carte reste.
+   - « Décocher toutes les couches », à droite des thèmes, dès qu'une couche est cochée : toutes les couches de tous les
+     thèmes sont décochées (remise à zéro); le fond de carte reste. Pictogramme seul, celui des couches barré (11 décembre
+     2026, à la demande de l'équipe : la flèche circulaire et le libellé « Réinitialiser » se confondaient avec
+     « Réinitialiser la vue »).
    - Thème sombre de la page; le fond de carte (OpenStreetMap) n'est pas une couche à cocher.
    - Légendes en colonnes (10 décembre 2026) : une entrée par rangée, qu'elle vienne d'un tableau (classes) ou d'une liste
      (villages des orthophotos et de l'imagerie historique); chaque légende garde sa largeur. */
@@ -197,11 +199,13 @@
     btn.setAttribute('aria-expanded', 'false');
     const themes = element(doc, 'div', 'mur-themes');
     themes.hidden = true;
-    const reinit = element(doc, 'button', 'mur-bouton mur-reinitialiser',
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span>Réinitialiser</span>');
+    /* pictogramme des couches, barré : toutes les couches retirées (convention : « layers_clear » de Material Symbols) */
+    const reinit = element(doc, 'button', 'mur-bouton mur-icone mur-reinitialiser',
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="m2 13 10 5 10-5"/><path d="M3 3l18 18"/></svg>');
     reinit.type = 'button';
     reinit.hidden = true;
-    reinit.setAttribute('aria-label', 'Réinitialiser les couches de tous les thèmes');
+    reinit.setAttribute('aria-label', 'Décocher toutes les couches');
+    reinit.title = 'Décocher toutes les couches';
     barre.append(btn, themes, reinit);
     mc.appendChild(barre);
     const panneau = element(doc, 'div', 'mur-panneau');
@@ -214,8 +218,8 @@
     const compter = g => (g.children || []).filter(c => c.layer && map.hasLayer(c.layer)).length;
     const boutons = [];
     let choisi = null;
-    // toutes les couches des thèmes (pour « Réinitialiser » : remise à zéro), sans le fond de carte (10 décembre 2026 : il était
-    // compris, et « Réinitialiser » le retirait aussi, d'où une carte toute blanche)
+    // toutes les couches des thèmes (pour « Décocher toutes les couches » : remise à zéro), sans le fond de carte (10 décembre
+    // 2026 : il était compris, et le bouton le retirait aussi, d'où une carte toute blanche)
     const couchesThemes = [];
     for (const g of w.overlaysTree) {
       if (/fond de carte/i.test(texte(g.label))) continue;
