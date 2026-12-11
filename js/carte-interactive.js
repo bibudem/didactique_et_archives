@@ -4,7 +4,8 @@
    overlaysTree (arbre des couches, avec leurs libellés et leurs légendes), zoomControl, et les commandes « Sources » et
    échelle.
    - Toutes les commandes de la carte en une rangée, en bas à gauche, à droite du menu du coin de la page : + et −,
-     « Sources », « Couches ». Rien d'autre à toucher ailleurs (l'échelle, en bas à droite, se lit seulement).
+     « Réinitialiser la vue » (le Québec au complet, 11 décembre 2026), « Sources », « Couches ». Rien d'autre à toucher
+     ailleurs (l'échelle, en bas à droite, se lit seulement).
    - Légende par parties (dévoilement progressif) : « Couches » ajoute les thèmes à la rangée (la pastille compte les
      couches affichées); un thème ouvre, au-dessus de la rangée, ses couches à cocher; une couche cochée ajoute ses classes,
      en colonnes. Le panneau prend la place de son contenu, sans dépasser le tiers du bas de l'écran; un X, en haut à
@@ -154,6 +155,33 @@
         a.title = nom;
         a.setAttribute('aria-label', nom);
       });
+      /* Vue de départ (11 décembre 2026, à la demande de l'équipe) : après « + » et « − », un bouton ramène la carte à sa vue
+         d'ouverture, le Québec au complet. Même pictogramme et même nom que « Réinitialiser la vue » des commandes de l'objet
+         de départ (index.html); pas de maison, qui est déjà « Accueil » au menu du coin. Les bornes sont celles que la carte se
+         donne à l'ouverture (L.map(...).fitBounds([[sud, ouest], [nord, est]]) dans son index.html), lues dans sa source pour
+         suivre ses changements; à défaut, la vue prise à l'habillage, juste après l'ouverture. */
+      let bornes = null;
+      for (const s of doc.scripts) {
+        const m = /L\.map\([\s\S]*?\)\s*\.fitBounds\(\s*(\[\s*\[[^\]]*\]\s*,\s*\[[^\]]*\]\s*\])/.exec(s.textContent);
+        if (m) { try { bornes = JSON.parse(m[1]); } catch (e) { bornes = null; } break; }
+      }
+      const depart = { centre: map.getCenter(), zoom: map.getZoom() };
+      const vue = element(doc, 'a', 'mur-vue-depart',
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.6h-4.6"/></svg>');
+      vue.href = '#';
+      vue.setAttribute('role', 'button');
+      vue.title = 'Réinitialiser la vue';
+      vue.setAttribute('aria-label', 'Réinitialiser la vue');
+      /* Le déplacement part d'une minuterie de la carte, avec une fonction de la carte (bind) : sans animation (mouvement réduit,
+         ou écart de zoom de plus de 4), Leaflet termine la vue sur-le-champ, et leaflet-hash écrit alors la vue dans l'adresse
+         (location.replace('#z/lat/lng')); appelé depuis un script de la page, ce « # » se lirait par rapport à l'adresse de la
+         page, et le cadre chargerait la page elle-même (essai du 11 décembre 2026) */
+      vue.addEventListener('click', ev => {
+        ev.preventDefault();
+        const options = { animate: !(w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches) };
+        w.setTimeout(bornes ? map.fitBounds.bind(map, bornes, options) : map.setView.bind(map, depart.centre, depart.zoom, options), 0);
+      });
+      zc.appendChild(vue);
       barre.appendChild(zc);
     }
     const sources = doc.querySelector('.bouton-sources');
