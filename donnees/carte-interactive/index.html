@@ -675,29 +675,71 @@
         });
         bounds_group.addLayer(layer_Transport_aerien_3);
         map.addLayer(layer_Transport_aerien_3);
+        // Une même école peut compter plusieurs enregistrements (un par bâtiment, parfois aux mêmes
+        // coordonnées) : ils partagent le code d'organisme. Les enregistrements sont donc regroupés par
+        // ce code, en une seule école dont la popup indique tous les niveaux; ses bâtiments distincts
+        // restent tous sur la carte (géométrie MultiPoint). Les données mêlent deux jeux :
+        // réseau public (CD_ORGNS / NOM_OFF_O / ORDRE_ENS / NOM_MUN_O) et réseau privé
+        // (CD_ORGNS_2 / NOM_OFFCL / ORDRE_ENS_ / NOM_MUNCP); quelques enregistrements portent les deux.
+        var ORDRE_NIVEAUX_ECOLES = ['Préscolaire', 'Primaire', 'Secondaire', 'Formation professionnelle', 'Éducation aux adultes'];
+        function regrouperEcoles(collection) {
+            var parCode = {}, resultat = [];
+            collection.features.forEach(function (f) {
+                var p = f.properties;
+                var points = (f.geometry && f.geometry.coordinates) || [];
+                [['pub', p['CD_ORGNS'], p['NOM_OFF_O'], p['ORDRE_ENS'], p['NOM_MUN_O'] || p['NOM_MUNCP']],
+                 ['priv', p['CD_ORGNS_2'], p['NOM_OFFCL'], p['ORDRE_ENS_'], p['NOM_MUNCP'] || p['NOM_MUN_O']]]
+                .forEach(function (s) {
+                    if (!s[2] && !s[3]) { return; }   // ce jeu est vide dans cet enregistrement
+                    var cle = s[0] + ':' + (s[1] || s[2]);   // à défaut de code, le nom
+                    var ecole = parCode[cle];
+                    if (!ecole) {
+                        ecole = {type: 'Feature', geometry: {type: 'MultiPoint', coordinates: []},
+                                 properties: {id: cle, nom: s[2] || '', niveaux: [], municipalite: s[4] || ''}};
+                        parCode[cle] = ecole;
+                        resultat.push(ecole);
+                    }
+                    var e = ecole.properties;
+                    if (!e.municipalite) { e.municipalite = s[4] || ''; }
+                    String(s[3] || '').split(' - ').forEach(function (n) {
+                        n = n.trim();
+                        if (n && e.niveaux.indexOf(n) < 0) { e.niveaux.push(n); }
+                    });
+                    points.forEach(function (pt) {   // un bâtiment déjà présent à ces coordonnées n'est pas répété
+                        var deja = ecole.geometry.coordinates.some(function (q) { return q[0] === pt[0] && q[1] === pt[1]; });
+                        if (!deja) { ecole.geometry.coordinates.push(pt); }
+                    });
+                });
+            });
+            resultat.forEach(function (ecole) {
+                ecole.properties.niveaux.sort(function (a, b) {
+                    var ia = ORDRE_NIVEAUX_ECOLES.indexOf(a), ib = ORDRE_NIVEAUX_ECOLES.indexOf(b);
+                    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+                });
+            });
+            return {type: 'FeatureCollection', name: collection.name, features: resultat};
+        }
+        var json_Ecoles_4_groupes = regrouperEcoles(json_Ecoles_4);
+        function echapperHtmlEcole(t) {
+            return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
         function pop_Ecoles_4(feature, layer) {
-            var popupContent = '<table>\
-                    <tr>\
-                        <th scope="row">Nom</th><td>' + (feature.properties['NOM_OFF_O'] !== null ? autolinker.link(String(feature.properties['NOM_OFF_O']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <th scope="row">Niveau</th><td>' + (feature.properties['ORDRE_ENS'] !== null ? autolinker.link(String(feature.properties['ORDRE_ENS']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <th scope="row">Nom</th><td>' + (feature.properties['NOM_OFFCL'] !== null ? autolinker.link(String(feature.properties['NOM_OFFCL']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <th scope="row">Municipalité</th><td>' + (feature.properties['NOM_MUNCP'] !== null ? autolinker.link(String(feature.properties['NOM_MUNCP']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <th scope="row">Niveau</th><td>' + (feature.properties['ORDRE_ENS_'] !== null ? autolinker.link(String(feature.properties['ORDRE_ENS_']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                </table>';
-            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-			layer.on('popupopen', function(e) {
-				addClassToPopupIfMedia(content, e.popup);
-			});
-			if (content.indexOf('<tr') !== -1) { layer.bindPopup(content, { maxHeight: 400 }); }  // pas de popup vide
+            var e = feature.properties, lignes = '';
+            var nbBatiments = feature.geometry.coordinates.length;
+            if (e.nom) {
+                lignes += '<tr><th scope="row">Nom</th><td>' + echapperHtmlEcole(e.nom) + '</td></tr>';
+            }
+            if (e.niveaux.length) {
+                lignes += '<tr><th scope="row">' + (e.niveaux.length > 1 ? 'Niveaux' : 'Niveau') + '</th><td>'
+                        + e.niveaux.map(echapperHtmlEcole).join('<br>') + '</td></tr>';
+            }
+            if (nbBatiments > 1) {
+                lignes += '<tr><th scope="row">Bâtiments</th><td>' + nbBatiments + '</td></tr>';
+            }
+            if (e.municipalite) {
+                lignes += '<tr><th scope="row">Municipalité</th><td>' + echapperHtmlEcole(e.municipalite) + '</td></tr>';
+            }
+            if (lignes) { layer.bindPopup('<table>' + lignes + '</table>', { maxHeight: 400 }); }  // pas de popup vide
         }
 
         function style_Ecoles_4_0() {
@@ -719,7 +761,7 @@
         map.createPane('pane_Ecoles_4');
         map.getPane('pane_Ecoles_4').style.zIndex = 404;
         map.getPane('pane_Ecoles_4').style['mix-blend-mode'] = 'normal';
-        var layer_Ecoles_4 = new L.geoJson(json_Ecoles_4, {
+        var layer_Ecoles_4 = new L.geoJson(json_Ecoles_4_groupes, {
             attribution: '',
             interactive: true,
             dataVar: 'json_Ecoles_4',
@@ -756,15 +798,20 @@
         var cluster_Ecoles_4 = new L.MarkerClusterGroup({
             attribution: 'MINISTÈRE DE L\'ÉDUCATION ET MINISTÈRE DE L\'ENSEIGNEMENT SUPÉRIEUR. Localisation des établissements d\'enseignement du réseau scolaire au Québec, [Jeu de données], dans Données Québec, 2017, mis à jour le 02 décembre 2026.',
             showCoverageOnHover: false,
-            // Distance (px) sous laquelle les écoles sont regroupées. À partir du zoom 13, seules les écoles
-            // situées au même point restent groupées (plusieurs écoles partagent les mêmes coordonnées dans
-            // les données, ex. les 4 de Fermont) : un clic sur la pastille les étale en éventail.
+            // Distance (px) sous laquelle les écoles sont regroupées. À partir du zoom 13, seuls les points
+            // très proches restent groupés (plusieurs écoles différentes peuvent partager les mêmes
+            // coordonnées) : un clic sur la pastille les étale en éventail.
             maxClusterRadius: function (zoom) { return zoom >= 13 ? 1 : 50; },
             spiderfyOnMaxZoom: true,
             // traits de l'éventail non cliquables : sinon ils passent au-dessus des icônes et bloquent leur popup
             spiderLegPolylineOptions: {weight: 1.5, color: '#222', opacity: 0.5, interactive: false},
             iconCreateFunction: function (grappe) {
-                var n = grappe.getChildCount();
+                // nombre d'écoles (et non de bâtiments) : les bâtiments d'une même école comptent pour un
+                var vues = {}, n = 0;
+                grappe.getAllChildMarkers().forEach(function (icone) {
+                    var id = icone.options.ecoleId;
+                    if (!id || !vues[id]) { n++; if (id) { vues[id] = true; } }
+                });
                 var taille = n < 10 ? 22 : (n < 100 ? 28 : 34);
                 return L.divIcon({
                     className: 'grappe-ecoles',
@@ -776,6 +823,9 @@
         // Chaque école est un petit groupe (géométrie MultiPoint) qui n'est jamais affiché lui-même :
         // la popup du groupe est donc copiée sur chacune de ses icônes, sinon elle ne s'ouvre pas dans la grappe
         layer_Ecoles_4.eachLayer(function (groupe) {
+            if (groupe.eachLayer && groupe.feature) {   // identifiant de l'école, pour le compte des grappes
+                groupe.eachLayer(function (icone) { icone.options.ecoleId = groupe.feature.properties.id; });
+            }
             if (groupe.getPopup && groupe.getPopup() && groupe.eachLayer) {
                 var contenu = groupe.getPopup().getContent();
                 groupe.eachLayer(function (icone) { icone.bindPopup(contenu, { maxHeight: 400 }); });
