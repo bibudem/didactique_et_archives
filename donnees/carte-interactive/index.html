@@ -50,7 +50,7 @@
             background: rgba(229,182,54,0.85);
             border: 1px solid #232323;
             color: #232323;
-            font: bold 11px/1 sans-serif;
+            font: bold 12px/1 sans-serif;   /* 11 px avant le 11 décembre 2026 (pastilles agrandies) */
             display: flex; align-items: center; justify-content: center;
             box-sizing: border-box;
         }
@@ -863,7 +863,10 @@
                     if (!ids || !ids.length) { n++; return; }
                     ids.forEach(function (id) { if (!vues[id]) { vues[id] = true; n++; } });
                 });
-                var taille = n < 10 ? 22 : (n < 100 ? 28 : 34);
+                // Taille selon le nombre d'écoles, sur une échelle logarithmique (11 décembre 2026, à la demande de l'équipe :
+                // à 22 px, les grappes de 1 à 9 écoles étaient trop petites) : 30 px pour 1 ou 2 écoles, 33 px pour 10,
+                // 37 px pour 100, 41 px pour 1 000; auparavant 22, 28 ou 34 px selon trois paliers
+                var taille = Math.round(30 + 4 * Math.log10(Math.max(n, 2) / 2));
                 return L.divIcon({
                     className: 'grappe-ecoles',
                     html: '<div>' + n + '</div>',
@@ -1526,7 +1529,7 @@
         function style_Communautes_popul2025_8_0() {
             return {
                 pane: 'pane_Communautes_popul2025_8',
-                radius: 4.0,
+                radius: rayonCommunautes(),   // 4.0 avant le 11 décembre 2026
                 opacity: 1,
                 color: 'rgba(35,35,35,1.0)',
                 dashArray: '',
@@ -1559,6 +1562,14 @@
         });
         bounds_group.addLayer(layer_Communautes_popul2025_8);
         map.addLayer(layer_Communautes_popul2025_8);
+        // Rayon des points des communautés selon le niveau de zoom (11 décembre 2026, à la demande de l'équipe : à 4 px,
+        // le point était à peine visible à côté des icônes et des étiquettes) : 5 px pour le Québec au complet, 6 px du
+        // zoom 7 à 9, 8 px à partir du zoom 10, comme les icônes d'écoles et d'avions qui grandissent aux mêmes paliers
+        function rayonCommunautes() {
+            var z = map.getZoom();
+            return z >= 10 ? 8 : (z >= 7 ? 6 : 5);
+        }
+        map.on('zoomend', function () { layer_Communautes_popul2025_8.setStyle({ radius: rayonCommunautes() }); });
         function pop_Chemins_forestiers_9(feature, layer) {
         }
 
