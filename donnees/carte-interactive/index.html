@@ -26,11 +26,11 @@
             transform: translate(-50%, -50%);
             color: #000;
             text-shadow: 0 0 2px #fff, 0 0 2px #fff;   /* halo blanc pour rester lisible (comme l'avion) */
-            font-size: 7px;            /* vue du Québec au complet */
+            /* La taille suit le zoom en continu (11 décembre 2026, voir tailleSymbole) : 85 % de l'unité, le pictogramme
+               étant plus large que haut; auparavant 7, 11 puis 16 px selon trois paliers */
+            font-size: calc(var(--taille-symbole, 14px) * 0.85);
+            padding: 6px;   /* zone de toucher élargie, sans changer le dessin */
         }
-        /* La taille augmente quand on zoome */
-        .zoom-moyen .icone-ecole i  { font-size: 11px; }   /* zoom 7 à 9 */
-        .zoom-proche .icone-ecole i { font-size: 16px; }   /* zoom 10 et plus */
         /* Icône d'avion noir (Font Awesome « plane ») pour Transport_aerien, centrée sur le point */
         .icone-avion { background: none; border: none; }
         .icone-avion i {
@@ -38,10 +38,11 @@
             transform: translate(-50%, -50%);
             color: #000;
             text-shadow: 0 0 2px #fff, 0 0 2px #fff;   /* halo blanc pour rester lisible */
-            font-size: 10px;            /* vue du Québec au complet */
+            /* La taille suit le zoom en continu (11 décembre 2026, voir tailleSymbole) : l'unité entière;
+               auparavant 10, 13 puis 18 px selon trois paliers */
+            font-size: var(--taille-symbole, 14px);
+            padding: 6px;   /* zone de toucher élargie, sans changer le dessin */
         }
-        .zoom-moyen .icone-avion i  { font-size: 13px; }   /* zoom 7 à 9 */
-        .zoom-proche .icone-avion i { font-size: 18px; }   /* zoom 10 et plus */
         /* Grappes d'écoles : pastille jaune avec le nombre d'écoles */
         .grappe-ecoles { background: none; border: none; }
         .grappe-ecoles div {
@@ -832,15 +833,19 @@
                 });
             },
         });
-        // Taille des icônes d'écoles selon le niveau de zoom
-        function majTailleEcoles() {
-            var z = map.getZoom(), c = map.getContainer();
-            L.DomUtil.removeClass(c, 'zoom-moyen');
-            L.DomUtil.removeClass(c, 'zoom-proche');
-            if (z >= 10) { L.DomUtil.addClass(c, 'zoom-proche'); }
-            else if (z >= 7) { L.DomUtil.addClass(c, 'zoom-moyen'); }
+        // Taille des symboles ponctuels selon le zoom, en continu (11 décembre 2026, à la demande de l'équipe; auparavant
+        // trois paliers, aux zooms 7 et 10) : une même unité pour tous, de 14 px pour le Québec au complet (zoom 5) à 24 px
+        // au zoom 13 (+1,25 px par niveau), puis fixe. Elle grandit bien moins vite que la carte, qui double à chaque
+        // niveau, pour garder les proportions entre la carte et les symboles, et entre les symboles : le point d'une
+        // communauté en a le diamètre, l'avion la taille, l'école 85 %. 24 px : la taille minimale d'une cible tactile
+        // (WCAG 2.2, critère 2.5.8). Les pastilles des grappes d'écoles (30 px et plus) ne changent pas avec le zoom.
+        function tailleSymbole(z) {
+            return Math.max(14, Math.min(24, 14 + 1.25 * (z - 5)));
         }
-        map.on('zoomend', majTailleEcoles);
+        function majTailleEcoles() {   // écoles et avions (CSS : --taille-symbole)
+            map.getContainer().style.setProperty('--taille-symbole', tailleSymbole(map.getZoom()) + 'px');
+        }
+        map.on('zoom', majTailleEcoles);   // « zoom » et non « zoomend » : sans saut pendant le pincement
         majTailleEcoles();
         bounds_group.addLayer(layer_Ecoles_4);
         // Regroupement des écoles proches en grappes numérotées
@@ -1562,14 +1567,30 @@
         });
         bounds_group.addLayer(layer_Communautes_popul2025_8);
         map.addLayer(layer_Communautes_popul2025_8);
-        // Rayon des points des communautés selon le niveau de zoom (11 décembre 2026, à la demande de l'équipe : à 4 px,
-        // le point était à peine visible à côté des icônes et des étiquettes) : 5 px pour le Québec au complet, 6 px du
-        // zoom 7 à 9, 8 px à partir du zoom 10, comme les icônes d'écoles et d'avions qui grandissent aux mêmes paliers
+        // Rayon des points des communautés selon le zoom (11 décembre 2026, à la demande de l'équipe : à 4 px, le point
+        // était à peine visible) : la moitié de l'unité commune des symboles (tailleSymbole), soit un diamètre de 14 px
+        // pour le Québec au complet à 24 px au zoom 13
         function rayonCommunautes() {
-            var z = map.getZoom();
-            return z >= 10 ? 8 : (z >= 7 ? 6 : 5);
+            return tailleSymbole(map.getZoom()) / 2;
         }
-        map.on('zoomend', function () { layer_Communautes_popul2025_8.setStyle({ radius: rayonCommunautes() }); });
+        // Zone de toucher d'au moins 24 px autour de chaque point (WCAG 2.2, critère 2.5.8) : un cercle invisible ajouté
+        // à la couche (il s'affiche et se masque avec elle), qui ouvre la popup du point
+        var RAYON_TOUCHER_COMMUNAUTES = 12;
+        var zonesCommunautes = layer_Communautes_popul2025_8.getLayers().map(function (point) {
+            var zone = L.circleMarker(point.getLatLng(), {
+                pane: 'pane_Communautes_popul2025_8', radius: Math.max(RAYON_TOUCHER_COMMUNAUTES, rayonCommunautes()),
+                stroke: false, fill: true, fillOpacity: 0, interactive: true
+            });
+            zone.on('click', function () { if (point.getPopup()) { point.openPopup(); } });
+            return zone;
+        });
+        zonesCommunautes.forEach(function (zone) { layer_Communautes_popul2025_8.addLayer(zone); });
+        map.on('zoom', function () {
+            var r = rayonCommunautes();
+            layer_Communautes_popul2025_8.eachLayer(function (l) {
+                l.setRadius(zonesCommunautes.indexOf(l) >= 0 ? Math.max(RAYON_TOUCHER_COMMUNAUTES, r) : r);
+            });
+        });
         function pop_Chemins_forestiers_9(feature, layer) {
         }
 
