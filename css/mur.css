@@ -195,6 +195,31 @@ p { margin: 0; }
 .detail.ouvert .detail-choix { display: flex; }
 .detail-choix .zone-point { position: relative; inset: auto; flex: none; width: var(--point); height: var(--point); }
 .carte-image { cursor: pointer; }
+/* Cartes sans image (13 décembre 2026, à la demande de l'équipe; js/pile.js) : extrait d'ouvrage, vidéo (YouTube, Vimeo),
+   modèle 3D en ligne (Sketchfab). Le cadre garde ses proportions (texte 4:3, vidéo et 3D 16:9); le lecteur l'occupe en
+   entier. L'extrait : un à la fois, en gros caractères (au moins 4,5:1 sur le fond, WCAG 1.4.3), sa référence en dessous;
+   il défile s'il ne tient pas; des points pour passer au suivant (cibles d'au moins 24 px, WCAG 2.5.8). */
+.carte-image.carte-texte, .carte-image.carte-video, .carte-image.carte-sketchfab { cursor: default; background: #1c1c1c; }
+.carte-image > iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+.carte-texte { container-type: size; }
+.texte-bloc { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 3cqmin; padding: 6cqmin 7cqmin 4cqmin; }
+.texte-extrait { flex: 1; min-height: 0; margin: 0; overflow-y: auto; color: #f1f1f1; font-size: 4.2cqmin; line-height: 1.5; text-wrap: pretty; }
+.texte-extrait cite { display: block; margin-top: 0.9em; font-style: normal; font-size: 0.8em; color: var(--discret); }
+.texte-extrait:focus-visible { outline: 2px solid #f1f1f1; outline-offset: 4px; }
+.texte-points { flex: none; display: flex; justify-content: center; gap: 1.5cqmin; }
+.texte-point { width: max(24px, 5cqmin); height: max(24px, 5cqmin); padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; touch-action: manipulation; }
+.texte-point::before { content: ''; width: 45%; height: 45%; border-radius: 50%; background: #6b6b6b; }
+.texte-point[aria-current="true"]::before { background: #f1f1f1; }
+/* vignettes de suite, sous le contenu : la même vignette ronde que les détails, avec le nom du détail; cochée une fois vue */
+.carte-suites { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6em 1.4em; padding: calc(var(--point) * 0.25) 0 0; flex: 0 0 100%; box-sizing: border-box; }
+.carte-visuel:has(.carte-suites) { flex-wrap: wrap; align-content: flex-start; }
+.carte-visuel > .carte-image { flex: none; }
+.carte-suite { display: flex; align-items: center; gap: 0.5em; padding: calc(var(--point) * 0.06) 0.9em calc(var(--point) * 0.06) calc(var(--point) * 0.06);
+  border: 0; border-radius: var(--point); background: rgba(255, 255, 255, 0.08); color: var(--texte); font: inherit; font-size: var(--taille-texte);
+  cursor: pointer; touch-action: manipulation; }
+.carte-suite .zone-point { position: relative; inset: auto; flex: none; width: var(--point); height: var(--point); overflow: hidden; }
+.carte-suite.vu .carte-suite-libelle::after { content: ' ✓'; color: var(--discret); }
 
 /* ---------- Zone « Visualisation et description de l'objet » : fond gris ---------- */
 #visualisation { grid-area: 1 / 7 / 3 / 10; position: relative; background: var(--gris); display: grid; grid-template-columns: 1280px 2560px; grid-template-rows: 720px 720px; }

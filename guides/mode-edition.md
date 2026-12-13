@@ -113,6 +113,7 @@ Le navigateur conserve les modifications. La prochaine ouverture du mode éditio
 - Une image a trois éléments au plus.
 - Le permalien seul n'est pas accepté. L'adresse de la page de l'objet est nécessaire.
 - Un objet des Collections spéciales sans image IIIF ne peut pas servir de carte.
+- Les éléments des cartes sans image (texte, vidéo, modèle 3D, « Source à venir ») ne se modifient pas encore en mode édition (13 décembre 2026).
 - Sur un ordinateur, la disposition 16:3 réduit tout le mur à la largeur de la fenêtre. Dans une fenêtre de 1 440 px, le texte du panneau d'édition mesure environ 5 px. Le paramètre `?echelle=0.5&edition=1` agrandit la page de moitié, avec défilement, et le texte mesure alors environ 19 px.
 
 ## Fonctionnement technique

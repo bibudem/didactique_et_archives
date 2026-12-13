@@ -422,9 +422,14 @@
     b.setAttribute('aria-pressed', oui ? 'true' : 'false');
   }
 
+  /* Textes de l'équipe (gabarit des sources : « Texte pédagogique », « Contextualisation de la source », « Crédit complet ») :
+     affichés dans la notice (13 décembre 2026), sauf ceux rédigés pour essayer la maquette (texte_indicatif: true, retirés
+     le 10 décembre 2026) */
   function champsLocaux(o) {
+    const equipe = !o.texte_indicatif;
     return { titre: o.titre, createur: liste(o.createur), collectivite: liste(o.collectivite), date: liste(o.date), description: liste(o.description), dimensions: liste(o.dimensions),
-             source: liste(o.source), note_pedagogique: liste(o.note_pedagogique), lien: liste(o.lien), licence: liste(o.licence) };
+             source: liste(o.source || (equipe ? o.credit : null)), droits: liste(o.droits), lien: liste(o.lien), licence: liste(o.licence),
+             note_pedagogique: liste(o.note_pedagogique || (equipe ? o.texte_pedagogique : null)), note_contextualisation: liste(equipe ? o.contextualisation : null) };
   }
 
   function allerAccueil() {
@@ -589,6 +594,14 @@
     detruireViewer();
     // source en filigrane sur l'image ou le modèle 3D, si objets.json donne un crédit (objet conservé dans le répertoire GitHub du site)
     Mur.filigrane.objet.poser(o.credit || o.credit_court ? { court: o.credit_court, complet: o.credit } : null);
+    if (Mur.pile.sansImage && Mur.pile.sansImage(o)) {   // texte, vidéo, modèle 3D en ligne (13 décembre 2026) : la notice seule
+      const ch = champsLocaux(o);
+      E.courant = { id, service: null, champs: ch };
+      remplirDescription(id, ch);
+      niveaux(o, ch);
+      messageImage(null);
+      return;
+    }
     if (o.depot === 'site' && o.image) {   // image conservée dans le répertoire GitHub du site : métadonnées dans donnees/objets.json
       const ch = champsLocaux(o);
       const src = adresse(o.image);

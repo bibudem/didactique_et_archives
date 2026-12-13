@@ -1,208 +1,132 @@
 {
-  "id": "scenario-2",
-  "titre": "La sédentarisation : une rupture dans l’occupation du territoire",
-  "question": "Que nous apprend ce traîneau jouet sur la façon dont les Inuit vivent avec leur territoire et leurs chiens, hier et aujourd’hui?",
-  "entree": {
-    "type": "photo360",
-    "objet": "ethno-5.25"
+ "id": "scenario-2",
+ "titre": "Le traîneau jouet : vivre avec le territoire et les chiens",
+ "question": "Que nous apprend ce traîneau jouet sur les relations et la façon dont les Inuit vivent avec leur territoire et leurs chiens, hier et aujourd'hui ?",
+ "entree": {
+  "type": "image",
+  "objet": "ethno-40.1"
+ },
+ "titre_entree": "Objet de départ : traîneau jouet en mandibule de caribou (40.1)",
+ "points": [
+  {
+   "libelle": "les chiens",
+   "objet": "source-a-venir-1",
+   "x": 0.8,
+   "y": 0.72
   },
-  "titre_entree": "Objet de départ, à titre indicatif : poupée (5.25)",
-  "points": [
+  {
+   "libelle": "matériaux",
+   "objet": "source-a-venir-6",
+   "x": 0.42,
+   "y": 0.62
+  },
+  {
+   "libelle": "que représente-t-il ?",
+   "objet": "source-a-venir-11",
+   "x": 0.58,
+   "y": 0.24
+  }
+ ],
+ "parcours": {
+  "depart": null,
+  "cartes": {
+   "source-a-venir-1": [
     {
-      "libelle": "de l’animal à l’objet",
-      "objet": "20.500.14927/23248",
-      "x": 0.55,
-      "y": 0.45,
-      "vue": 0
+     "libelle": "les relations",
+     "vers": "source-a-venir-2"
     },
     {
-      "libelle": "le qamutiik : sa fabrication",
-      "objet": "20.500.14927/23239",
-      "x": 0.45,
-      "y": 0.88,
-      "vue": 0
+     "libelle": "apprentissage",
+     "vers": "source-a-venir-4"
+    }
+   ],
+   "source-a-venir-2": [
+    {
+     "libelle": "Source à venir",
+     "vers": "source-a-venir-3"
     },
     {
-      "libelle": "le qamutiik hier et aujourd’hui",
-      "objet": "20.500.14927/23251",
-      "x": 0.5,
-      "y": 0.17,
-      "vue": 0
+     "libelle": "Campement, personnes et chiens (Parry, 1824)",
+     "vers": "parry-1824-campement"
     }
-  ],
-  "parcours": {
-    "depart": "20.500.14927/23251",
-    "cartes": {
-      "20.500.14927/23251": [
-        {
-          "x": 0.27,
-          "y": 0.66,
-          "libelle": "70 ans plus tard",
-          "vers": "20.500.14927/23245"
-        }
-      ],
-      "20.500.14927/23245": [
-        {
-          "x": 0.5,
-          "y": 0.63,
-          "libelle": "qamutiik",
-          "vers": "20.500.14927/23239"
-        },
-        {
-          "x": 0.45,
-          "y": 0.44,
-          "libelle": "voyageur",
-          "vers": "20.500.14927/23250"
-        }
-      ],
-      "20.500.14927/23250": [
-        {
-          "x": 0.47,
-          "y": 0.4,
-          "libelle": "homme et son qajaq",
-          "vers": "20.500.14927/23246"
-        },
-        {
-          "x": 0.74,
-          "y": 0.62,
-          "libelle": "chien",
-          "vers": "20.500.14927/23249"
-        },
-        {
-          "x": 0.64,
-          "y": 0.56,
-          "libelle": "femme et enfant",
-          "vers": "20.500.14927/23247"
-        }
-      ],
-      "20.500.14927/23248": [
-        {
-          "x": 0.67,
-          "y": 0.5,
-          "libelle": "chasseur qui harponne",
-          "vers": "20.500.14927/23246"
-        },
-        {
-          "x": 0.72,
-          "y": 0.35,
-          "libelle": "iceberg",
-          "vers": "20.500.14927/23244"
-        }
-      ],
-      "20.500.14927/23247": [
-        {
-          "x": 0.38,
-          "y": 0.4,
-          "libelle": "lampe et marmite",
-          "vers": "20.500.14927/23248"
-        },
-        {
-          "x": 0.72,
-          "y": 0.33,
-          "libelle": "séchoir",
-          "vers": "20.500.14927/23250"
-        }
-      ],
-      "20.500.14927/23239": [
-        {
-          "x": 0.33,
-          "y": 0.66,
-          "libelle": "chien attelé",
-          "vers": "20.500.14927/23251"
-        },
-        {
-          "x": 0.32,
-          "y": 0.41,
-          "libelle": "maison de glace",
-          "vers": "20.500.14927/23247"
-        }
-      ],
-      "20.500.14927/23246": [
-        {
-          "x": 0.61,
-          "y": 0.57,
-          "libelle": "qajaq",
-          "vers": "20.500.14927/23250"
-        },
-        {
-          "x": 0.75,
-          "y": 0.5,
-          "libelle": "umiak",
-          "vers": "20.500.14927/23249"
-        }
-      ],
-      "20.500.14927/23249": [
-        {
-          "x": 0.23,
-          "y": 0.7,
-          "libelle": "chien",
-          "vers": "20.500.14927/23251"
-        },
-        {
-          "x": 0.63,
-          "y": 0.47,
-          "libelle": "tente d'été",
-          "vers": "20.500.14927/23244"
-        },
-        {
-          "x": 0.66,
-          "y": 0.83,
-          "libelle": "qajaq",
-          "vers": "20.500.14927/23250"
-        }
-      ],
-      "20.500.14927/23244": [
-        {
-          "x": 0.45,
-          "y": 0.47,
-          "libelle": "tupiq",
-          "vers": "20.500.14927/23249"
-        },
-        {
-          "x": 0.66,
-          "y": 0.42,
-          "libelle": "iceberg",
-          "vers": "20.500.14927/23248"
-        },
-        {
-          "x": 0.57,
-          "y": 0.52,
-          "libelle": "famille",
-          "vers": "20.500.14927/23240"
-        }
-      ],
-      "20.500.14927/23240": [
-        {
-          "x": 0.18,
-          "y": 0.5,
-          "libelle": "parka de fourrure",
-          "vers": "20.500.14927/23250"
-        },
-        {
-          "x": 0.76,
-          "y": 0.52,
-          "libelle": "enfant",
-          "vers": "20.500.14927/23244"
-        }
-      ]
+   ],
+   "source-a-venir-4": [
+    {
+     "libelle": "Source à venir",
+     "vers": "source-a-venir-5"
     }
-  },
-  "video": null,
-  "sous_titres": null,
-  "credit": "*Poupée* (*doll*) [objet]. Netsilingmiut, Kugaaruk (Pelly Bay), Nunavut, 20e siècle. Recueilli par Asen Balikci. Collection ethnographique, Université de Montréal, 5.25.",
-  "credit_court": "Netsilingmiut, Kugaaruk · Collection ethnographique UdeM",
-  "objets": [
-    "ethno-5.25",
-    "20.500.14927/23239",
-    "20.500.14927/23240",
-    "20.500.14927/23244",
-    "20.500.14927/23245",
-    "20.500.14927/23246",
-    "20.500.14927/23247",
-    "20.500.14927/23248",
-    "20.500.14927/23249",
-    "20.500.14927/23250",
-    "20.500.14927/23251"
-  ],
-  "consignes": "Explore les sources pour mieux comprendre cet objet."
+   ],
+   "source-a-venir-6": [
+    {
+     "libelle": "outils",
+     "vers": "source-a-venir-7"
+    },
+    {
+     "libelle": "Source à venir",
+     "vers": "source-a-venir-8"
+    }
+   ],
+   "source-a-venir-8": [
+    {
+     "libelle": "peaux et fourrures",
+     "vers": "source-a-venir-9"
+    },
+    {
+     "libelle": "aujourd'hui",
+     "vers": "source-a-venir-10"
+    }
+   ],
+   "source-a-venir-11": [
+    {
+     "libelle": "les objets racontent, souvenir de voyage",
+     "vers": "source-a-venir-14"
+    },
+    {
+     "libelle": "Source à venir",
+     "vers": "source-a-venir-12"
+    },
+    {
+     "libelle": "Source à venir",
+     "vers": "source-a-venir-13"
+    }
+   ],
+   "source-a-venir-14": [
+    {
+     "libelle": "Source à venir",
+     "vers": "source-a-venir-15"
+    }
+   ],
+   "source-a-venir-15": [
+    {
+     "libelle": "Les excuses du Canada pour l'abattage des chiens (Nunavik, 2024)",
+     "vers": "youtube-excuses-2024"
+    }
+   ]
+  }
+ },
+ "video": null,
+ "sous_titres": null,
+ "credit": "Modèle de traîneau (toy dog sled) [objet]. Netsilingmiut, Kugaaruk (Pelly Bay), Nunavut, 3e quart du 20e siècle. Recueilli par Asen Balikci. Collection ethnographique, Université de Montréal, 40.1.",
+ "credit_court": "Netsilingmiut, Kugaaruk · Collection ethnographique UdeM",
+ "objets": [
+  "ethno-40.1",
+  "source-a-venir-1",
+  "source-a-venir-2",
+  "source-a-venir-3",
+  "parry-1824-campement",
+  "source-a-venir-4",
+  "source-a-venir-5",
+  "source-a-venir-6",
+  "source-a-venir-7",
+  "source-a-venir-8",
+  "source-a-venir-9",
+  "source-a-venir-10",
+  "source-a-venir-11",
+  "source-a-venir-12",
+  "source-a-venir-13",
+  "source-a-venir-14",
+  "source-a-venir-15",
+  "youtube-excuses-2024"
+ ],
+ "consignes": "explore les sources pour mieux comprendre cet objet et ce qu'il représente. Tu verras, tu en apprendras beaucoup sur la relation tissées entre les Inuit et les chiens, et plus encore."
 }

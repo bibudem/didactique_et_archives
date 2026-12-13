@@ -11,7 +11,15 @@
      zone de l'objet de départ qui y mène ramène à elle.
    Données : « parcours » de donnees/scenario-N.json :
      { "depart": <id d'objet> | null, "cartes": { <id>: [ { "x": 0–1, "y": 0–1, "libelle": "…", "vers": <id> } ] } }
-   x et y : position de l'élément, en fraction de la largeur et de la hauteur de l'image. */
+   x et y : position de l'élément, en fraction de la largeur et de la hauteur de l'image.
+   Cartes sans image (13 décembre 2026, à la demande de l'équipe) : « type » d'un objet de donnees/objets.json :
+     "texte"     extrait d'ouvrage : « extraits » (liste de textes), un à la fois, des points pour passer au suivant;
+     "video"     YouTube ou Vimeo : « video » { "service": "youtube" | "vimeo", "id", "debut", "fin" } (secondes) :
+                 seulement l'extrait, lu au toucher du bouton de lecture du lecteur;
+     "sketchfab" modèle 3D en ligne : « sketchfab » (identifiant du modèle), manipulable dans la carte;
+     "a_venir"   source pas encore diffusable sur le site public (droits à confirmer) : « Source à venir », sans titre ni
+                 crédit; ses éléments mènent quand même aux sources suivantes (la maquette, elle, a la source complète).
+   Sans image où poser des détails, leurs éléments (sans x ni y) deviennent des vignettes rondes sous le contenu. */
 (function () {
   'use strict';
   const Mur = window.Mur = window.Mur || {};
@@ -163,9 +171,23 @@
   /* Vignette ronde d'un objet (9 décembre 2026) : à la place du numéro, le point d'un élément montre
      l'objet où il mène; la même vignette marque ce choix dans la constellation. Image locale telle quelle, sinon image
      réduite du service IIIF (240 px de haut). objets : ceux du scénario (l'entrée se charge avant la pile). */
+  // vignette d'une carte sans image (13 décembre 2026) : le pictogramme de son type, blanc sur gris foncé
+  const PICTOS = {
+    texte: '<path d="M10 11H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v5c0 2.5-1.5 4-4 5"/><path d="M19 11h-4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v5c0 2.5-1.5 4-4 5"/>',
+    video: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>',
+    sketchfab: '<path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>',
+    a_venir: '<circle cx="12" cy="12" r="8" stroke-dasharray="2.5 3"/>'
+  };
+  function picto(type) {
+    return PICTOS[type] ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" fill="#2b2b2b"/>'
+      + '<g transform="translate(12 12)" fill="none" stroke="#f1f1f1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + PICTOS[type] + '</g></svg>') : null;
+  }
+  function sansImage(o) { return !!o && !!PICTOS[o.type]; }
   function vignette(id, objets) {
     const o = (objets || P.objets).get(id);
     if (!o) return Promise.resolve(null);
+    if (o.vignette) return Promise.resolve(P.adresse(o.vignette));
+    if (sansImage(o)) return Promise.resolve(picto(o.type));
     if (o.image) return Promise.resolve(P.adresse(o.image));
     if (!o.manifeste) return Promise.resolve(null);
     if (!P.vignettes.has(id)) {
@@ -211,7 +233,7 @@
     agrandir.setAttribute('aria-label', 'Affichage plein écran');
     agrandir.title = 'Affichage plein écran';
     agrandir.addEventListener('click', () => P.rappels.agrandir(h.id));
-    actions.append(agrandir);
+    if (!sansImage(o)) actions.append(agrandir);   // texte, vidéo, 3D : le plein écran est celui du lecteur, s'il y en a un
     legende.appendChild(actions);
     /* Notice intégrée (proposition A, 10 décembre 2026, à la demande de l'équipe) : l'image et sa notice dans la même carte,
        l'image à gauche, la notice à droite (rendre y place #bloc-description); la légende ne garde que le plein écran,
@@ -251,7 +273,27 @@
       x.classList.remove('ouvert');
       x.querySelector('.detail-point').setAttribute('aria-expanded', 'false');
     });
+    if (sansImage(o)) {
+      const suites = element('div', 'carte-suites');
+      zones.forEach((z, j) => {
+        const b = element('button', 'carte-suite' + (vu(z.vers) ? ' vu' : '') + (suivante && suivante.id === z.vers ? ' choisie' : ''));
+        b.type = 'button';
+        const v = element('span', 'zone-point');
+        poserVignette(v, z.vers);
+        b.append(v, element('span', 'carte-suite-libelle', z.libelle));
+        b.setAttribute('aria-label', z.libelle + ' : ' + (z.vers ? libelle(z.vers) : 'sans lien') + (vu(z.vers) ? ' (déjà vu)' : ''));
+        b.addEventListener('click', e => {
+          e.stopPropagation();
+          if (P.i !== k) return;
+          if (P.edition) { if (P.rappels.editionElement) P.rappels.editionElement(h.id, j); return; }
+          choisir(z.vers, z.libelle);
+        });
+        suites.appendChild(b);
+      });
+      if (zones.length) (carte.querySelector('.carte-visuel') || carte).insertBefore(suites, legende);
+    }
     zones.forEach((z, j) => {
+      if (sansImage(o)) return;
       if (!P.edition) {
         const d = element('div', 'detail' + (z.x > 0.6 ? ' a-gauche' : ''));   // près du bord droit : la vignette s'ouvre à gauche
         d.style.left = (100 * z.x) + '%';
@@ -309,11 +351,13 @@
        ensuite, même quand on revient à cette carte. */
     cadre.tabIndex = 0;
     cadre.setAttribute('role', 'button');
-    const fin = P.main && !P.edition && k === P.i && !zones.length;   // bout du chemin (scénarios 1 et 3)
-    cadre.setAttribute('aria-label', (zones.length ? 'Afficher la notice et les éléments de l\'image : ' : 'Afficher la notice de l\'image : ') + libelle(h.id) + (fin ? ' (fin du chemin)' : ''));
+    const fin = P.main && !P.edition && k === P.i && !zones.length && !sansImage(o);   // bout du chemin (scénarios 1 et 3)
+    cadre.setAttribute('aria-label', sansImage(o) ? 'Afficher la notice : ' + libelle(h.id)
+      : (zones.length ? 'Afficher la notice et les éléments de l\'image : ' : 'Afficher la notice de l\'image : ') + libelle(h.id) + (fin ? ' (fin du chemin)' : ''));
     cadre.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === cadre) { e.preventDefault(); cadre.click(); } });
     cadre.addEventListener('click', e => {
       if (P.i !== k) return;
+      if (P.edition && sansImage(o)) return;   // carte sans image : ses éléments se modifient dans le panneau
       if (P.edition) {   // mode édition : un clic sur l'image ajoute un élément à cet endroit (position en fraction de l'image)
         const r = cadre.getBoundingClientRect();
         if (P.rappels.editionImage && e.clientX) P.rappels.editionImage(h.id, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
@@ -330,7 +374,7 @@
     if (P.vus.has(h.id)) cadre.classList.add('etiquettes');
     /* la main seulement s'il y a des éléments à montrer : au bout d'un chemin (éléments qui mènent tous à des images déjà
        dans le fil, ou aucun élément), plus de main (13 novembre 2026; auparavant, elle restait et le toucher ne montrait rien) */
-    if (P.main && !P.edition && k === P.i && zones.length) {
+    if (P.main && !P.edition && k === P.i && zones.length && !sansImage(o)) {
       const main = element('span', 'main-toucher');
       main.innerHTML = MAIN;
       cadre.appendChild(main);
@@ -338,6 +382,7 @@
     // au bout du chemin, à la place de la main : « Fin », au même endroit (13 novembre 2026, à la demande de l'équipe)
     if (fin) cadre.appendChild(element('span', 'fin-chemin', 'Fin'));
     // plus de source en filigrane sur la carte (10 décembre 2026, capture annotée) : crédit court dans la légende, crédit complet dans la notice
+    if (sansImage(o)) { contenu(o, cadre, carte); attente.remove(); return carte; }
     const jeton = P.jeton;
     sourceImage(o).then(src => {
       if (jeton !== P.jeton) return;
@@ -347,6 +392,87 @@
       img.src = src;
     }).catch(() => { attente.textContent = 'Image non ouverte'; });
     return carte;
+  }
+
+  /* Contenu d'une carte sans image (13 décembre 2026) : proportions fixes (texte 4:3, vidéo et 3D 16:9) pour disposer() */
+  const PROPORTIONS = { texte: [4, 3], video: [16, 9], sketchfab: [16, 9], a_venir: [16, 9] };
+  function contenu(o, cadre, carte) {
+    const [l, h] = PROPORTIONS[o.type];
+    carte.dataset.l = l * 100;
+    carte.dataset.h = h * 100;
+    cadre.classList.add('carte-' + o.type);
+    if (o.type === 'texte') { cadre.appendChild(blocTexte(o)); return; }
+    if (o.type === 'a_venir') { cadre.appendChild(element('p', 'carte-attente', 'Source à venir')); return; }
+    const adresse = lecteur(o);
+    if (!adresse) { cadre.appendChild(element('p', 'carte-attente', o.type === 'video' ? 'Vidéo à venir' : 'Modèle 3D à venir')); return; }
+    const f = document.createElement('iframe');
+    f.title = (o.type === 'video' ? 'Vidéo : ' : 'Modèle 3D : ') + (o.titre_court || o.titre || '');
+    f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');   // YouTube refuse la lecture sans référent
+    f.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; xr-spatial-tracking');
+    f.setAttribute('allowfullscreen', '');
+    f.src = adresse;
+    cadre.appendChild(f);
+    const v = o.video || {};
+    if (v.service === 'vimeo' && v.fin != null) bornerVimeo(f, Number(v.debut) || 0, Number(v.fin));
+  }
+  // adresse du lecteur : YouTube (début et fin de l'extrait), Vimeo (début; la fin, par bornerVimeo), Sketchfab
+  function lecteur(o) {
+    if (o.type === 'sketchfab' && o.sketchfab) return 'https://sketchfab.com/models/' + encodeURIComponent(o.sketchfab) + '/embed?autostart=0&ui_theme=dark&dnt=1';
+    const v = o.video || {};
+    if (!v.id) return null;
+    const debut = Math.max(0, Math.floor(Number(v.debut) || 0)), fin = v.fin != null ? Math.ceil(Number(v.fin)) : null;
+    if (v.service === 'youtube') {
+      const p = new URLSearchParams({ rel: 0, playsinline: 1, iv_load_policy: 3, start: debut });
+      if (fin) p.set('end', fin);
+      return 'https://www.youtube.com/embed/' + encodeURIComponent(v.id) + '?' + p;
+    }
+    if (v.service === 'vimeo') return 'https://player.vimeo.com/video/' + encodeURIComponent(v.id) + '?title=0&byline=0&portrait=0&dnt=1#t=' + debut + 's';
+    return null;
+  }
+  /* fin d'un extrait Vimeo : le lecteur n'a pas de paramètre de fin; on écoute son temps (API postMessage du lecteur, sans
+     bibliothèque) et, à la fin de l'extrait, il s'arrête et revient au début de l'extrait */
+  function bornerVimeo(f, debut, fin) {
+    const ecoute = e => {
+      if (!f.isConnected) { window.removeEventListener('message', ecoute); return; }
+      if (e.source !== f.contentWindow || e.origin !== 'https://player.vimeo.com') return;
+      let d;
+      try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; }
+      if (!d) return;
+      const envoyer = (method, value) => f.contentWindow.postMessage(JSON.stringify(value == null ? { method } : { method, value }), e.origin);
+      if (d.event === 'ready') envoyer('addEventListener', 'timeupdate');
+      else if (d.event === 'timeupdate' && d.data && d.data.seconds >= fin) { envoyer('pause'); envoyer('setCurrentTime', debut); }
+    };
+    window.addEventListener('message', ecoute);
+  }
+  /* Extrait d'ouvrage : un extrait à la fois, en gros caractères, sa référence en dessous (la parenthèse finale, après le
+     guillemet fermant); des points pour passer d'un extrait à l'autre; le texte défile s'il ne tient pas */
+  function blocTexte(o) {
+    const extraits = (o.extraits || []).filter(Boolean);
+    const bloc = element('div', 'texte-bloc');
+    const q = element('blockquote', 'texte-extrait');
+    q.tabIndex = 0;   // défilement au clavier
+    bloc.appendChild(q);
+    let points = null;
+    const montrer = j => {
+      const t = extraits[j] || '', m = t.match(/^([\s\S]*»)\s*(\([^()]*\))\s*$/);
+      q.textContent = m ? m[1] : t;
+      if (m) q.appendChild(element('cite', null, m[2]));
+      q.scrollTop = 0;
+      if (points) [...points.children].forEach((b, i) => b.setAttribute('aria-current', i === j ? 'true' : 'false'));
+    };
+    if (extraits.length > 1) {
+      points = element('div', 'texte-points');
+      extraits.forEach((x, j) => {
+        const b = element('button', 'texte-point');
+        b.type = 'button';
+        b.setAttribute('aria-label', 'Extrait ' + (j + 1) + ' sur ' + extraits.length);
+        b.addEventListener('click', e => { e.stopPropagation(); montrer(j); });
+        points.appendChild(b);
+      });
+      bloc.appendChild(points);
+    }
+    montrer(0);
+    return bloc;
   }
 
   const ETALEES = 5, ECHELLE_DESSOUS = 0.75, ANGLE = 12, PLACES = [-1, 1, -0.6, 0.6, -0.8];   // cartes précédentes visibles; leur taille et leur angle maximal (degrés); places de base
@@ -463,17 +589,21 @@
       const N = c.classList.contains('avec-notice') ? (parseFloat(cs.getPropertyValue('--notice-largeur')) || 440) : 0;
       const legende = c.querySelector('.carte-legende');
       const lh = legende && !N ? legende.offsetHeight : 0;
+      // vignettes sous le contenu : mesurées sur la largeur offerte (elles passent à la ligne selon la largeur)
+      const suites = c.querySelector('.carte-suites'), visuelS = suites && c.querySelector('.carte-visuel');
+      if (visuelS) visuelS.style.width = Math.max(0, W - 2 * decalage - N) + 'px';
+      const sh = suites ? suites.offsetHeight : 0;
       const l = Number(c.dataset.l) || 3, h = Number(c.dataset.h) || 2;
       // option A : plus de flèches; rien à réserver de part et d'autre de la carte
       const cote = P.el.precedente.hidden || P.el.precedente.closest('#rangee') ? decalage : fleche + decalage;
-      const maxL = W - 2 * cote - N, maxH = H - lh - 2 * decalage;
+      const maxL = W - 2 * cote - N, maxH = H - lh - sh - 2 * decalage;
       const s = Math.min(maxL / l, maxH / h) * reduction;
       const cadre = c.querySelector('.carte-image');
       cadre.style.width = c.style.width = Math.max(0, l * s) + 'px';   // la carte a la largeur de son image : un long titre se raccourcit (…)
       cadre.style.height = Math.max(0, h * s) + 'px';
       if (N) {   // la carte : l'image en passe-partout (marge M) et la notice; toute la hauteur offerte, pour la notice
         const M = parseFloat(cs.getPropertyValue('--passe-partout')) || 0;
-        const hc = maxH * reduction, s2 = Math.max(0, Math.min((maxL * reduction - 2 * M) / l, (hc - 2 * M) / h));
+        const hc = (maxH + sh) * reduction, s2 = Math.max(0, Math.min((maxL * reduction - 2 * M) / l, (hc - 2 * M - sh) / h));
         cadre.style.width = (l * s2) + 'px';
         cadre.style.height = (h * s2) + 'px';
         const visuel = c.querySelector('.carte-visuel');
@@ -794,7 +924,7 @@
   }
 
   Mur.pile = {
-    init, charger, vider, choisir, aller, temps, decouvrir, ouverte, fermer, vu, libelle, edition, rafraichir, vignette, poserVignette, MAIN,
+    init, charger, vider, choisir, aller, temps, decouvrir, ouverte, fermer, vu, libelle, edition, rafraichir, vignette, poserVignette, sansImage, MAIN,
     get fil() { return P.hist.map(h => h.id); },
     get indice() { return P.i; },
     get choix() { return P.hist.filter(h => h.libelle).length; },   // cartes posées par un choix (la carte de départ n'en est pas une)
