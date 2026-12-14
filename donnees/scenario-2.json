@@ -16,15 +16,21 @@
   },
   {
    "libelle": "matériaux",
-   "objet": "source-a-venir-6",
+   "objet": "source-a-venir-5",
    "x": 0.42,
    "y": 0.62
   },
   {
    "libelle": "que représente-t-il ?",
-   "objet": "source-a-venir-11",
+   "objet": "ethno-6.36.1",
    "x": 0.58,
    "y": 0.24
+  },
+  {
+   "libelle": "le voyage de l'objet",
+   "objet": "source-a-venir-9",
+   "x": 0.22,
+   "y": 0.4
   }
  ],
  "parcours": {
@@ -37,69 +43,87 @@
     },
     {
      "libelle": "apprentissage",
-     "vers": "source-a-venir-4"
+     "vers": "source-a-venir-3"
     }
    ],
    "source-a-venir-2": [
     {
-     "libelle": "Source à venir",
-     "vers": "source-a-venir-3"
+     "libelle": "Un chien d'attelage à Resolute (1952)",
+     "vers": "20.500.14927/6375"
     },
     {
      "libelle": "Campement, personnes et chiens (Parry, 1824)",
      "vers": "parry-1824-campement"
     }
    ],
-   "source-a-venir-4": [
+   "source-a-venir-3": [
     {
      "libelle": "Source à venir",
-     "vers": "source-a-venir-5"
+     "vers": "source-a-venir-4"
     }
    ],
-   "source-a-venir-6": [
+   "source-a-venir-5": [
     {
      "libelle": "outils",
-     "vers": "source-a-venir-7"
+     "vers": "ethno-1997.X.54"
     },
     {
-     "libelle": "Source à venir",
-     "vers": "source-a-venir-8"
+     "libelle": "Parka de femme (puuq)",
+     "vers": "ethno-24.8"
     }
    ],
-   "source-a-venir-8": [
+   "ethno-24.8": [
     {
+     "x": 0.5,
+     "y": 0.3,
      "libelle": "peaux et fourrures",
-     "vers": "source-a-venir-9"
+     "vers": "source-a-venir-6"
     },
     {
+     "x": 0.5,
+     "y": 0.82,
      "libelle": "aujourd'hui",
+     "vers": "source-a-venir-7"
+    }
+   ],
+   "ethno-6.36.1": [
+    {
+     "x": 0.45,
+     "y": 0.42,
+     "libelle": "les objets racontent, souvenir de voyage",
+     "vers": "source-a-venir-11"
+    },
+    {
+     "x": 0.8,
+     "y": 0.38,
+     "libelle": "les objets racontent, souvenir de chasse",
+     "vers": "source-a-venir-8"
+    },
+    {
+     "x": 0.2,
+     "y": 0.55,
+     "libelle": "Source à venir",
      "vers": "source-a-venir-10"
     }
    ],
    "source-a-venir-11": [
     {
-     "libelle": "les objets racontent, souvenir de voyage",
-     "vers": "source-a-venir-14"
-    },
-    {
-     "libelle": "Source à venir",
-     "vers": "source-a-venir-12"
-    },
-    {
-     "libelle": "Source à venir",
-     "vers": "source-a-venir-13"
+     "libelle": "Motoneige sur un long traîneau",
+     "vers": "20.500.14927/5544"
     }
    ],
-   "source-a-venir-14": [
+   "20.500.14927/5544": [
     {
-     "libelle": "Source à venir",
-     "vers": "source-a-venir-15"
-    }
-   ],
-   "source-a-venir-15": [
-    {
+     "x": 0.55,
+     "y": 0.42,
      "libelle": "Les excuses du Canada pour l'abattage des chiens (Nunavik, 2024)",
      "vers": "youtube-excuses-2024"
+    }
+   ],
+   "source-a-venir-9": [
+    {
+     "libelle": "Repatriation: Why cultural items are returning to their original home",
+     "vers": "youtube-rapatriement"
     }
    ]
   }
@@ -112,20 +136,22 @@
   "ethno-40.1",
   "source-a-venir-1",
   "source-a-venir-2",
-  "source-a-venir-3",
+  "20.500.14927/6375",
   "parry-1824-campement",
+  "source-a-venir-3",
   "source-a-venir-4",
   "source-a-venir-5",
+  "ethno-1997.X.54",
+  "ethno-24.8",
   "source-a-venir-6",
   "source-a-venir-7",
+  "ethno-6.36.1",
   "source-a-venir-8",
   "source-a-venir-9",
+  "youtube-rapatriement",
   "source-a-venir-10",
   "source-a-venir-11",
-  "source-a-venir-12",
-  "source-a-venir-13",
-  "source-a-venir-14",
-  "source-a-venir-15",
+  "20.500.14927/5544",
   "youtube-excuses-2024"
  ],
  "consignes": "explore les sources pour mieux comprendre cet objet et ce qu'il représente. Tu verras, tu en apprendras beaucoup sur la relation tissées entre les Inuit et les chiens, et plus encore."

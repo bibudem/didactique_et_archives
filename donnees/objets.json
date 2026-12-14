@@ -1,43 +1,5 @@
 [
  {
-  "id": "ethno-5.25",
-  "depot": "site",
-  "image": "medias/poupee-5.25-face.jpg",
-  "vues_360": [
-   "medias/poupee-5.25-face.jpg",
-   "medias/poupee-5.25-dos.jpg"
-  ],
-  "titre": "Poupée (doll)",
-  "titre_court": "Poupée (5.25)",
-  "collectivite": "Netsilingmiut (Inuit de Netsilik)",
-  "date": "20e siècle",
-  "description": "Poupée en peau de phoque à tête en bois. Kugaaruk (Pelly Bay), Nunavut.",
-  "dimensions": "H. 38 cm × l. 17 cm",
-  "source": "Collection ethnographique, Université de Montréal, 5.25",
-  "texte_pedagogique": "Cette poupée est faite de peau de phoque, avec une tête en bois. Comme le traîneau jouet, c'est un jouet d'enfant recueilli à Kugaaruk. Observe ses vêtements : de quoi sont-ils faits? À quoi servent-ils dans le froid?",
-  "contextualisation": "Objet netsilingmiut (Inuit de Netsilik), de Kugaaruk (Pelly Bay), au Nunavut. Il fait partie des objets commandés ou collectés entre 1962 et 1965 par Asen Balikci pendant le tournage des films The Netsilik Eskimos, qui reconstituent le mode de vie des Inuit avant leur sédentarisation. À titre indicatif : le traîneau jouet 40.1 prendra cette place.",
-  "themes": [
-   "Vêtements et traitement des peaux"
-  ],
-  "mots_cles": [
-   "poupée",
-   "jouet",
-   "enfance",
-   "enfant",
-   "vêtement traditionnel",
-   "parka",
-   "Inuit",
-   "Netsilingmiut",
-   "Kugaaruk",
-   "Pelly Bay",
-   "Nunavut",
-   "culture inuit"
-  ],
-  "credit": "*Poupée* (*doll*) [objet]. Netsilingmiut, Kugaaruk (Pelly Bay), Nunavut, 20e siècle. Recueilli par Asen Balikci. Collection ethnographique, Université de Montréal, 5.25.",
-  "credit_court": "Netsilingmiut, Kugaaruk · Collection ethnographique UdeM",
-  "texte_indicatif": true
- },
- {
   "id": "20.500.14927/23239",
   "manifeste": "https://collections-speciales.bib.umontreal.ca/server/iiif/0df4df2e-4692-4fbb-97ba-29bc8c670f4e/manifest",
   "depot": "edsr",
@@ -445,11 +407,18 @@
   "titre_court": "Source à venir"
  },
  {
-  "id": "source-a-venir-3",
-  "depot": "site",
-  "type": "a_venir",
-  "titre": "Source à venir",
-  "titre_court": "Source à venir"
+  "id": "20.500.14927/6375",
+  "depot": "edsr",
+  "titre": "Un chien d'attelage à Resolute (1952)",
+  "titre_court": "Un chien d'attelage à Resolute (1952)",
+  "date": "18 avril 1952",
+  "droits": "Collections spéciales, Bibliothèques de l'Université de Montréal ; utilisation permise à des fins de recherche, d'étude et d'enseignement",
+  "lien": "hdl.handle.net/20.500.14927/6375 (no image CL00011A)",
+  "texte_pedagogique": "Les qimmiq inuit descendent des chiens utilisés par les Thulé, ancêtres des Inuit, il y a environ 1 000 ans. Le mâle peut atteindre 70 cm de hauteur et pèse entre 30 et 40 kg : le pelage varie entre le roux, le blanc, le gris, le noir et le brun, et peut mélanger ces couleurs (The Canadian Encyclopedia). Aujourd'hui, le qimmiq est l'emblème du Nunavut.",
+  "contextualisation": "Photographie de Camille Laverdière, prise le 18 avril 1952 à Resolute, sur l'île de Cornwallis (Nunavut), près d'un poste météo. Laverdière écrit qu'il était « libre le jour ». Le mot « esquimau » est un nom imposé de l'extérieur : ce ne sont pas les Inuit qui l'ont choisi, mais d'autres peuples, puis les explorateurs et les gouvernements. En 1977, lors de la première Conférence circumpolaire inuit, des représentants de l'Alaska, du Canada et du Groenland l'ont rejeté. Ils ont affirmé leur propre nom : Inuit, « les êtres humains ». Choisir son nom est important. C'est une façon de dire qui l'on est, dans sa propre langue, plutôt que de se laisser définir par les autres. C'est aussi une manière de reprendre le contrôle sur la façon dont on est représenté. Le mot « esquimau » apparaît encore dans des documents anciens, comme le titre de cette photo de 1952.",
+  "credit": "Laverdière, Camille. (1952). Chien esquimau à Resolute, poste météo [photographie]. Collection Images d'aménagement, Direction des bibliothèques, Université de Montréal, CL00011A.",
+  "credit_court": "Camille Laverdière, 1952 · Bibliothèques UdeM",
+  "manifeste": "https://collections-speciales.bib.umontreal.ca/server/iiif/7f35dff6-5bd0-4c9f-b722-c38314a54209/manifest"
  },
  {
   "id": "parry-1824-campement",
@@ -479,11 +448,21 @@
    "construction",
    "architecture",
    "établissement",
-   "vie domestique : chien : chien inuit",
+   "vie domestique",
+   "chien",
+   "chien inuit",
    "qimmiq",
-   "animal domestique : Arctique"
+   "animal domestique",
+   "Arctique"
   ],
   "image": "medias/parry-1824-campement.jpg"
+ },
+ {
+  "id": "source-a-venir-3",
+  "depot": "site",
+  "type": "a_venir",
+  "titre": "Source à venir",
+  "titre_court": "Source à venir"
  },
  {
   "id": "source-a-venir-4",
@@ -500,6 +479,71 @@
   "titre_court": "Source à venir"
  },
  {
+  "id": "ethno-1997.X.54",
+  "depot": "site",
+  "titre": "Lance à caribou ?",
+  "titre_court": "Lance à caribou ?",
+  "date": "20e siècle",
+  "dimensions": "manche en bois, extrémité en bois de caribou, lame en fer ; L. 209,2 cm",
+  "droits": "Collection ethnographique de l'UdeM (droits : à vérifier)",
+  "lien": "1997.X.54 (collectionethno.umontreal.ca/Detail/objects/5549)",
+  "texte_pedagogique": "Cette longue lance, plus grande qu'un adulte, servait probablement à chasser le tuktu, le caribou. Son bout est taillé dans le bois d'un caribou, et une lame en fer y est fixée. Le fer de la lame venait d'ailleurs : les Inuit ont récupéré du fer laissé par des explorateurs et l'ont transformé en lames pour leurs lances (Rasmussen 1931 : 28-29).",
+  "contextualisation": "Identification incertaine : la fonction, la culture (Netsilingmiut ?) et le collecteur (Asen Balikci ?) sont suivis d'un « ? » dans la notice. Le numéro en X signale une provenance peu documentée. Si l'attribution se confirme, l'objet appartient au même ensemble que le jouet. La lame en fer témoigne probablement d'échanges avec l'extérieur. Autres noms : caribou spear, kapun.",
+  "credit": "Lance à caribou ? [objet]. Netsilingmiut ? (attribution incertaine), Canada, 20e siècle. Recueilli par Asen Balikci ? Collection ethnographique, Université de Montréal, 1997.X.54.",
+  "credit_court": "Netsilingmiut ? · Collection ethnographique UdeM",
+  "mots_cles": [
+   "lance",
+   "kapun",
+   "arme de chasse",
+   "équipement de chasse",
+   "chasse",
+   "chasse au caribou",
+   "caribou",
+   "tuktu",
+   "bois",
+   "bois de caribou",
+   "fer",
+   "métal",
+   "échanges",
+   "Inuit",
+   "Inuk",
+   "Netsilingmiut (attribution incertaine)",
+   "culture inuit",
+   "culture matérielle",
+   "Arctique",
+   "Canada",
+   "objet ethnographique",
+   "XXe siècle"
+  ],
+  "image": "medias/scenario-2-lance-1997.X.54.jpg"
+ },
+ {
+  "id": "ethno-24.8",
+  "depot": "site",
+  "titre": "Parka de femme (puuq)",
+  "titre_court": "Parka de femme (puuq)",
+  "date": "3e quart du 20e siècle (acheté en juin 1965)",
+  "dimensions": "fourrure, peau de caribou ; L. 84 cm",
+  "droits": "Collection ethnographique de l'UdeM (droits : à vérifier)",
+  "lien": "24.8",
+  "texte_pedagogique": "« Dans la journée, les femmes racontaient des histoires se rapportant à leurs travaux de couture ; souvent, elles s'adressaient à toutes les personnes qui se trouvaient dans le campement à ce moment-là. Celles qui avaient des filles répétaient qu'elles voulaient qu'elles apprennent à nettoyer et préparer les peaux de phoque, les peaux de caribou ou tout autre matériau à leur disposition. Elles leur apprenaient à exprimer leur créativité et à fabriquer des vêtements pour l'hiver ou l'été suivant. L'hiver, les femmes cousaient surtout des vêtements et des objets en peau de caribou. Pour que les peaux de caribou soient faciles à coudre, il fallait les apprêter ; c'était très difficile. Les étapes étaient nombreuses. Au début, quand la peau avait séché, il fallait s'en servir comme couverture en plaçant le côté peau contre le corps, pas le côté fourrure. Cette couverture était désagréablement froide, mais il fallait l'utiliser de cette façon pour pouvoir ensuite l'étirer. Après, il fallait la traîner sur le sol de l'iglu pour la refroidir, puis la secouer et s'en servir encore comme couverture, jusqu'à ce qu'elle soit bien souple et douce. Ces étapes devaient être répétées à de nombreuses reprises, jusqu'à ce que la couturière juge la peau satisfaisante pour la couture. Même mariés, nous devions faire sécher les peaux et les égaliser le plus possible, puis nous en servir comme couvertures, le côté peau contre nous. Tout ce processus s'appelait sirliqsiijuq : assouplir la peau pour pouvoir étirer tous ses tissus sans les déchirer Souvent, c'étaient les hommes qui tendaient les peaux. Elles devenaient très souples. Ensuite, les hommes et les femmes les grattaient. Une fois qu'elles étaient assouplies, mais avant de les gratter, il fallait les humidifier légèrement, puis les faire sécher et les étirer encore. Ensuite, quand elles étaient sèches, on les grattait afin qu'elles soient assez souples et douces pour être cousues. Dès la première étape, l'homme et la femme du couple participaient à la préparation des peaux, même s'il n'y en avait qu'une. Quand on avait beaucoup de bonnes fourrures de caribou pour les vêtements, on préférait ne pas utiliser celle des mâles. Les autres deviennent beaucoup plus souples et restent souples tout le temps, jusqu'à ce que le vêtement ne serve plus. » (Jose Angutinngurniq dans Karetak, Tester, Tagalik et Rahm, Inuit Qaujimajatuqangit, p. 99-100). Ce parka a été cousu par sa propriétaire, Pihualuk. Observe-le : que fallait-il savoir faire pour le fabriquer ?",
+  "contextualisation": "Parka d'hiver cousu par Pihualuk (née en 1918), de Qingaut (Bathurst Inlet), au Nunavut, et acheté à son époux Agliruittuq (né en 1920) par l'anthropologue Rémi Savard en juin 1965. Les 80 habitants de Hiuqqitaq vivaient dans l'iglou une bonne partie de l'année, sous la tente l'été, et se déplaçaient en traîneau à chiens. Le style « Mother Hubbard » vient d'Alaska : il a été apporté par Qimniq, femme inupiat de Wainwright ; la famille s'installe dans la région de Coronation Gulf en 1916 et leur fille Etna l'enseigne aux femmes inuinnait. Le style s'établit à la fin des années 1930 et au début des années 1940.",
+  "credit": "Pihualuk, Parka de femme (puuq) [objet]. Qingaut (Bathurst Inlet), Nunavut, 3e quart du 20e siècle. Recueilli par Rémi Savard, juin 1965. Collection ethnographique, Université de Montréal, 24.8.",
+  "credit_court": "Pihualuk · Collection ethnographique UdeM",
+  "mots_cles": [
+   "parka",
+   "puuq",
+   "vêtement",
+   "vêtement traditionnel",
+   "vêtement d'hiver",
+   "habillement",
+   "fourrure",
+   "peau de caribou",
+   "caribou"
+  ],
+  "image": "medias/scenario-2-parka-24.8.jpg"
+ },
+ {
   "id": "source-a-venir-6",
   "depot": "site",
   "type": "a_venir",
@@ -512,6 +556,43 @@
   "type": "a_venir",
   "titre": "Source à venir",
   "titre_court": "Source à venir"
+ },
+ {
+  "id": "ethno-6.36.1",
+  "depot": "site",
+  "titre": "Modèle de cométique (komatik)",
+  "titre_court": "Modèle de cométique (komatik)",
+  "date": "28 juin 1963",
+  "dimensions": "bois, tendon de caribou ; H. 8 cm × L. 34 cm × l. 13 cm",
+  "droits": "Collection ethnographique de l'UdeM (droits : à vérifier)",
+  "lien": "6.36.1",
+  "texte_pedagogique": "Ce petit modèle représente un cométique, un traîneau de type inuit appelé komatik. Il a deux longs patins en bois, et dix lattes posées dessus, attachées avec du tendon de caribou. En vrai, ce traîneau mesurait environ deux mètres et ses lattes étaient recouvertes de toile.",
+  "contextualisation": "Modèle réduit fait par William Katshinak le 28 juin 1963 à Sheshatshiu (North West River), Terre-Neuve-et-Labrador, et recueilli la même année par les ethnologues José Mailhot et Andrée Michaud. Objet innu et non inuit : il montre qu'un type de traîneau inuit a été adopté par un peuple voisin, pour voyager en forêt plutôt que sur la banquise. Il permet d'aborder les échanges entre peuples et la diversité des sociétés autochtones (CD3). Fabriqué en été, à la demande probable des collecteurs, c'est un modèle qui représente l'objet, pas un objet utilisé.",
+  "credit": "Katshinak, William. (1963). Modèle de cométique (model komatik) [objet]. Innu, Sheshatshiu (North West River), Terre-Neuve-et-Labrador. Recueilli par José Mailhot et Andrée Michaud. Collection ethnographique, Université de Montréal, 6.36.1.",
+  "credit_court": "William Katshinak, 1963 · Collection ethnographique UdeM",
+  "mots_cles": [
+   "cométique",
+   "traîneau",
+   "traîneau à chiens",
+   "qamutiik (traîneau tiré par les chiens)",
+   "transport",
+   "moyen de transport",
+   "transport traditionnel",
+   "terrestre",
+   "déplacement",
+   "mobilité",
+   "voyage",
+   "voyage en traîneau",
+   "hiver",
+   "neige",
+   "Innu",
+   "Sheshatshiu",
+   "Labrador",
+   "Canada",
+   "culture matérielle",
+   "objet ethnographique"
+  ],
+  "image": "medias/scenario-2-cometique-6.36.1.jpg"
  },
  {
   "id": "source-a-venir-8",
@@ -528,6 +609,23 @@
   "titre_court": "Source à venir"
  },
  {
+  "id": "youtube-rapatriement",
+  "depot": "site",
+  "type": "video",
+  "titre": "Repatriation: Why cultural items are returning to their original home",
+  "titre_court": "Repatriation: Why cultural items are returning to their original home",
+  "date": "2025",
+  "lien": "youtube.com/watch?v=ZXOjhtvpang",
+  "droits": "YouTube",
+  "credit": "CBC Kids News. (2025, 11 décembre). Repatriation: Why cultural items are returning to their original home [vidéo]. YouTube.",
+  "credit_court": "CBC Kids News, 2025 · YouTube",
+  "video": {
+   "service": "youtube",
+   "id": "ZXOjhtvpang",
+   "debut": 23
+  }
+ },
+ {
   "id": "source-a-venir-10",
   "depot": "site",
   "type": "a_venir",
@@ -542,32 +640,40 @@
   "titre_court": "Source à venir"
  },
  {
-  "id": "source-a-venir-12",
-  "depot": "site",
-  "type": "a_venir",
-  "titre": "Source à venir",
-  "titre_court": "Source à venir"
- },
- {
-  "id": "source-a-venir-13",
-  "depot": "site",
-  "type": "a_venir",
-  "titre": "Source à venir",
-  "titre_court": "Source à venir"
- },
- {
-  "id": "source-a-venir-14",
-  "depot": "site",
-  "type": "a_venir",
-  "titre": "Source à venir",
-  "titre_court": "Source à venir"
- },
- {
-  "id": "source-a-venir-15",
-  "depot": "site",
-  "type": "a_venir",
-  "titre": "Source à venir",
-  "titre_court": "Source à venir"
+  "id": "20.500.14927/5544",
+  "depot": "edsr",
+  "titre": "Motoneige sur un long traîneau",
+  "titre_court": "Motoneige sur un long traîneau",
+  "date": "16 septembre 1974",
+  "droits": "Collections spéciales, Bibliothèques de l'Université de Montréal ; utilisation permise à des fins de recherche, d'étude et d'enseignement",
+  "lien": "hdl.handle.net/20.500.14927/5544 (no image CL02144B)",
+  "texte_pedagogique": "Dans le témoignage, l'enfant voyageait en traîneau tiré par des chiens. Adulte, il revient en motoneige. Sur cette photo de 1974, une motoneige est rangée pour l'été sur un long traîneau fait de deux longs patins ferrés et de planches.",
+  "contextualisation": "Photographie de Camille Laverdière, prise le 16 septembre 1974 à l'embouchure du Pontax, à l'est de la baie de Rupert, en Sud-Jamésie côtière (W 78° 50' / N 51° 43'), lors d'un survol du Nouveau-Québec. À vérifier et à dire aux élèves : la baie de Rupert est en territoire cri (Eeyou Istchee), pas en territoire inuit ; la photo montre donc le même changement chez un peuple voisin.",
+  "credit": "Laverdière, Camille. (1974). Motoneige enveloppée sur un long traîneau, ainsi remisée pour l'été, embouchure du Pontax, est de la baie de Rupert, Sud-Jamésie côtière [photographie]. Collection Paysages du Nouveau-Québec de 1974 à 1984, Direction des bibliothèques, Université de Montréal, CL02144B.",
+  "credit_court": "Camille Laverdière, 1974 · Bibliothèques UdeM",
+  "mots_cles": [
+   "motoneige",
+   "traîneau",
+   "transport",
+   "moyen de transport",
+   "terrestre",
+   "déplacement",
+   "mobilité",
+   "changement",
+   "hiver",
+   "Cris",
+   "Eeyou Istchee",
+   "Pontax",
+   "baie de Rupert",
+   "Sud-Jamésie",
+   "Nord-du-Québec",
+   "Québec",
+   "Canada",
+   "photographie",
+   "1974",
+   "XXe siècle"
+  ],
+  "manifeste": "https://collections-speciales.bib.umontreal.ca/server/iiif/d7c738c6-2f3e-443e-8a9a-cd25f0569cdb/manifest"
  },
  {
   "id": "youtube-excuses-2024",

@@ -423,13 +423,20 @@
   }
 
   /* Textes de l'équipe (gabarit des sources : « Texte pédagogique », « Contextualisation de la source », « Crédit complet ») :
-     affichés dans la notice (13 décembre 2026), sauf ceux rédigés pour essayer la maquette (texte_indicatif: true, retirés
+     affichés dans la notice (13 décembre 2026), sauf ceux rédigés pour tester la maquette (texte_indicatif: true, retirés
      le 10 décembre 2026) */
   function champsLocaux(o) {
     const equipe = !o.texte_indicatif;
     return { titre: o.titre, createur: liste(o.createur), collectivite: liste(o.collectivite), date: liste(o.date), description: liste(o.description), dimensions: liste(o.dimensions),
              source: liste(o.source || (equipe ? o.credit : null)), droits: liste(o.droits), lien: liste(o.lien), licence: liste(o.licence),
              note_pedagogique: liste(o.note_pedagogique || (equipe ? o.texte_pedagogique : null)), note_contextualisation: liste(equipe ? o.contextualisation : null) };
+  }
+  // Objet de l'EDSR : la notice vient du manifeste; les notes de l'équipe s'y ajoutent quand le manifeste n'en a pas (13 décembre 2026)
+  function notesEquipe(o, ch) {
+    const loc = champsLocaux(o);
+    if (!valeur(ch.note_pedagogique)) ch.note_pedagogique = loc.note_pedagogique;
+    if (!valeur(ch.note_contextualisation)) ch.note_contextualisation = loc.note_contextualisation;
+    return ch;
   }
 
   function allerAccueil() {
@@ -509,7 +516,7 @@
     if (!o.manifeste) return;
     try {
       const m = await Mur.iiif.lire(o.manifeste);
-      const ch = Mur.iiif.champs(m);
+      const ch = notesEquipe(o, Mur.iiif.champs(m));
       if (!ch.titre || ch.titre.includes('\uFFFD')) ch.titre = o.titre;   // « � » : accents perdus dans l'EDSR
       const svc = Mur.iiif.service(m);
       if (svc) ouvrirPlein({ id, service: svc, champs: ch });
@@ -634,7 +641,7 @@
     try {
       const m = await Mur.iiif.lire(o.manifeste);
       if (jeton !== E.jeton) return;
-      const ch = Mur.iiif.champs(m);
+      const ch = notesEquipe(o, Mur.iiif.champs(m));
       if (!ch.titre || ch.titre.includes('\uFFFD')) ch.titre = o.titre;   // « � » : accents perdus dans l'EDSR
       const svc = Mur.iiif.service(m);
       E.courant = { id, service: svc, champs: ch };
@@ -716,6 +723,7 @@
         champs.push([nom, vals.length ? vals.join(' · ') : null]);
       }
       if (!champs.some(c => c[0] === 'Note pédagogique')) champs.push(['Note pédagogique', valeur(ch.note_pedagogique)]);
+      if (!champs.some(c => c[0] === 'Note de contextualisation') && valeur(ch.note_contextualisation)) champs.push(['Note de contextualisation', valeur(ch.note_contextualisation)]);
     } else {
       champs.push(['Créateur', valeur(ch.createur)], ['Collectivité', valeur(ch.collectivite)], ['Date', valeur(ch.date)],
         ['Autre titre', valeur(ch.autre_titre)], ['Description', valeur(ch.description)], ['Dimensions', valeur(ch.dimensions)],
@@ -1171,7 +1179,7 @@
     if (!o.manifeste) return o.notice === false ? { ch: { titre: o.titre }, etat: 'sans-notice' } : { ch: champsLocaux(o) };
     try {
       const m = await Mur.iiif.lire(o.manifeste);
-      const ch = Mur.iiif.champs(m);
+      const ch = notesEquipe(o, Mur.iiif.champs(m));
       ch.sansImage = !Mur.iiif.service(m);
       const remplace = (ch.titre || '').includes('\uFFFD');
       if (!ch.titre || remplace) ch.titre = o.titre;
