@@ -15,8 +15,8 @@
    Cartes sans image (13 décembre 2026, à la demande de l'équipe) : « type » d'un objet de donnees/objets.json :
      "texte"     extrait d'ouvrage : « extraits » (liste de textes), un à la fois, des points pour passer au suivant;
      "video"     YouTube ou Vimeo : « video » { "service": "youtube" | "vimeo", "id", "debut", "fin" } (secondes) :
-                 seulement l'extrait, lu au toucher du bouton de lecture du lecteur; TikTok (13 décembre 2026, maquette
-                 seulement) : { "service": "tiktok", "id" }, toute la vidéo, dans une carte verticale (9:16);
+                 seulement l'extrait, lu au toucher du bouton de lecture du lecteur; TikTok (13 décembre 2026) : { "service": "tiktok",
+                 "id" }, toute la vidéo, dans une carte verticale (9:16);
      "sketchfab" modèle 3D en ligne : « sketchfab » (identifiant du modèle), manipulable dans la carte;
      "a_venir"   source pas encore diffusable sur le site public (droits à confirmer) : « Source à venir », sans titre ni
                  crédit; ses éléments mènent quand même aux sources suivantes (la maquette, elle, a la source complète).
