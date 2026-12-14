@@ -544,18 +544,94 @@
   "image": "medias/scenario-2-parka-24.8.jpg"
  },
  {
-  "id": "source-a-venir-6",
+  "id": "vimeo-peau-et-nerf",
   "depot": "site",
-  "type": "a_venir",
-  "titre": "Source à venir",
-  "titre_court": "Source à venir"
+  "titre": "Reconnaître la peau et le nerf de caribou",
+  "titre_court": "Reconnaître la peau et le nerf de caribou",
+  "date": "à compléter (date du tournage)",
+  "droits": "à compléter (chaîne Vimeo ; droits de diffusion à vérifier)",
+  "lien": "vimeo.com/1102964768, de 00:03 à 01:47",
+  "texte_pedagogique": "Au premier coup d'œil, elles reconnaissent une peau de caribou très mince et parlent de coutures étanches. Elles expliquent aussi que l'on coud avec du nerf de caribou, un fil tiré des tendons de l'animal. L'une d'elles cherche le mot dans sa langue. Plus tard dans la vidéo, on apprend que",
+  "contextualisation": "Extrait d'une capsule vidéo filmée lors d'une rencontre entre des personnes inuit et des objets de la Collection ethnographique de l'Université de Montréal.",
+  "credit": "à compléter. Des objets spécifiques 3 [vidéo], extrait de 00:03 à 01:47. Vimeo.",
+  "credit_court": "à compléter (participantes, réalisation), Collection ethnographique UdeM",
+  "mots_cles": [
+   "peau",
+   "peau de caribou",
+   "caribou",
+   "tuktu",
+   "nerf de caribou",
+   "tendon",
+   "fil",
+   "couture",
+   "étanchéité",
+   "matériaux",
+   "savoir-faire",
+   "transmission",
+   "inuktitut",
+   "langue",
+   "Inuit",
+   "Inuk",
+   "culture inuit",
+   "culture matérielle",
+   "collection",
+   "rencontre",
+   "voix inuit",
+   "vidéo",
+   "XXIe siècle"
+  ],
+  "type": "video",
+  "video": {
+   "service": "vimeo",
+   "id": "1102964768",
+   "h": "0447584463",
+   "debut": 3,
+   "fin": 107
+  }
  },
  {
-  "id": "source-a-venir-7",
+  "id": "vimeo-coudre-aujourd-hui",
   "depot": "site",
-  "type": "a_venir",
-  "titre": "Source à venir",
-  "titre_court": "Source à venir"
+  "titre": "Coudre encore aujourd'hui",
+  "titre_court": "Coudre encore aujourd'hui",
+  "date": "à compléter (date du tournage)",
+  "droits": "à compléter (chaîne Vimeo ; droits de diffusion à vérifier)",
+  "lien": "vimeo.com/1102964768, de 09:43 à 10:39",
+  "texte_pedagogique": "Les vêtements en peau sont encore portés, et on apprend encore à les coudre. Elle ajoute qu'on n'arrêtera jamais de les coudre, même s'ils coûtent très cher.",
+  "contextualisation": "Extrait d'une capsule vidéo filmée lors d'une rencontre entre des personnes inuit et des objets de la Collection ethnographique de l'Université de Montréal.",
+  "credit": "à compléter. Des objets spécifiques 3 [vidéo], extrait de 09:43 à 10:39. Vimeo.",
+  "credit_court": "à compléter (participantes, réalisation), Collection ethnographique UdeM",
+  "mots_cles": [
+   "vêtement",
+   "vêtement d'hiver",
+   "vêtement en peau",
+   "couture",
+   "transmission",
+   "apprentissage",
+   "famille",
+   "chasse",
+   "campement",
+   "village",
+   "changement",
+   "aujourd'hui",
+   "Inuit",
+   "Inuk",
+   "culture inuit",
+   "culture matérielle",
+   "collection",
+   "rencontre",
+   "voix inuit",
+   "vidéo",
+   "XXIe siècle"
+  ],
+  "type": "video",
+  "video": {
+   "service": "vimeo",
+   "id": "1102964768",
+   "h": "0447584463",
+   "debut": 583,
+   "fin": 639
+  }
  },
  {
   "id": "ethno-6.36.1",
@@ -595,18 +671,37 @@
   "image": "medias/scenario-2-cometique-6.36.1.jpg"
  },
  {
-  "id": "source-a-venir-8",
+  "id": "vimeo-cometique",
   "depot": "site",
-  "type": "a_venir",
-  "titre": "Source à venir",
-  "titre_court": "Source à venir"
+  "titre": "Des objets spécifiques 3 (14:41 à 16:16)",
+  "titre_court": "Des objets spécifiques 3 (14:41 à 16:16)",
+  "date": "contemporain",
+  "texte_pedagogique": "remarque tout de suite qu'il n'a pas été fabriqué par des Inuit, mais par une Première Nation. Elle le compare aux traîneaux qu'elle connaît : il est plus petit et plus étroit. Elle explique aussi qu'aujourd'hui, on fixe souvent une boîte sur le traîneau pour transporter la nourriture et les vêtements. Pour cette boîte, elle a un mot dans sa langue qu'elle ne sait pas traduire.",
+  "contextualisation": "Extrait d'une capsule vidéo filmée lors d'une rencontre entre des personnes inuit et des objets de la Collection ethnographique de l'Université de Montréal. Les participantes parlent en anglais et en inuktitut ; des sous-titres en français seront nécessaires pour les élèves.",
+  "type": "video",
+  "video": {
+   "service": "vimeo",
+   "id": "1102964768",
+   "h": "0447584463",
+   "debut": 881,
+   "fin": 976
+  },
+  "note_maquette": "Capsule « Des objets spécifiques 3 » (vimeo.com/1102964768), comme les extraits 00:03 et 09:43."
  },
  {
-  "id": "source-a-venir-9",
+  "id": "vimeo-objets-visite",
   "depot": "site",
-  "type": "a_venir",
-  "titre": "Source à venir",
-  "titre_court": "Source à venir"
+  "type": "video",
+  "titre": "Des objets spécifiques 3 (46:00 à 46:37)",
+  "titre_court": "Des objets spécifiques 3 (46:00 à 46:37)",
+  "video": {
+   "service": "vimeo",
+   "id": "1102964768",
+   "h": "0447584463",
+   "debut": 2760,
+   "fin": 2797
+  },
+  "note_maquette": "Note de travail du tableau, sans fiche. Même capsule que la fiche Q."
  },
  {
   "id": "youtube-rapatriement",
@@ -626,14 +721,14 @@
   }
  },
  {
-  "id": "source-a-venir-10",
+  "id": "source-a-venir-6",
   "depot": "site",
   "type": "a_venir",
   "titre": "Source à venir",
   "titre_court": "Source à venir"
  },
  {
-  "id": "source-a-venir-11",
+  "id": "source-a-venir-7",
   "depot": "site",
   "type": "a_venir",
   "titre": "Source à venir",
@@ -732,11 +827,40 @@
   "titre_court": "Source à venir"
  },
  {
-  "id": "s4-a-venir-3",
+  "id": "vimeo-harponner-le-phoque",
   "depot": "site",
-  "type": "a_venir",
-  "titre": "Source à venir",
-  "titre_court": "Source à venir"
+  "titre": "Harponner le phoque aujourd'hui",
+  "titre_court": "Harponner le phoque aujourd'hui",
+  "date": "à compléter",
+  "lien": "vimeo.com/1102964768, de 27:09 à 31:55",
+  "texte_pedagogique": "Les participantes expliquent comment on harponne le phoque au trou de respiration : le harpon ressemble à un gros hameçon au bout d'un bâton, et on le tourne pour ne pas percer la peau. Il faut être rapide et précis. Parfois, une personne tire au fusil et une autre harponne : c'est un travail d'équipe. Le harpon est encore utilisé aujourd'hui, parce que tout le monde n'a pas de fusil. Une participante raconte un phoque qui lui a échappé. Juste avant que le phoque arrive, on voit l'eau tourbillonner. Les petits indicateurs sont encore utilisés, mais faits d'un tube de plume plutôt qu'en os.",
+  "contextualisation": "Même capsule que la vidéo de départ. Une voix inuit d'aujourd'hui qui montre que des techniques et des outils de chasse se transmettent et s'adaptent. Transcription automatique hachée par endroits : à vérifier avant de citer.",
+  "credit": "à compléter. Des objets spécifiques 3 [vidéo], extrait de 27:09 à 31:55. Vimeo.",
+  "mots_cles": [
+   "harpon",
+   "chasse au phoque",
+   "phoque",
+   "trou de respiration",
+   "indicateur de phoque",
+   "fusil",
+   "travail d'équipe",
+   "transmission",
+   "changement",
+   "aujourd'hui",
+   "Inuit",
+   "Inuk",
+   "voix inuit",
+   "vidéo",
+   "XXIe siècle"
+  ],
+  "type": "video",
+  "video": {
+   "service": "vimeo",
+   "id": "1102964768",
+   "debut": 1629,
+   "fin": 1915,
+   "h": "0447584463"
+  }
  },
  {
   "id": "ethno-23.5",
@@ -805,7 +929,7 @@
   "image": "medias/scenario-4-ecope-23.3.jpg"
  },
  {
-  "id": "s4-a-venir-4",
+  "id": "s4-a-venir-3",
   "depot": "site",
   "type": "a_venir",
   "titre": "Source à venir",
@@ -854,6 +978,48 @@
   "manifeste": "https://collections-speciales.bib.umontreal.ca/server/iiif/0936cb45-5096-4a44-bc20-38e964a75cd3/manifest"
  },
  {
+  "id": "vimeo-premier-caribou",
+  "depot": "site",
+  "titre": "Mon premier caribou",
+  "titre_court": "Mon premier caribou",
+  "date": "à compléter",
+  "lien": "vimeo.com/1102964768, de 42:58 à 45:41",
+  "texte_pedagogique": "Une participante raconte la chasse de son premier caribou, vers 10 ou 11 ans, partie en bateau avec sa famille. Son père lui dit que c'est à elle de commencer à le dépecer, puisque c'est son premier caribou. Elle a peur, et son père l'aide. Une autre participante raconte aussi sa première chasse. Quel rôle joue le père dans ces récits ? Qu'apprend-on en chassant son premier animal ?",
+  "contextualisation": "Même capsule que la vidéo de départ. Récit de chasse à la première personne : à visionner avant de le montrer, car il décrit la mort de l'animal. Transcription automatique à vérifier.",
+  "credit": "à compléter. Des objets spécifiques 3 [vidéo], extrait de 42:58 à 45:41. Vimeo.",
+  "mots_cles": [
+   "chasse au caribou",
+   "caribou",
+   "tuktu",
+   "premier caribou",
+   "apprentissage",
+   "transmission",
+   "famille",
+   "enfance",
+   "aujourd'hui",
+   "Inuit",
+   "Inuk",
+   "voix inuit",
+   "vidéo",
+   "XXIe siècle"
+  ],
+  "type": "video",
+  "video": {
+   "service": "vimeo",
+   "id": "1102964768",
+   "debut": 2578,
+   "fin": 2741,
+   "h": "0447584463"
+  }
+ },
+ {
+  "id": "s4-a-venir-4",
+  "depot": "site",
+  "type": "a_venir",
+  "titre": "Source à venir",
+  "titre_court": "Source à venir"
+ },
+ {
   "id": "s4-a-venir-5",
   "depot": "site",
   "type": "a_venir",
@@ -869,20 +1035,6 @@
  },
  {
   "id": "s4-a-venir-7",
-  "depot": "site",
-  "type": "a_venir",
-  "titre": "Source à venir",
-  "titre_court": "Source à venir"
- },
- {
-  "id": "s4-a-venir-8",
-  "depot": "site",
-  "type": "a_venir",
-  "titre": "Source à venir",
-  "titre_court": "Source à venir"
- },
- {
-  "id": "s4-a-venir-9",
   "depot": "site",
   "type": "a_venir",
   "titre": "Source à venir",

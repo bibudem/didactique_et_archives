@@ -28,7 +28,7 @@
   },
   {
    "libelle": "le voyage de l'objet",
-   "objet": "source-a-venir-9",
+   "objet": "vimeo-objets-visite",
    "x": 0.22,
    "y": 0.4
   }
@@ -77,13 +77,13 @@
      "x": 0.5,
      "y": 0.3,
      "libelle": "peaux et fourrures",
-     "vers": "source-a-venir-6"
+     "vers": "vimeo-peau-et-nerf"
     },
     {
      "x": 0.5,
      "y": 0.82,
      "libelle": "aujourd'hui",
-     "vers": "source-a-venir-7"
+     "vers": "vimeo-coudre-aujourd-hui"
     }
    ],
    "ethno-6.36.1": [
@@ -91,22 +91,22 @@
      "x": 0.45,
      "y": 0.42,
      "libelle": "les objets racontent, souvenir de voyage",
-     "vers": "source-a-venir-11"
+     "vers": "source-a-venir-7"
     },
     {
      "x": 0.8,
      "y": 0.38,
      "libelle": "les objets racontent, souvenir de chasse",
-     "vers": "source-a-venir-8"
+     "vers": "vimeo-cometique"
     },
     {
      "x": 0.2,
      "y": 0.55,
      "libelle": "Source à venir",
-     "vers": "source-a-venir-10"
+     "vers": "source-a-venir-6"
     }
    ],
-   "source-a-venir-11": [
+   "source-a-venir-7": [
     {
      "libelle": "Motoneige sur un long traîneau",
      "vers": "20.500.14927/5544"
@@ -120,7 +120,7 @@
      "vers": "youtube-excuses-2024"
     }
    ],
-   "source-a-venir-9": [
+   "vimeo-objets-visite": [
     {
      "libelle": "Repatriation: Why cultural items are returning to their original home",
      "vers": "youtube-rapatriement"
@@ -143,14 +143,14 @@
   "source-a-venir-5",
   "ethno-1997.X.54",
   "ethno-24.8",
+  "vimeo-peau-et-nerf",
+  "vimeo-coudre-aujourd-hui",
+  "ethno-6.36.1",
+  "vimeo-cometique",
+  "vimeo-objets-visite",
+  "youtube-rapatriement",
   "source-a-venir-6",
   "source-a-venir-7",
-  "ethno-6.36.1",
-  "source-a-venir-8",
-  "source-a-venir-9",
-  "youtube-rapatriement",
-  "source-a-venir-10",
-  "source-a-venir-11",
   "20.500.14927/5544",
   "youtube-excuses-2024"
  ],
