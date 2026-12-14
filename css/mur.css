@@ -30,6 +30,9 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; background: var(--fond); }   /* autour de la page (fenêtre plus large ou plus haute) : le fond de la page, pas un noir plus noir (soir du 12 novembre 2026) */
+/* tablettes et cellulaires (14 décembre 2026) : ni « glisser pour rafraîchir » ni rebond (overscroll-behavior), ni zoom de la page
+   entière au pincement ou au double toucher (touch-action); les images, la carte et les zones qui défilent gardent leurs gestes */
+html, body { overscroll-behavior: none; touch-action: pan-x pan-y; }
 body { overflow: hidden; font-family: "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif; color: var(--texte); }
 body.defilement { overflow: auto; }
 

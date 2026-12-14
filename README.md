@@ -77,6 +77,8 @@ Chaque équipe ouvre son scénario sur son propre appareil, par exemple `index.h
 
 Sur des tablettes ou des cellulaires, sans passer par le site en ligne (par exemple pour la maquette, rangée dans `_maquettes/`, que git ignore) : un portable sert le dossier sur le réseau local, `python3 -m http.server 8000 --bind 0.0.0.0`, et chaque appareil ouvre `http://<adresse du portable>:8000/` (adresse : `ipconfig getifaddr en0` sur macOS). Testé le 14 décembre 2026 avec un cellulaire, sur le réseau sans fil de l'Université : les appareils s'y joignent, et la vidéo d'ouverture (YouTube) joue, avec le son. Le portable doit rester allumé et sur le même réseau; son adresse peut changer d'une connexion à l'autre. Ctrl+C arrête le serveur.
 
+Sur ces appareils (14 décembre 2026) : ni « glisser pour rafraîchir » ni zoom de la page entière au pincement (le zoom des images reste). Si le navigateur recharge quand même la page (manque de mémoire, retour d'une autre application), elle revient au scénario, à la carte ouverte et aux zones découvertes : l'adresse les garde (`?scenario=`, `?carte=`, `?vus=`), sans nouvelle entrée dans l'historique; l'accueil les efface. Le retour à l'accueil après 3 minutes sans toucher reste (`?inactivite=` pour l'allonger).
+
 ### Parcours enregistré
 
 Avec `?parcours=1`, la page note chaque geste et son heure dans le navigateur de l'appareil (`localStorage`). « Parcours », dans le menu du coin, le télécharge en CSV, pour l'enseignant, ou en JSON, pour l'analyse. Aucune donnée ne quitte l'appareil, et `?equipe=` ne prend qu'un nom d'équipe, jamais un nom de personne.

@@ -953,6 +953,7 @@
     get choix() { return P.hist.filter(h => h.libelle).length; },   // cartes posées par un choix (la carte de départ n'en est pas une)
     liens: id => { const k = P.hist.findIndex((h, j) => j <= P.i && h.id === id); return elements(id, k >= 0 ? k : P.i); },
     get courante() { return P.i >= 0 ? P.hist[P.i].id : null; },
+    get decouverts() { return P.decouverts ? [...P.decouverts] : []; },   // zones de l'objet de départ découvertes (reprise, js/etat.js)
     get auDepart() { return !!P.objetDepart && P.i < 0; }
   };
 })();

@@ -229,6 +229,7 @@
     relancerInactivite();
     majRangee();
     document.dispatchEvent(new CustomEvent('mur:scenario'));   // mode édition (js/edition.js)
+    memoriser(true);   // reprise après un rechargement
   }
 
   // un seul jeu de points à la fois : ceux de l'image au premier plan (l'objet en grand, sinon la carte du dessus; css/mur.css)
@@ -328,6 +329,7 @@
   function auDepart(oui) {
     const avant = scene.classList.contains('au-depart');
     scene.classList.toggle('au-depart', oui);
+    if (oui) memoriser(true);
     if (oui) {
       fermerObjet();
       if (!avant) reprendreVideo();
@@ -452,6 +454,7 @@
 
   function allerAccueil() {
     if (E.base === 'B') noter('accueil');
+    memoriser(false);
     reduireVideo();
     videoPleinEcran(false);
     fermerObjet();
@@ -1045,6 +1048,32 @@
     p.classList.toggle('a-venir', !c);
   }
 
+  /* Reprise après un rechargement (14 décembre 2026) : sur une tablette ou un cellulaire, le navigateur recharge parfois la page
+     (glisser vers le bas, manque de mémoire, retour d'une autre application). L'adresse garde le scénario, la carte ouverte et
+     les zones découvertes (?scenario=, ?carte=, ?vus=; history.replaceState, sans nouvelle entrée dans l'historique); au
+     rechargement, la page y revient, sans la vidéo d'ouverture. L'accueil les efface. Pas en mode édition ni en vérification. */
+  function memoriser(dansScenario) {
+    if (!history.replaceState || location.protocol === 'blob:' || params.get('edition') === '1' || params.get('notices') === '1') return;
+    const q = new URLSearchParams(location.search);
+    ['scenario', 'carte', 'vus'].forEach(k => q.delete(k));
+    if (dansScenario && E.scenario) {
+      q.set('scenario', E.scenario.numero);
+      q.set('ouverture', '0');
+      if (Mur.pile.courante) q.set('carte', Mur.pile.courante);
+      if (Mur.pile.decouverts.length) q.set('vus', Mur.pile.decouverts.join(','));
+    }
+    const s = q.toString();
+    try { history.replaceState(history.state, '', location.pathname + (s ? '?' + s : '') + location.hash); } catch (e) { /* adresse non modifiable */ }
+  }
+  function reprendre() {
+    const vus = (params.get('vus') || '').split(',').filter(id => E.objets.has(id));
+    vus.forEach(id => Mur.pile.decouvrir(id));
+    const carte = params.get('carte');
+    if (carte && E.objets.has(carte)) Mur.pile.choisir(carte, 'Reprise');
+    else if (vus.length) Mur.pile.rafraichir();
+    memoriser(true);
+  }
+
   function afficherMessage(texte) {
     const m = $('message');
     m.hidden = false;
@@ -1073,6 +1102,7 @@
                  /* carte du dessus : sa notice s'ouvre automatiquement, mais pas celle de la carte de départ (9 décembre 2026 : on
                     la croyait celle de la vidéo); elle s'ouvre quand on touche l'image ou qu'on choisit une première zone */
                  carte: id => {
+                   memoriser(true);
                    if (E.base === 'B' && (!E.courant || E.courant.id !== id) && (E.courant || (!scene.classList.contains('edition') && Mur.pile.choix > 0))) afficherObjet(id);
                    majRangee();
                    setTimeout(alignerNotice, 700);   // la carte a pris sa place (animation d'arrivée)
@@ -1110,6 +1140,8 @@
     // vidéo de départ touchée (toucherVideo) : lecteur de la page (vidéo, voile de YouTube) ou lecteur de l'ONF (autre site)
     $('video-bloc').addEventListener('pointerdown', () => toucherVideo());
     $('btn-fermer-objet').addEventListener('click', () => { fermerObjetDepart(); noter('objet de départ fermé'); });
+    // tablettes et cellulaires (14 décembre 2026) : pas de zoom de la page entière au pincement (Safari); le zoom des images reste
+    document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
     $('btn-notice-depart').addEventListener('click', () => { if (E.noticeDepart && Mur.pile.auDepart) Mur.pile.choisir(E.noticeDepart, 'Notice'); });
     // inactivité : tout toucher, toute touche, ou un toucher dans un lecteur (la page perd le focus), relance l'attente
     ['pointerdown', 'keydown', 'wheel'].forEach(t => document.addEventListener(t, () => { if (E.base === 'B') relancerInactivite(); }, { capture: true, passive: true }));
@@ -1213,7 +1245,7 @@
       const demande = SCENARIO ? scenarios.scenarios.find(x => x.numero === SCENARIO && x.donnees) : null;
       if (SCENARIO && !demande) console.warn('?scenario=' + SCENARIO + ' : scénario introuvable ou sans données; la page s\'ouvre normalement.');
       if (params.get('notices') === '1') afficherNotices();
-      else if (demande && params.get('edition') !== '1') choisirScenario(demande);   // ?scenario=N : sans vidéo d'ouverture
+      else if (demande && params.get('edition') !== '1') { choisirScenario(demande); reprendre(); }   // ?scenario=N : sans vidéo d'ouverture; reprise (?carte=, ?vus=)
       else ouvrir();
     } catch (e) {
       console.error(e);
