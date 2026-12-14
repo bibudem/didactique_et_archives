@@ -427,6 +427,10 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
 @keyframes main-arcs { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
 .carte-image .main-toucher { left: 50%; top: 82%; }
 .carte-image.etiquettes .main-toucher { opacity: 0; visibility: hidden; }
+/* l'image seule, 5 secondes, avant ses points et la main (13 décembre 2026, à la demande de l'équipe; js/pile.js, DELAI_POINTS) */
+.carte-image .detail { transition: opacity 0.6s, visibility 0.6s; }
+.carte-image.points-differes :is(.detail, .main-toucher) { opacity: 0; visibility: hidden; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .carte-image .detail { transition: none; } }
 /* « Fin » : au bout du chemin, à la place de la main (js/pile.js; 13 novembre 2026); pastille du gris des boutons, sans mouvement */
 .carte-image .fin-chemin { position: absolute; z-index: 3; left: 50%; top: 82%; transform: translate(-50%, -50%); padding: 0.35em 1.2em;
   border-radius: var(--rayon-puce); background: var(--fond-bouton); color: #fff; font-size: var(--taille-sous-titre); font-weight: 600;

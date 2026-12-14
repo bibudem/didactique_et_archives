@@ -187,8 +187,10 @@
     const debut = Math.max(0, Math.floor(Number(source.debut) || 0));
     return 'https://player.vimeo.com/video/' + m[1] + '?' + (h ? 'h=' + h + '&' : '') + 'title=0&byline=0&portrait=0&dnt=1#t=' + debut + 's';
   }
-  // fin de l'extrait : on écoute le temps du lecteur (API postMessage de Vimeo, sans bibliothèque); à la fin, retour au début
-  function bornerVimeo(f, debut, fin) {
+  /* Temps du lecteur de Vimeo (API postMessage de Vimeo, sans bibliothèque) : le lecteur intégré le reprend, depuis le début
+     de l'extrait, pour les moments de la vidéo de départ (13 décembre 2026, à la demande de l'équipe : les moments suivent
+     le vrai temps de la vidéo); à la fin de l'extrait, retour au début */
+  function suivreVimeo(f, lecteur, debut, fin) {
     const ecoute = e => {
       if (!f.isConnected) { window.removeEventListener('message', ecoute); return; }
       if (e.source !== f.contentWindow || e.origin !== 'https://player.vimeo.com') return;
@@ -197,7 +199,11 @@
       if (!d) return;
       const envoyer = (method, value) => f.contentWindow.postMessage(JSON.stringify(value == null ? { method } : { method, value }), e.origin);
       if (d.event === 'ready') envoyer('addEventListener', 'timeupdate');
-      else if (d.event === 'timeupdate' && d.data && d.data.seconds >= fin) { envoyer('pause'); envoyer('setCurrentTime', debut); }
+      else if (d.event === 'timeupdate' && d.data && typeof d.data.seconds === 'number') {
+        lecteur.currentTime = Math.max(0, d.data.seconds - debut);
+        lecteur.dispatchEvent(new Event('timeupdate'));
+        if (fin && d.data.seconds >= fin) { envoyer('pause'); envoyer('setCurrentTime', debut); }
+      }
     };
     window.addEventListener('message', ecoute);
   }
@@ -206,6 +212,7 @@
     constructor(adresse, source) {
       super();
       this.integre = true; this.paused = true; this.ended = false; this.duration = NaN; this.currentTime = 0; this.muted = false;
+      this.temps = false;   // vrai si le lecteur donne son temps (Vimeo); l'ONF ne le donne pas
       this.error = null; this.dataset = {};
       this.racine = document.createElement('div');
       this.racine.className = 'youtube integre';
@@ -216,7 +223,8 @@
       f.src = adresse;
       if (/^https:\/\/player\.vimeo\.com\//.test(adresse)) {
         f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-        if (source.fin) bornerVimeo(f, Math.floor(Number(source.debut) || 0), Number(source.fin));
+        this.temps = true;
+        suivreVimeo(f, this, Math.floor(Number(source.debut) || 0), Number(source.fin) || 0);
       }
       this.racine.appendChild(f);
     }

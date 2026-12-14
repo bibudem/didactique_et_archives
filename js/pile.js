@@ -23,7 +23,9 @@
 (function () {
   'use strict';
   const Mur = window.Mur = window.Mur || {};
-  const P = { el: {}, rappels: {}, objets: new Map(), cartes: {}, hist: [], i: -1, titre: '', jeton: 0, cache: new Map(), vignettes: new Map(), vus: new Set(), graine: 0, places: [] };
+  const P = { el: {}, rappels: {}, objets: new Map(), cartes: {}, hist: [], i: -1, titre: '', jeton: 0, cache: new Map(), vignettes: new Map(), vus: new Set(), graine: 0, places: [],
+              apparition: { cle: null, t: null } };
+  const DELAI_POINTS = 5000;   // l'image seule, sans ses points, pendant 5 secondes (13 décembre 2026, à la demande de l'équipe)
   const CRANS = 8;   // la ligne du temps compte au moins 8 places : les pastilles ne s'entassent pas au début
   // main qui touche (index tendu, deux arcs), sur l'image de la carte du dessus : invite à la toucher; cachée pendant que
   // les éléments sont affichés
@@ -381,16 +383,28 @@
     }
     // au bout du chemin, à la place de la main : « Fin », au même endroit (13 novembre 2026, à la demande de l'équipe)
     if (fin) cadre.appendChild(element('span', 'fin-chemin', 'Fin'));
+    /* L'image seule d'abord (13 décembre 2026, à la demande de l'équipe) : à l'ouverture d'une carte, ses points et la main
+       paraissent 5 secondes après l'image (comptées dès qu'elle est chargée); en mode édition, tout de suite */
+    const cle = h.id + ':' + k;
+    const differer = k === P.i && !P.edition && zones.length > 0 && !sansImage(o) && P.apparition.cle === cle
+      && (P.apparition.t == null || performance.now() - P.apparition.t < DELAI_POINTS);
+    const montrerPoints = () => cadre.classList.remove('points-differes');
+    const lancerDelai = () => {
+      if (P.apparition.cle !== cle) return;
+      if (P.apparition.t == null) P.apparition.t = performance.now();
+      setTimeout(montrerPoints, Math.max(0, DELAI_POINTS - (performance.now() - P.apparition.t)));
+    };
+    if (differer) { cadre.classList.add('points-differes'); if (P.apparition.t != null) lancerDelai(); }
     // plus de source en filigrane sur la carte (10 décembre 2026, capture annotée) : crédit court dans la légende, crédit complet dans la notice
     if (sansImage(o)) { contenu(o, cadre, carte); attente.remove(); return carte; }
     const jeton = P.jeton;
     sourceImage(o).then(src => {
       if (jeton !== P.jeton) return;
-      if (!src) { attente.textContent = 'Image à venir'; return; }
-      img.onload = () => { attente.remove(); cadre.prepend(img); carte.dataset.l = img.naturalWidth; carte.dataset.h = img.naturalHeight; disposer(); };
-      img.onerror = () => { attente.textContent = 'Image non ouverte'; };
+      if (!src) { attente.textContent = 'Image à venir'; montrerPoints(); return; }
+      img.onload = () => { attente.remove(); cadre.prepend(img); carte.dataset.l = img.naturalWidth; carte.dataset.h = img.naturalHeight; disposer(); if (differer) lancerDelai(); };
+      img.onerror = () => { attente.textContent = 'Image non ouverte'; montrerPoints(); };
       img.src = src;
-    }).catch(() => { attente.textContent = 'Image non ouverte'; });
+    }).catch(() => { attente.textContent = 'Image non ouverte'; montrerPoints(); });
     return carte;
   }
 
@@ -496,6 +510,9 @@
     pile.textContent = '';
     P.el.vide.hidden = P.hist.length > 0 || !P.vide;   // texte seulement s'il y en a un (« Parcours à venir. »)
     P.el.vide.textContent = P.vide;
+    // nouvelle carte au-dessus : le délai de ses points repart (DELAI_POINTS)
+    const cle = P.i >= 0 && P.hist[P.i] ? P.hist[P.i].id + ':' + P.i : null;
+    if (cle !== P.apparition.cle) P.apparition = { cle, t: null };
     if (P.i >= 0) {
       /* option A (10 décembre 2026) : la carte du dessus seule; on revient en arrière par le fil (avant : jusqu'à cinq cartes
          précédentes s'étalaient en désordre autour de la carte du dessus) */

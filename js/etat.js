@@ -195,13 +195,14 @@
                        : (s.moments || []).filter(m => m && m.objet).map(m => ({ objet: m.objet, libelle: m.libelle || null, timecode: m.timecode != null ? Number(m.timecode) : null })) }
       : null;
     Mur.pile.charger({ objets: E.objets, titre: s.titre, parcours, vide, main: true, objetDepart });
-    /* Moments à timecode : ils apparaissent au fil de la vidéo, si son lecteur donne le temps; sinon (lecteur de l'ONF), au fil
+    /* Moments à timecode : ils apparaissent au fil de la vidéo, si son lecteur donne le temps (YouTube, fichier, Vimeo depuis le
+       13 décembre 2026); sinon (lecteur de l'ONF), au fil
        d'une minuterie qui part à l'arrivée et ne compte que pendant que l'objet de départ est affiché : elle s'arrête quand
        une source s'ouvre et reprend quand on la réduit (10 décembre 2026, à la demande de l'équipe) */
     clearInterval(E.minuterieMoments);
     const lecteur = Mur.video.element;
     const aTemps = !!objetDepart && (!!ent || !!s.video) && objetDepart.moments.some(m => m.timecode != null);
-    if (!ent && aTemps && lecteur && !lecteur.integre && lecteur.addEventListener) {
+    if (!ent && aTemps && lecteur && (!lecteur.integre || lecteur.temps) && lecteur.addEventListener) {
       const ceScenario = E.scenario;
       Mur.pile.temps(lecteur.currentTime || 0);
       lecteur.addEventListener('timeupdate', () => { if (E.scenario === ceScenario) Mur.pile.temps(lecteur.currentTime); });
