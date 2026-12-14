@@ -15,7 +15,8 @@
    Cartes sans image (13 décembre 2026, à la demande de l'équipe) : « type » d'un objet de donnees/objets.json :
      "texte"     extrait d'ouvrage : « extraits » (liste de textes), un à la fois, des points pour passer au suivant;
      "video"     YouTube ou Vimeo : « video » { "service": "youtube" | "vimeo", "id", "debut", "fin" } (secondes) :
-                 seulement l'extrait, lu au toucher du bouton de lecture du lecteur;
+                 seulement l'extrait, lu au toucher du bouton de lecture du lecteur; TikTok (13 décembre 2026, maquette
+                 seulement) : { "service": "tiktok", "id" }, toute la vidéo, dans une carte verticale (9:16);
      "sketchfab" modèle 3D en ligne : « sketchfab » (identifiant du modèle), manipulable dans la carte;
      "a_venir"   source pas encore diffusable sur le site public (droits à confirmer) : « Source à venir », sans titre ni
                  crédit; ses éléments mènent quand même aux sources suivantes (la maquette, elle, a la source complète).
@@ -411,7 +412,7 @@
   /* Contenu d'une carte sans image (13 décembre 2026) : proportions fixes (texte 4:3, vidéo et 3D 16:9) pour disposer() */
   const PROPORTIONS = { texte: [4, 3], video: [16, 9], sketchfab: [16, 9], a_venir: [16, 9] };
   function contenu(o, cadre, carte) {
-    const [l, h] = PROPORTIONS[o.type];
+    const [l, h] = o.type === 'video' && (o.video || {}).service === 'tiktok' ? [9, 16] : PROPORTIONS[o.type];   // TikTok : vidéo verticale
     carte.dataset.l = l * 100;
     carte.dataset.h = h * 100;
     cadre.classList.add('carte-' + o.type);
@@ -442,6 +443,9 @@
     }
     // vidéo Vimeo non répertoriée : son code h= vient en premier (help.vimeo.com, article 12426470858001)
     if (v.service === 'vimeo') return 'https://player.vimeo.com/video/' + encodeURIComponent(v.id) + '?' + (v.h ? 'h=' + encodeURIComponent(v.h) + '&' : '') + 'title=0&byline=0&portrait=0&dnt=1#t=' + debut + 's';
+    // lecteur officiel de TikTok (developers.tiktok.com/doc/embed-player) : sans lecture automatique (défaut); rel=0 : à la
+    // fin, des vidéos du même compte plutôt que des vidéos recommandées
+    if (v.service === 'tiktok') return 'https://www.tiktok.com/player/v1/' + encodeURIComponent(v.id) + '?rel=0';
     return null;
   }
   /* fin d'un extrait Vimeo : le lecteur n'a pas de paramètre de fin; on écoute son temps (API postMessage du lecteur, sans

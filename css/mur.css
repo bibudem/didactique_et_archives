@@ -1058,13 +1058,15 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 #scene.un-objet.au-depart .entree-tour:not(.tourne) .detail.vue-active { display: block; }
 #scene.un-objet.au-depart .entree-tour:not(.montre):not(.tourne) .main-toucher { opacity: 1; visibility: visible; }
 /* à droite, au départ : la zone de la notice, vide jusqu'à la première image (le titre et la question sont à gauche; plus de consignes
-   ni d'intitulé, 10 décembre 2026, à la demande de l'équipe) */
+   ni d'intitulé, 10 décembre 2026, à la demande de l'équipe). Depuis le 13 décembre 2026, l'objet de départ la couvre (plus bas) */
 #scene.un-objet[data-objet="non"] #question { display: flex; flex-direction: column; justify-content: flex-start; align-self: stretch; justify-self: stretch;
   width: auto; height: auto; margin: 0; background: var(--fondu); }   /* toute la zone, avec le fond de la notice (le carré du titre n'y est plus) */
 #scene.e169.un-objet[data-objet="non"] #question { grid-area: 1 / 1 / 2 / 2; padding: 16px 20px; }
 #scene.un-objet:not(.e169)[data-objet="non"] #question { grid-area: 1 / 1 / 3 / 3; padding: 140px 200px; }
 #scene.un-objet #question :is(#theme, #question-scenario) { display: none; }
-/* 16:9 : 440 px à gauche, 928 × 928 px au centre, 520 px à droite; le fil sur une bande de 120 px */
+/* 16:9 : 440 px à gauche, 928 × 928 px au centre, 520 px à droite; le fil sur une bande de 120 px. Depuis le 13 décembre 2026
+   (à la demande de l'équipe), l'objet de départ prend le centre et la droite (1 448 × 928 px), comme la carte d'une image :
+   la zone de la notice n'est plus vide au départ */
 #scene.e169.un-objet { --fil: 72px; --fil-ecart: 20px; --fil-bord: 3px; --fil-libelle: 150px; --fil-texte: 13px; }
 /* tableau blanc (état C) : la bande du bas reprend sa hauteur, pour les consignes */
 #scene.e169.un-objet:not([data-etat="C"]) { grid-template-rows: 960px 120px; }
@@ -1073,16 +1075,18 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 #scene.e169.un-objet #carre-gauche { left: 0; top: 0; width: 440px; height: 100%; padding: 0 32px 24px; }
 #scene.e169.un-objet #carre-gauche .titre { margin: 0 -32px; padding: 0.45em 32px; }
 #scene.e169.un-objet #pile { left: 456px; right: 16px; top: 16px; bottom: 16px; }
-#scene.e169.un-objet:not(.video-plein) #bas #video-bloc { grid-area: auto; left: 456px; bottom: calc(100% + 16px); width: 928px; height: 928px; z-index: 3; box-shadow: none; transition: none; }
+#scene.e169.un-objet:not(.video-plein) #bas #video-bloc { grid-area: auto; left: 456px; bottom: calc(100% + 16px); width: 1448px; height: 928px; z-index: 3; box-shadow: none; transition: none; }   /* auparavant, 928 px de large */
 #scene.e169.un-objet.video-plein #bas #video-bloc { grid-area: auto; left: 0; bottom: 0; width: 1920px; height: 1080px; }
 #scene.e169.un-objet #bas #video-commandes { grid-area: 1 / 1 / 2 / -1; margin-left: 0; flex-direction: row; align-items: center; justify-content: center; padding: 0 24px 0 72px; }   /* plus fort que les règles de l'entrée (data-entree) */
-/* mur : colonnes 1 et 2 à gauche, 3 à 6 au centre, 7 à 9 à droite (rangées 1 et 2); le fil dans la rangée du bas */
+/* mur : colonnes 1 et 2 à gauche, 3 à 6 au centre, 7 à 9 à droite (rangées 1 et 2); le fil dans la rangée du bas. L'objet de
+   départ prend les colonnes 3 à 9, comme la carte d'une image (13 décembre 2026); sa taille ne change pas (la hauteur le limite),
+   il est centré sur ces colonnes */
 #scene.un-objet:not(.e169) { --fil: 360px; --fil-ecart: 80px; --fil-bord: 8px; --fil-libelle: 720px; --fil-texte: var(--taille-texte); }
 #scene.un-objet:not(.e169) #carre-gauche { left: 0; top: 0; width: 2560px; height: 1440px; padding: 0 160px 96px; }
 #scene.un-objet:not(.e169) #carre-gauche .titre { margin: 0 -160px; padding: 0.45em 160px; }
 #scene.un-objet:not(.e169) #pile { left: calc(2560px + var(--marge)); right: var(--marge); top: var(--marge); bottom: var(--marge); }
 #scene.un-objet:not(.e169):not(.video-plein) #bas #video-bloc { grid-area: auto; left: calc(2560px + var(--marge)); bottom: calc(100% + var(--marge));
-  width: calc(5120px - 2 * var(--marge)); height: calc(1440px - 2 * var(--marge)); z-index: 3; box-shadow: none; transition: none; }
+  width: calc(8960px - 2 * var(--marge)); height: calc(1440px - 2 * var(--marge)); z-index: 3; box-shadow: none; transition: none; }   /* auparavant, 5 120 px (colonnes 3 à 6) */
 #scene.un-objet:not(.e169) #bas #video-commandes { grid-area: 1 / 1 / 2 / 10; margin-left: 0; justify-content: center; padding: 0 160px 0 400px; }
 
 /* Accueil, option A « trois portes » (js/etat.js) : une invitation, puis trois grandes images, chacune nommée par sa question */

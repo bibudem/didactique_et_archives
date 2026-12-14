@@ -11,8 +11,8 @@ Une personne choisit un scénario, puis construit un parcours en touchant des im
 | Zone | Écrans | Contenu |
 | --- | --- | --- |
 | Titre et question | Colonnes 1 et 2, rangées 1 et 2 (16:9 : 440 px à gauche) | Titre et question du scénario |
-| Objet | Colonnes 3 à 6, rangées 1 et 2 (16:9 : 928 × 928 px au centre) | Un seul objet : l'objet de départ (vidéo ou photo 360); l'image choisie s'ouvre par-dessus, l'objet de départ restant visible, assombri |
-| Notice | Colonnes 7 à 9, rangées 1 et 2 (16:9 : 520 px à droite) | Notice de l'image choisie, tirée de l'EDSR : dans la même carte que l'image, à sa droite (la carte et son voile couvrent alors cette zone); vide au départ |
+| Objet | Colonnes 3 à 6, rangées 1 et 2 (16:9 : 928 × 928 px au centre) | Un seul objet : l'objet de départ (vidéo ou photo 360); l'image choisie s'ouvre par-dessus, l'objet de départ restant visible, assombri. Au départ, l'objet de départ prend aussi la zone de la notice (colonnes 3 à 9; 16:9 : 1 448 × 928 px; 13 décembre 2026) : au mur, sa taille ne change pas (la hauteur le limite), il est centré sur ces colonnes |
+| Notice | Colonnes 7 à 9, rangées 1 et 2 (16:9 : 520 px à droite) | Notice de l'image choisie, tirée de l'EDSR : dans la même carte que l'image, à sa droite (la carte et son voile couvrent alors cette zone); au départ, couverte par l'objet de départ |
 | Bas | Colonnes 1 à 9, rangée 3 (16:9 : bande de 120 px) | Menu du coin et ligne des moments, sur son propre fond; tableau blanc |
 
 | État | Déclencheur | Effet |
@@ -33,7 +33,7 @@ Principes du parcours (option A, « un objet à la fois », 10 décembre 2026) :
 - une image ne revient jamais deux fois dans le même fil;
 - au bas, la ligne des moments (gabarit : « Moments » de la vidéo de départ, « Zones » de l'objet de départ) : une vignette ronde par source de niveau 1, son nom en dessous (le titre court, sans sa référence entre parenthèses, qui est dans la notice). Scénario 1 : sur une ligne du temps; un moment n'apparaît qu'une fois son timecode atteint : au temps de la vidéo si son lecteur le donne; sinon (lecteur de l'ONF), au fil d'une minuterie qui part à l'arrivée et ne compte que pendant que la vidéo est affichée (à terme, une vidéo du répertoire GitHub, horodatée). Scénario 2 : les zones de la photo 360, chacune une fois sa vignette touchée dans l'image, dans l'ordre de la découverte. Toucher une vignette ouvre sa source au centre, avec sa notice; sa vignette est en surbrillance; la toucher de nouveau, ou « Réduire » sur la carte, ramène l'objet de départ. Plus de fil des images vues;
 - pictogrammes : un seul style partout, au trait, de la couleur du texte, à 55 % de leur bouton; les commandes du tableau blanc aussi (pictogramme et infobulle, sans libellé);
-- quatre zones, chacune son fond : au centre, l'objet, sur le fond le plus sombre; à gauche, le titre et la question, et à droite, la notice, sur un gris de panneau; au bas, les moments, sur un gris plus clair, séparé par un filet;
+- quatre zones, chacune son fond : au centre, l'objet, sur le fond le plus sombre; à gauche, le titre et la question, et à droite, la notice, sur un gris de panneau (au départ, l'objet de départ couvre cette zone, 13 décembre 2026); au bas, les moments, sur un gris plus clair, séparé par un filet;
 - le lecteur de l'ONF conserve seul son titre, son logo et ses commandes (aucune source en filigrane ni plein écran de la page par-dessus); il ne permet pas le démarrage automatique : le film part au toucher de son bouton de lecture;
 - après 3 minutes sans toucher dans un scénario, un avertissement de 10 secondes, qu'un toucher annule, puis l'accueil (durées à valider sur place; `?inactivite=` en secondes). Pas pendant la vidéo de départ, le tableau blanc, le plein écran ni le mode édition.
 
@@ -150,7 +150,7 @@ Site statique, sans traitement côté serveur, publié par GitHub Pages à parti
 
 - les manifestes et les images IIIF des Collections spéciales (`collections-speciales.bib.umontreal.ca`, `cantaloupe.bib.umontreal.ca`);
 - la salle Excalidraw (`excalidraw.com`);
-- les lecteurs de YouTube (vidéo d'ouverture, deux sources du scénario 2), de l'ONF (film du scénario 1) et de Vimeo (extraits de la capsule « Des objets spécifiques 3 », scénarios 2 et 4), insérés sans copie hébergée (`youtube.com`, `nfb.ca`, `player.vimeo.com`; voir « Vidéos de tiers »); dans la maquette seulement, celui de Sketchfab (`sketchfab.com`);
+- les lecteurs de YouTube (vidéo d'ouverture, deux sources du scénario 2), de l'ONF (film du scénario 1) et de Vimeo (extraits de la capsule « Des objets spécifiques 3 », scénarios 2 et 4), insérés sans copie hébergée (`youtube.com`, `nfb.ca`, `player.vimeo.com`; voir « Vidéos de tiers »); dans la maquette seulement, ceux de Sketchfab (`sketchfab.com`) et de TikTok (`tiktok.com`, lecteur officiel, carte verticale; 13 décembre 2026);
 - les fonds et les services de la carte interactive du scénario 3, nommés par son bouton « Sources ».
 
 GitHub Pages fait conserver chaque fichier 10 minutes par le navigateur (`Cache-Control: max-age=600`). Pour qu'un rechargement ordinaire montre aussitôt une mise à jour publiée, `index.html` donne un numéro de version aux styles et aux scripts (`?v=`), à changer à chaque mise à jour; les fichiers de données sont revalidés à chaque lecture. Une page ouverte avant ce changement se met à jour par un rechargement forcé (Chrome : Cmd+Maj+R; Safari : Cmd+Option+R) ou après 10 minutes.
@@ -171,7 +171,7 @@ Ces vidéos ne sont pas hébergées dans ce répertoire GitHub : le site les ins
 | *Qimmiq: Canada's Arctic Dog* | Office national du film du Canada | ONF | Scénario 1 (entrée) |
 | Excuses du gouvernement du Canada pour l'abattage des chiens de traîneau (2024) | Chaîne à préciser | YouTube | Scénario 2 |
 | *Repatriation: Why cultural items are returning to their original home* (2025) | CBC Kids News | YouTube | Scénario 2 |
-| *Des objets spécifiques 3*, capsule des rencontres au cœur de la Collection ethnographique (six extraits) | La Boîte Rouge VIF | Vimeo (vidéo non répertoriée) | Scénarios 2 et 4 (entrée du scénario 4) |
+| *Des objets spécifiques 3*, capsule des rencontres au cœur de la Collection ethnographique (sept extraits) | La Boîte Rouge VIF | Vimeo (vidéo non répertoriée) | Scénario 2 (quatre extraits) et scénario 4 (entrée et deux extraits) |
 
 ## Crédits
 

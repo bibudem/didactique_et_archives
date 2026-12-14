@@ -18,7 +18,7 @@ Sortie par défaut : maquette-16x3.html (mur, 16:3), ou maquette-16x9.html avec 
 compléments, jamais dans le répertoire GitHub.
 Le fichier intègre la feuille de style, les scripts, les bibliothèques de lib/, les fichiers de donnees/, les pistes
 WebVTT, les vidéos et les images locales (en adresses data:). Les manifestes et les images de l'EDSR restent lus par IIIF,
-et les vidéos YouTube, Vimeo et Sketchfab par leurs lecteurs : une connexion Internet est nécessaire. La carte
+et les vidéos YouTube, Vimeo, TikTok et Sketchfab par leurs lecteurs : une connexion Internet est nécessaire. La carte
 interactive (scénario 3) s'ouvre depuis le site public, sans l'habillage du mur (une page d'un autre site ne se modifie pas).
 Python 3 seulement, sans module externe.
 """
