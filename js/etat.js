@@ -174,15 +174,17 @@
       const nom = !s.entree ? 'Vidéo' : s.entree.type === 'modele3d' ? 'Modèle 3D' : s.entree.type === 'photo360' ? 'Photo 360' : 'Photographie';
       // libellé : le nom de la vidéo (titre_video)
       // la vidéo du scénario joue en boucle : elle continue de jouer, réduite (soir du 12 novembre 2026)
+      const extrait = s.video_extrait || {};   // extrait d'une vidéo Vimeo : { debut, fin } en secondes (13 décembre 2026)
       E.sourceVideo = { libelle: s.titre_video || nom, src: adresse(s.video), secours: secours(s.video), repeter: true, sousTitres: s.textes.sousTitres,
-                        credit: s.credit, creditCourt: s.credit_court, absente: nom + ' du scénario : à venir' };
+                        credit: s.credit, creditCourt: s.credit_court, absente: nom + ' du scénario : à venir', debut: extrait.debut, fin: extrait.fin };
       Mur.video.charger(E.sourceVideo);
       if (E.vue === 'B' && s.video) Mur.video.lecture();   // la vidéo du scénario démarre aussitôt, au centre
     }
     E.videoScenario = false;   // option A : la vidéo de départ est au centre; elle n'a plus à revenir en grand
     // objet de départ, au début du fil : sa vignette (l'objet, sinon l'image du scénario à l'accueil) et le pictogramme de son type
     const typeDepart = ent ? s.entree.type : 'video';
-    const objetDepart = ent || s.video
+    // vidéo à venir (site public) : ses moments restent sur la ligne des moments, tous visibles (13 décembre 2026)
+    const objetDepart = ent || s.video || (s.moments || []).some(m => m && m.objet)
       ? { id: ent ? ent.id : 'video', titre: ent ? (ent.titre_court || ent.titre) : (s.titre_video || 'Vidéo'),
           court: ent ? (ent.titre_court || ent.titre) : 'Vidéo',
           vignette: ent ? ent.id : sc.image, src: !ent && sc.image && !/^\d+(\.\d+)*\/\d+$/.test(sc.image) ? adresse(sc.image) : null,
@@ -198,7 +200,7 @@
        une source s'ouvre et reprend quand on la réduit (10 décembre 2026, à la demande de l'équipe) */
     clearInterval(E.minuterieMoments);
     const lecteur = Mur.video.element;
-    const aTemps = !!objetDepart && objetDepart.moments.some(m => m.timecode != null);
+    const aTemps = !!objetDepart && (!!ent || !!s.video) && objetDepart.moments.some(m => m.timecode != null);
     if (!ent && aTemps && lecteur && !lecteur.integre && lecteur.addEventListener) {
       const ceScenario = E.scenario;
       Mur.pile.temps(lecteur.currentTime || 0);
@@ -720,7 +722,9 @@
         const vals = e.valeurs.filter(v => !ATTENTE.test(v)).map(v => v.replace(/^https?:\/\//, ''));
         if (e.etiquette === 'Titre' && vals.join(' ') === ch.titre) continue;   // déjà en tête de la notice
         const nom = /^[a-zà-ÿ]+$/.test(e.etiquette) ? e.etiquette.charAt(0).toUpperCase() + e.etiquette.slice(1) : e.etiquette;   // « description » → « Description »; les autres étiquettes telles quelles
-        champs.push([nom, vals.length ? vals.join(' · ') : null]);
+        // note vide dans le manifeste (« [placeholder] ») : celle de l'équipe, s'il y en a une (notesEquipe; 13 décembre 2026)
+        const note = nom === 'Note pédagogique' ? valeur(ch.note_pedagogique) : nom === 'Note de contextualisation' ? valeur(ch.note_contextualisation) : null;
+        champs.push([nom, vals.length ? vals.join(' · ') : note]);
       }
       if (!champs.some(c => c[0] === 'Note pédagogique')) champs.push(['Note pédagogique', valeur(ch.note_pedagogique)]);
       if (!champs.some(c => c[0] === 'Note de contextualisation') && valeur(ch.note_contextualisation)) champs.push(['Note de contextualisation', valeur(ch.note_contextualisation)]);

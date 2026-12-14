@@ -1,0 +1,101 @@
+{
+ "id": "scenario-4",
+ "titre": "Sur le territoire : chasser, hier et aujourd'hui",
+ "question": "Comment les gestes et les outils de la chasse se transmettent-ils et s'adaptent-ils, hier et aujourd'hui ?",
+ "a_valider": "titre, titre court, question et consignes : propositions provisoires (13 décembre 2026)",
+ "video": null,
+ "video_extrait": null,
+ "titre_video": "Sur le territoire en traîneau",
+ "sous_titres": null,
+ "credit": "à compléter. Des objets spécifiques 3 [vidéo], extrait de 13:40 à 21:16. Vimeo.",
+ "credit_court": "à compléter (participantes, réalisation), Collection ethnographique UdeM",
+ "moments": [
+  {
+   "objet": "s4-a-venir-1",
+   "timecode": 0,
+   "libelle": "les patins"
+  },
+  {
+   "objet": "s4-a-venir-2",
+   "timecode": 389,
+   "libelle": "la chasse"
+  },
+  {
+   "objet": "s4-a-venir-5",
+   "timecode": 389,
+   "libelle": null
+  }
+ ],
+ "parcours": {
+  "depart": null,
+  "cartes": {
+   "s4-a-venir-2": [
+    {
+     "libelle": "la chasse au phoque",
+     "vers": "s4-a-venir-3"
+    }
+   ],
+   "s4-a-venir-3": [
+    {
+     "libelle": "Chasser et pêcher sur la glace (Parry, 1824)",
+     "vers": "parry-1824-p172"
+    },
+    {
+     "libelle": "l'eau qui tourbillonne",
+     "vers": "ethno-23.3"
+    },
+    {
+     "libelle": "les indicateurs",
+     "vers": "ethno-23.5"
+    }
+   ],
+   "ethno-23.5": [
+    {
+     "x": 0.3,
+     "y": 0.3,
+     "libelle": "respecter le phoque",
+     "vers": "s4-a-venir-4"
+    },
+    {
+     "x": 0.7,
+     "y": 0.72,
+     "libelle": "Source à venir",
+     "vers": "s4-a-venir-6"
+    }
+   ],
+   "s4-a-venir-6": [
+    {
+     "libelle": "Source à venir",
+     "vers": "s4-a-venir-7"
+    }
+   ],
+   "s4-a-venir-7": [
+    {
+     "libelle": "Source à venir",
+     "vers": "s4-a-venir-8"
+    }
+   ],
+   "s4-a-venir-8": [
+    {
+     "libelle": "Source à venir",
+     "vers": "s4-a-venir-9"
+    }
+   ]
+  }
+ },
+ "objets": [
+  "s4-a-venir-1",
+  "s4-a-venir-2",
+  "s4-a-venir-3",
+  "ethno-23.5",
+  "ethno-23.3",
+  "s4-a-venir-4",
+  "parry-1824-p172",
+  "s4-a-venir-5",
+  "s4-a-venir-6",
+  "s4-a-venir-7",
+  "s4-a-venir-8",
+  "s4-a-venir-9"
+ ],
+ "consignes": "regarde la vidéo et explore les sources qui apparaissent à chaque moment. Compare les gestes et les outils d'aujourd'hui avec ceux des images et des objets d'autrefois : qu'est-ce qui se transmet, qu'est-ce qui change ?"
+}

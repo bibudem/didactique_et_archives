@@ -426,7 +426,8 @@
       if (fin) p.set('end', fin);
       return 'https://www.youtube.com/embed/' + encodeURIComponent(v.id) + '?' + p;
     }
-    if (v.service === 'vimeo') return 'https://player.vimeo.com/video/' + encodeURIComponent(v.id) + '?title=0&byline=0&portrait=0&dnt=1#t=' + debut + 's';
+    // vidéo Vimeo non répertoriée : son code h= vient en premier (help.vimeo.com, article 12426470858001)
+    if (v.service === 'vimeo') return 'https://player.vimeo.com/video/' + encodeURIComponent(v.id) + '?' + (v.h ? 'h=' + encodeURIComponent(v.h) + '&' : '') + 'title=0&byline=0&portrait=0&dnt=1#t=' + debut + 's';
     return null;
   }
   /* fin d'un extrait Vimeo : le lecteur n'a pas de paramètre de fin; on écoute son temps (API postMessage du lecteur, sans

@@ -176,8 +176,34 @@
      le couvre. Même interface minimale qu'un élément <video> pour ce module : paused, ended, play(), pause(). */
   const MOTIF_ONF = /(?:onf|nfb)\.ca\/film\/([\w-]+)/;
   function idONF(src) { const m = MOTIF_ONF.exec(String(src || '')); return m ? m[1] : null; }
+  /* Vidéo Vimeo (13 décembre 2026) : extrait d'une capsule, inséré par le lecteur de Vimeo, comme le film de l'ONF.
+     Adresses acceptées : vimeo.com/ID, vimeo.com/ID/CODE ou player.vimeo.com/video/ID?h=CODE; le code h= est exigé
+     pour une vidéo non répertoriée (help.vimeo.com, article 12426470858001). L'extrait : source.debut et source.fin (s). */
+  const MOTIF_VIMEO = /vimeo\.com\/(?:video\/)?(\d+)(?:\/([\da-f]+))?/;
+  function adresseVimeo(src, source) {
+    const m = MOTIF_VIMEO.exec(String(src || ''));
+    if (!m) return null;
+    const h = m[2] || (/[?&]h=([\da-f]+)/.exec(src) || [])[1];
+    const debut = Math.max(0, Math.floor(Number(source.debut) || 0));
+    return 'https://player.vimeo.com/video/' + m[1] + '?' + (h ? 'h=' + h + '&' : '') + 'title=0&byline=0&portrait=0&dnt=1#t=' + debut + 's';
+  }
+  // fin de l'extrait : on écoute le temps du lecteur (API postMessage de Vimeo, sans bibliothèque); à la fin, retour au début
+  function bornerVimeo(f, debut, fin) {
+    const ecoute = e => {
+      if (!f.isConnected) { window.removeEventListener('message', ecoute); return; }
+      if (e.source !== f.contentWindow || e.origin !== 'https://player.vimeo.com') return;
+      let d;
+      try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; }
+      if (!d) return;
+      const envoyer = (method, value) => f.contentWindow.postMessage(JSON.stringify(value == null ? { method } : { method, value }), e.origin);
+      if (d.event === 'ready') envoyer('addEventListener', 'timeupdate');
+      else if (d.event === 'timeupdate' && d.data && d.data.seconds >= fin) { envoyer('pause'); envoyer('setCurrentTime', debut); }
+    };
+    window.addEventListener('message', ecoute);
+  }
+
   class LecteurIntegre extends EventTarget {
-    constructor(film, source) {
+    constructor(adresse, source) {
       super();
       this.integre = true; this.paused = true; this.ended = false; this.duration = NaN; this.currentTime = 0; this.muted = false;
       this.error = null; this.dataset = {};
@@ -187,7 +213,11 @@
       f.title = source.libelle;
       f.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture');
       f.setAttribute('allowfullscreen', '');
-      f.src = 'https://www.nfb.ca/film/' + film + '/embed/player/';
+      f.src = adresse;
+      if (/^https:\/\/player\.vimeo\.com\//.test(adresse)) {
+        f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+        if (source.fin) bornerVimeo(f, Math.floor(Number(source.debut) || 0), Number(source.fin));
+      }
       this.racine.appendChild(f);
     }
     play() { return Promise.resolve(); }
@@ -195,7 +225,7 @@
     detruire() { this.racine.remove(); }
   }
 
-  /* source : { libelle, src, sousTitres (texte WebVTT), credit, creditCourt, boucle, repeter, absente } ou null.
+  /* source : { libelle, src, sousTitres (texte WebVTT), credit, creditCourt, boucle, repeter, absente, debut, fin } ou null.
      repeter : en boucle, avec le son (vidéos des scénarios, depuis le soir du 12 novembre 2026).
      L'élément <video> est recréé à chaque chargement : les pistes ajoutées par addTextTrack ne se retirent pas. */
   function charger(source) {
@@ -222,8 +252,12 @@
       return;
     }
     const onf = yt ? null : idONF(source.src);
+    const vimeo = yt || onf ? null : adresseVimeo(source.src, source);
     if (yt) chargerYouTube(yt, source);
-    else if (onf) { V.video = new LecteurIntegre(onf, source); V.el.hote.appendChild(V.video.racine); }
+    else if (onf || vimeo) {
+      V.video = new LecteurIntegre(onf ? 'https://www.nfb.ca/film/' + onf + '/embed/player/' : vimeo, source);
+      V.el.hote.appendChild(V.video.racine);
+    }
     else chargerFichier(source);
     const v = V.video;
 
