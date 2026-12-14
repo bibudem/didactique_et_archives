@@ -98,7 +98,9 @@
   "s4-a-venir-4",
   "s4-a-venir-5",
   "s4-a-venir-6",
-  "s4-a-venir-7"
+  "s4-a-venir-7",
+  "vimeo-sur-le-territoire"
  ],
- "consignes": "regarde la vidéo et explore les sources qui apparaissent à chaque moment. Compare les gestes et les outils d'aujourd'hui avec ceux des images et des objets d'autrefois : qu'est-ce qui se transmet, qu'est-ce qui change ?"
+ "consignes": "regarde la vidéo et explore les sources qui apparaissent à chaque moment. Compare les gestes et les outils d'aujourd'hui avec ceux des images et des objets d'autrefois : qu'est-ce qui se transmet, qu'est-ce qui change ?",
+ "notice_depart": "vimeo-sur-le-territoire"
 }

@@ -195,6 +195,11 @@
                        : (s.moments || []).filter(m => m && m.objet).map(m => ({ objet: m.objet, libelle: m.libelle || null, timecode: m.timecode != null ? Number(m.timecode) : null })) }
       : null;
     Mur.pile.charger({ objets: E.objets, titre: s.titre, parcours, vide, main: true, objetDepart });
+    /* Notice de l'objet de départ (14 décembre 2026, à la demande de l'équipe) : le pictogramme (i), dans la bande du bas, ouvre
+       sa carte (l'image ou la vidéo, avec sa notice), comme une source; le X la referme et ramène l'objet de départ. Objet : celui de
+       l'entrée; vidéo : l'objet « notice_depart » de scenario-N.json, s'il y en a un */
+    E.noticeDepart = ent ? ent.id : (s.notice_depart && E.objets.has(s.notice_depart) ? s.notice_depart : null);
+    $('btn-notice-depart').hidden = !E.noticeDepart;
     /* Moments à timecode : ils apparaissent au fil de la vidéo, si son lecteur donne le temps (YouTube, fichier, Vimeo depuis le
        13 décembre 2026); sinon (lecteur de l'ONF), au fil
        d'une minuterie qui part à l'arrivée et ne compte que pendant que l'objet de départ est affiché : elle s'arrête quand
@@ -430,15 +435,18 @@
      le 10 décembre 2026) */
   function champsLocaux(o) {
     const equipe = !o.texte_indicatif;
-    return { titre: o.titre, createur: liste(o.createur), collectivite: liste(o.collectivite), date: liste(o.date), description: liste(o.description), dimensions: liste(o.dimensions),
+    return { titre: o.titre, createur: liste(o.createur), collectivite: liste(o.collectivite), date: liste(o.date), epoque: liste(o.epoque), description: liste(o.description), dimensions: liste(o.dimensions),
              source: liste(o.source || (equipe ? o.credit : null)), droits: liste(o.droits), lien: liste(o.lien), licence: liste(o.licence),
              note_pedagogique: liste(o.note_pedagogique || (equipe ? o.texte_pedagogique : null)), note_contextualisation: liste(equipe ? o.contextualisation : null) };
   }
-  // Objet de l'EDSR : la notice vient du manifeste; les notes de l'équipe s'y ajoutent quand le manifeste n'en a pas (13 décembre 2026)
+  // Objet de l'EDSR : la notice vient du manifeste; les notes de l'équipe s'y ajoutent quand le manifeste n'en a pas (13 décembre 2026);
+  // depuis le 14 décembre 2026, aussi l'époque représentée et le crédit complet de la fiche de l'équipe (remplirDescription)
   function notesEquipe(o, ch) {
     const loc = champsLocaux(o);
     if (!valeur(ch.note_pedagogique)) ch.note_pedagogique = loc.note_pedagogique;
     if (!valeur(ch.note_contextualisation)) ch.note_contextualisation = loc.note_contextualisation;
+    ch.epoque = loc.epoque;
+    ch.source_equipe = liste(o.texte_indicatif ? null : o.credit);
     return ch;
   }
 
@@ -738,8 +746,11 @@
       }
       if (!champs.some(c => c[0] === 'Note pédagogique')) champs.push(['Note pédagogique', valeur(ch.note_pedagogique)]);
       if (!champs.some(c => c[0] === 'Note de contextualisation') && valeur(ch.note_contextualisation)) champs.push(['Note de contextualisation', valeur(ch.note_contextualisation)]);
+      // fiche de l'équipe (14 décembre 2026) : l'époque représentée et, si le manifeste n'a pas de source, le crédit complet
+      if (valeur(ch.epoque)) champs.push(['Époque représentée', valeur(ch.epoque)]);
+      if (valeur(ch.source_equipe) && !champs.some(c => c[0] === 'Source')) champs.push(['Source', valeur(ch.source_equipe)]);
     } else {
-      champs.push(['Créateur', valeur(ch.createur)], ['Collectivité', valeur(ch.collectivite)], ['Date', valeur(ch.date)],
+      champs.push(['Créateur', valeur(ch.createur)], ['Collectivité', valeur(ch.collectivite)], ['Date', valeur(ch.date)], ['Époque représentée', valeur(ch.epoque)],
         ['Autre titre', valeur(ch.autre_titre)], ['Description', valeur(ch.description)], ['Dimensions', valeur(ch.dimensions)],
         ['Source', valeur(ch.source)], ['Droits', valeur(ch.droits)], ['Note pédagogique', valeur(ch.note_pedagogique)],
         ['Licence', valeur(ch.licence)]);
@@ -1099,6 +1110,7 @@
     // vidéo de départ touchée (toucherVideo) : lecteur de la page (vidéo, voile de YouTube) ou lecteur de l'ONF (autre site)
     $('video-bloc').addEventListener('pointerdown', () => toucherVideo());
     $('btn-fermer-objet').addEventListener('click', () => { fermerObjetDepart(); noter('objet de départ fermé'); });
+    $('btn-notice-depart').addEventListener('click', () => { if (E.noticeDepart && Mur.pile.auDepart) Mur.pile.choisir(E.noticeDepart, 'Notice'); });
     // inactivité : tout toucher, toute touche, ou un toucher dans un lecteur (la page perd le focus), relance l'attente
     ['pointerdown', 'keydown', 'wheel'].forEach(t => document.addEventListener(t, () => { if (E.base === 'B') relancerInactivite(); }, { capture: true, passive: true }));
     window.addEventListener('blur', () => { if (E.base === 'B') relancerInactivite(); });

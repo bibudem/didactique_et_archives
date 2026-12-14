@@ -12,7 +12,7 @@
 <!-- Version des fichiers (?v=) : à changer à chaque mise à jour. GitHub Pages fait conserver chaque fichier 10 minutes par le
      navigateur (Cache-Control: max-age=600, vérifié le 10 décembre 2026) : sans ce numéro, une page rechargée conserve les
      anciens scripts. Avec lui, un rechargement ordinaire lit la nouvelle page, donc les nouveaux fichiers. -->
-<link rel="stylesheet" href="css/mur.css?v=20261213-2600">
+<link rel="stylesheet" href="css/mur.css?v=20261214-1530">
 </head>
 <body>
 <!--
@@ -107,6 +107,8 @@
         </div>
       </div>
       <div id="video-commandes">
+        <!-- notice de l'objet de départ (14 décembre 2026), au début de la ligne des moments : ouvre sa carte, avec sa notice (js/etat.js) -->
+        <button type="button" id="btn-notice-depart" class="icone seule" aria-label="Notice de l'objet de départ" title="Notice" hidden><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg></button>
         <!-- fil (option A, 10 décembre 2026; js/pile.js) : une vignette par image vue; toucher une vignette y revient -->
         <div id="fil" role="group" aria-label="Moments"></div>
         <div id="ligne-temps" role="group" aria-label="Fil des choix">
@@ -174,20 +176,20 @@
 <!-- inactivité (10 décembre 2026; js/etat.js) : un toucher annule le retour à l'accueil -->
 <div id="avertissement" role="alertdialog" aria-labelledby="avertissement-texte" hidden><p id="avertissement-texte"></p><button type="button" id="btn-rester" class="bouton">Rester</button></div>
 
-<script src="js/toucher.js?v=20261213-2600"></script>
+<script src="js/toucher.js?v=20261214-1530"></script>
 <script src="lib/openseadragon.min.js"></script>
 <script src="lib/model-viewer-umd.min.js"></script>
-<script src="js/iiif.js?v=20261213-2600"></script>
-<script src="js/visionneuse.js?v=20261213-2600"></script>
-<script src="js/pile.js?v=20261213-2600"></script>
-<script src="js/video.js?v=20261213-2600"></script>
-<script src="js/tableau-blanc.js?v=20261213-2600"></script>
-<script src="js/carte-interactive.js?v=20261213-2600"></script>
-<script src="js/entree.js?v=20261213-2600"></script>
-<script src="js/filigrane.js?v=20261213-2600"></script>
-<script src="js/ouverture.js?v=20261213-2600"></script>
-<script src="js/parcours.js?v=20261213-2600"></script>
-<script src="js/etat.js?v=20261213-2600"></script>
-<script src="js/edition.js?v=20261213-2600"></script>
+<script src="js/iiif.js?v=20261214-1530"></script>
+<script src="js/visionneuse.js?v=20261214-1530"></script>
+<script src="js/pile.js?v=20261214-1530"></script>
+<script src="js/video.js?v=20261214-1530"></script>
+<script src="js/tableau-blanc.js?v=20261214-1530"></script>
+<script src="js/carte-interactive.js?v=20261214-1530"></script>
+<script src="js/entree.js?v=20261214-1530"></script>
+<script src="js/filigrane.js?v=20261214-1530"></script>
+<script src="js/ouverture.js?v=20261214-1530"></script>
+<script src="js/parcours.js?v=20261214-1530"></script>
+<script src="js/etat.js?v=20261214-1530"></script>
+<script src="js/edition.js?v=20261214-1530"></script>
 </body>
 </html>

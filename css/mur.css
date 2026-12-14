@@ -989,6 +989,9 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 #scene.un-objet :is(#btn-precedente, #btn-suivante, #rangee, #ligne-temps) { display: none !important; }
 #fil { display: none; }
 #scene.un-objet #fil { display: flex; align-items: center; gap: var(--fil-ecart); min-width: 0; }
+/* notice de l'objet de départ (14 décembre 2026) : pictogramme (i) au début de la ligne des moments, au départ seulement */
+#btn-notice-depart { flex: none; margin-right: var(--fil-ecart, 20px); }
+#scene:not(.un-objet) #btn-notice-depart, #scene:not(.au-depart) #btn-notice-depart, #scene.edition #btn-notice-depart { display: none; }
 /* un élément du fil : la vignette ronde, son nom en dessous (deux lignes au plus); l'élément affiché au centre : plus
    grand, cerclé de blanc, son nom en semi-gras (10 décembre 2026) */
 #scene.un-objet #fil { align-items: flex-start; }
