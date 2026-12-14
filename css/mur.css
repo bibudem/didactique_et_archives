@@ -196,7 +196,7 @@ p { margin: 0; }
 .detail-choix .zone-point { position: relative; inset: auto; flex: none; width: var(--point); height: var(--point); }
 .carte-image { cursor: pointer; }
 /* Cartes sans image (13 décembre 2026, à la demande de l'équipe; js/pile.js) : extrait d'ouvrage, vidéo (YouTube, Vimeo),
-   modèle 3D en ligne (Sketchfab). Le cadre garde ses proportions (texte 4:3, vidéo et 3D 16:9); le lecteur l'occupe en
+   modèle 3D en ligne (Sketchfab). Le cadre conserve ses proportions (texte 4:3, vidéo et 3D 16:9); le lecteur l'occupe en
    entier. L'extrait : un à la fois, en gros caractères (au moins 4,5:1 sur le fond, WCAG 1.4.3), sa référence en dessous;
    il défile s'il ne tient pas; des points pour passer au suivant (cibles d'au moins 24 px, WCAG 2.5.8). */
 .carte-image.carte-texte, .carte-image.carte-video, .carte-image.carte-sketchfab { cursor: default; background: #1c1c1c; }
@@ -1046,6 +1046,10 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 .carte-notice #objet-description dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
 .carte-notice #objet-description dt { margin-top: 0.55em; font-size: 0.88em; }
 .carte-notice #objet-description dd { line-height: 1.45; }
+/* Notice complète au toucher d'un pictogramme, au bas des notes (13 décembre 2026, à la demande de l'équipe; js/etat.js) */
+.carte-notice #objet-description .notice-bascule { margin: 0.6em 0 0.2em; }
+.carte-notice #objet-description .notice-bascule[aria-expanded="true"] { background: var(--texte); color: #111; }
+.carte-notice #objet-description .notice-complete[hidden] { display: none; }
 #scene.un-objet .entree-tour img { object-position: 50% 50%; }
 #scene.un-objet.au-depart .entree-tour:not(.tourne) .detail.vue-active { display: block; }
 #scene.un-objet.au-depart .entree-tour:not(.montre):not(.tourne) .main-toucher { opacity: 1; visibility: visible; }

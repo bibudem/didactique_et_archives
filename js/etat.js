@@ -683,7 +683,7 @@
   /* champs du manifeste jamais affichés dans les notices (10 décembre 2026, à la demande de l'équipe) : le champ interne
      de l'EDSR, le lien permanent et les noms de fichiers de numérisation (« No image », « Source »), sans utilité pour les
      lecteurs (la vérification des notices, ?notices=1, conserve le lien permanent) */
-  const CHAMPS_INTERNES = ['coll_uuid', 'Permalien', 'dc.identifier.uri', 'No image', 'Source'];
+  const CHAMPS_INTERNES = ['coll_uuid', 'comm_uuid', 'Permalien', 'dc.identifier.uri', 'No image', 'Source'];   // comm_uuid : 13 décembre 2026
   /* Notice en couches (10 décembre 2026, à la demande de l'équipe; V&A, « Gallery Text at the V&A : A Ten Point Guide » :
      l'essentiel d'abord, puis les détails) :
      1. en-tête, comme un cartel de musée : le titre court, le titre complet, puis l'auteur, la date et les droits sur une ligne;
@@ -716,10 +716,19 @@
     const champs = [];
     if (ch.entrees && ch.entrees.length) {
       const ATTENTE = Mur.iiif.ATTENTE;
+      // valeur déjà affichée par un champ précédent (ex. Description, puis Vue, Note(s), Fonds; Collection, puis Sous-collection) :
+      // non répétée (13 décembre 2026, à la demande de l'équipe); la page de vérification montre tout
+      const vues = new Set([ch.titre]);
       for (const e of ch.entrees) {
         if (e.etiquette === 'Mot-clé (s)' || e.etiquette === 'Mots-clés') continue;
         if (CHAMPS_INTERNES.includes(e.etiquette)) continue;   // champ interne, lien permanent ou nom de fichier : sans utilité pour le lecteur
-        const vals = e.valeurs.filter(v => !ATTENTE.test(v)).map(v => v.replace(/^https?:\/\//, ''));
+        let vals = e.valeurs.filter(v => !ATTENTE.test(v)).map(v => v.replace(/^https?:\/\//, ''));
+        if (!verification && vals.length) {
+          const nouvelles = vals.filter(v => !vues.has(v.trim()));
+          vals.forEach(v => vues.add(v.trim()));
+          if (!nouvelles.length) continue;
+          vals = nouvelles;
+        }
         if (e.etiquette === 'Titre' && vals.join(' ') === ch.titre) continue;   // déjà en tête de la notice
         const nom = /^[a-zà-ÿ]+$/.test(e.etiquette) ? e.etiquette.charAt(0).toUpperCase() + e.etiquette.slice(1) : e.etiquette;   // « description » → « Description »; les autres étiquettes telles quelles
         // note vide dans le manifeste (« [placeholder] ») : celle de l'équipe, s'il y en a une (notesEquipe; 13 décembre 2026)
@@ -745,28 +754,53 @@
     if (cartel.length) d.appendChild(element('p', 'notice-cartel', cartel.map(val).join(' · ')));
     // 2. notes remplies, en paragraphes
     for (const n of NOTES) if (val(n)) d.appendChild(element('p', 'contexte', val(n)));
+    /* Dans une carte, sous des notes : le reste de la notice (groupes et mots-clés) paraît au toucher d'un pictogramme,
+       au bas du texte (13 décembre 2026, à la demande de l'équipe); sans note, la notice paraît d'emblée */
+    let dest = d;
+    if (!verification && d.closest('.carte-notice') && NOTES.some(n => val(n))) {
+      const bascule = element('button', 'icone seule notice-bascule');
+      bascule.type = 'button';
+      bascule.innerHTML = '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg>';
+      dest = element('div', 'notice-complete');
+      dest.hidden = true;
+      const etat = ouvert => {
+        bascule.setAttribute('aria-expanded', String(ouvert));
+        bascule.setAttribute('aria-label', ouvert ? 'Masquer la notice complète' : 'Afficher la notice complète');
+        bascule.title = bascule.getAttribute('aria-label');
+      };
+      etat(false);
+      bascule.addEventListener('click', () => {
+        dest.hidden = !dest.hidden;
+        etat(!dest.hidden);
+        const bloc = d.closest('.defilant'), k = bloc ? bloc.getBoundingClientRect().height / bloc.offsetHeight || 1 : 1;
+        if (!dest.hidden) d.scrollTo({ top: d.scrollTop + (dest.getBoundingClientRect().top - d.getBoundingClientRect().top) / k - 8, behavior: 'smooth' });
+        d.dispatchEvent(new Event('scroll'));   // repères de défilement (cache-bas, chevron)
+      });
+      d.append(bascule, dest);
+    }
     // 3. notice complète, par groupes
     const montrer = c => !cartel.includes(c[0]) && !doublon(c[0]) && (verification ? true : !!c[1]) && !(NOTES.includes(c[0]) && c[1]);
     const groupe = nom => { const g = GROUPES.find(x => x[1].includes(nom)); return g ? g[0] : 'Contenu'; };
     for (const [titre] of GROUPES) {
       const lignes = champs.filter(c => groupe(c[0]) === titre && montrer(c));
       if (!lignes.length) continue;
-      d.appendChild(element('h4', 'sous-titre', titre));
+      dest.appendChild(element('h4', 'sous-titre', titre));
       const dl = element('dl');
       for (const [nom, v] of lignes) {
         dl.appendChild(element('dt', null, nom));
         dl.appendChild(element('dd', v ? null : 'a-venir', v || 'à venir'));
       }
-      d.appendChild(dl);
+      dest.appendChild(dl);
     }
   }
 
   /* Notice (10 décembre 2026, à la demande de l'équipe) : la notice de l'EDSR au complet, comme avant le 9 décembre :
      sous le titre, toutes les entrées du manifeste, dans leur ordre, avec leurs étiquettes (remplirDescription); puis les
      mots-clés, ceux de donnees/objets.json et ceux de l'EDSR, sans doublons. Objet hors IIIF : les champs de
-     donnees/objets.json. Aucun bouton; ce qui dépasse défile. */
+     donnees/objets.json. Dans une carte, sous des notes, ce reste de la notice paraît au toucher du pictogramme (i)
+     (13 décembre 2026, remplirDescription); ce qui dépasse défile. */
   function niveaux(o, ch) {
-    const d = $('objet-description');
+    const d = $('objet-description').querySelector('.notice-complete') || $('objet-description');   // avec le reste de la notice
     const mots = motsCles(o, ch);
     if (mots.length) {
       d.appendChild(element('h4', 'sous-titre', 'Mots-clés'));
