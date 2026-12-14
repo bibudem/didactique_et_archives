@@ -75,7 +75,7 @@ Paramètres d'adresse :
 
 Chaque équipe ouvre son scénario sur son propre appareil, par exemple `index.html?ecran=16x9&scenario=1&parcours=1&equipe=1`; les trois écrans s'affichent côte à côte au mur. `trois-ecrans.html` simule cette disposition dans un seul navigateur.
 
-Sur des tablettes ou des cellulaires, sans passer par le site en ligne (par exemple pour la maquette) : un portable sert le dossier sur le réseau local, `python3 -m http.server 8000 --bind 0.0.0.0`, et chaque appareil ouvre `http://<adresse du portable>:8000/` (adresse : `ipconfig getifaddr en0` sur macOS). Testé le 14 décembre 2026 avec un cellulaire, sur le réseau sans fil de l'Université : les appareils s'y joignent. Le portable doit rester allumé et sur le même réseau; son adresse peut changer d'une connexion à l'autre. Ctrl+C arrête le serveur.
+Sur des tablettes ou des cellulaires, sans passer par le site en ligne (par exemple pour la maquette, rangée dans `_maquettes/`, que git ignore) : un portable sert le dossier sur le réseau local, `python3 -m http.server 8000 --bind 0.0.0.0`, et chaque appareil ouvre `http://<adresse du portable>:8000/` (adresse : `ipconfig getifaddr en0` sur macOS). Testé le 14 décembre 2026 avec un cellulaire, sur le réseau sans fil de l'Université : les appareils s'y joignent, et la vidéo d'ouverture (YouTube) joue, avec le son. Le portable doit rester allumé et sur le même réseau; son adresse peut changer d'une connexion à l'autre. Ctrl+C arrête le serveur.
 
 ### Parcours enregistré
 

@@ -15,3 +15,6 @@ medias/photo-course-*.jpg
 
 # configuration locale de la copie vers Teams
 synchro-teams.conf
+
+# maquette complète (sources pas encore autorisées) : jamais dans le répertoire GitHub (14 décembre 2026)
+_maquettes/

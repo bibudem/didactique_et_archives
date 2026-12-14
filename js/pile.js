@@ -354,7 +354,8 @@
        ensuite, même quand on revient à cette carte. */
     cadre.tabIndex = 0;
     cadre.setAttribute('role', 'button');
-    const fin = P.main && !P.edition && k === P.i && !zones.length && !sansImage(o);   // bout du chemin (scénarios 1 et 3)
+    // bout du chemin (scénarios 1 et 3); pas sur la carte de l'objet de départ, ouverte pour sa notice (14 décembre 2026)
+    const fin = P.main && !P.edition && k === P.i && !zones.length && !sansImage(o) && !(P.objetDepart && h.id === P.objetDepart.id);
     cadre.setAttribute('aria-label', sansImage(o) ? 'Afficher la notice : ' + libelle(h.id)
       : (zones.length ? 'Afficher la notice et les éléments de l\'image : ' : 'Afficher la notice de l\'image : ') + libelle(h.id) + (fin ? ' (fin du chemin)' : ''));
     cadre.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === cadre) { e.preventDefault(); cadre.click(); } });
