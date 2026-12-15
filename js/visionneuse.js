@@ -27,6 +27,12 @@
       return ramener(new O.Point(x, y));
     };
     O.setString('Errors.OpenFailed', 'Image non ouverte.');   // message d'OpenSeadragon, en français
+    /* Tablettes et cellulaires (14 décembre 2026) : la page est réduite (k < 1), mais OpenSeadragon dessinait l'image à la taille
+       de la page (1 920 px de large en 16:9) multipliée par la densité de l'écran (2 ou 3) : beaucoup de mémoire, et le navigateur
+       rechargeait la page. L'image se dessine maintenant à la taille réellement affichée (densité × k, au moins 1) : même netteté,
+       de 3 à 9 fois moins de mémoire. Au mur (k = 1, densité 1), rien ne change. */
+    const densiteOriginale = O.getCurrentPixelDensityRatio;
+    O.getCurrentPixelDensityRatio = function () { return Math.max(1, densiteOriginale.call(O) * Math.min(1, k)); };
     O.__murCorrige = true;
   }
 
@@ -39,6 +45,7 @@
 
   function ouvrir(element, svc, options) {
     corriger();
+    window.OpenSeadragon.pixelDensityRatio = window.OpenSeadragon.getCurrentPixelDensityRatio();   // selon l'échelle actuelle (k)
     return window.OpenSeadragon(Object.assign({
       element: element,
       tileSources: svc ? svc + '/info.json' : undefined,

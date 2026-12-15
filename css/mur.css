@@ -36,7 +36,8 @@ html, body { overscroll-behavior: none; touch-action: pan-x pan-y; }
 body { overflow: hidden; font-family: "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif; color: var(--texte); }
 body.defilement { overflow: auto; }
 
-#cadre { position: relative; width: 100%; height: 100%; }
+#cadre { position: relative; width: 100%; height: 100%; overflow: hidden; }   /* la page réduite ne déborde pas : sur un cellulaire, le navigateur
+   élargissait sinon la zone d'affichage à la taille non réduite de la page (14 décembre 2026) */
 body.defilement #cadre { height: auto; }
 
 #scene {
@@ -203,7 +204,8 @@ p { margin: 0; }
    entier. L'extrait : un à la fois, en gros caractères (au moins 4,5:1 sur le fond, WCAG 1.4.3), sa référence en dessous;
    il défile s'il ne tient pas; des points pour passer au suivant (cibles d'au moins 24 px, WCAG 2.5.8). */
 .carte-image.carte-texte, .carte-image.carte-video, .carte-image.carte-sketchfab { cursor: default; background: #1c1c1c; }
-.carte-image > iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+.carte-image > :is(iframe, video) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+.carte-image > video { background: #000; object-fit: contain; }   /* fichier vidéo (maquette, 14 décembre 2026) */
 .carte-texte { container-type: size; }
 .texte-bloc { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 3cqmin; padding: 6cqmin 7cqmin 4cqmin; }
 .texte-extrait { flex: 1; min-height: 0; margin: 0; overflow-y: auto; color: #f1f1f1; font-size: 4.2cqmin; line-height: 1.5; text-wrap: pretty; }
@@ -994,6 +996,12 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 #scene.un-objet #fil { display: flex; align-items: center; gap: var(--fil-ecart); min-width: 0; }
 /* notice de l'objet de départ (14 décembre 2026) : pictogramme (i) au début de la ligne des moments, au départ seulement */
 #btn-notice-depart { flex: none; margin-right: var(--fil-ecart, 20px); }
+/* même aspect que les vignettes de la ligne des moments (15 décembre 2026, à la demande de l'équipe) : cercle de même taille, même
+   contour et même ombre, aligné sur les cercles (libellé vide); pictogramme (i) au trait, comme les autres pictogrammes */
+#btn-notice-depart[hidden] { display: none; }   /* .fil-element l'afficherait sinon */
+#btn-notice-depart .fil-libelle { min-height: 1.2em; }   /* libellé vide, de la hauteur d'une ligne : cercle aligné sur ceux des vignettes */
+.fil-notice { display: flex; align-items: center; justify-content: center; color: var(--texte); }
+.fil-notice svg { width: 55%; height: 55%; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
 #scene:not(.un-objet) #btn-notice-depart, #scene:not(.au-depart) #btn-notice-depart, #scene.edition #btn-notice-depart { display: none; }
 /* un élément du fil : la vignette ronde, son nom en dessous (deux lignes au plus); l'élément affiché au centre : plus
    grand, cerclé de blanc, son nom en semi-gras (10 décembre 2026) */

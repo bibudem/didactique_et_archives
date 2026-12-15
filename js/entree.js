@@ -328,10 +328,10 @@
     if (N.osd) { N.osd.viewport.zoomBy(facteur); N.osd.viewport.applyConstraints(); }
   }
 
-  // « Réinitialiser » l'entrée : vue de départ
-  function reinitialiser() {
+  // « Réinitialiser » l'entrée : vue de départ; immediat : sans animation (retour d'une source, js/etat.js)
+  function reinitialiser(immediat) {
     if (N.modele) { N.modele.cameraTarget = 'auto auto auto'; N.modele.cameraOrbit = ORBITE_DEPART; }
-    if (N.osd) N.osd.viewport.goHome();
+    if (N.osd && N.osd.world.getItemCount()) N.osd.viewport.goHome(!!immediat);
   }
 
   Mur.entree = { init, charger, vider, activer, reinitialiser, zoomer, points, montrer, get modele() { return N.modele; }, get active() { return !!N.def; }, get def() { return N.def; } };

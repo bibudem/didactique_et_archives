@@ -333,6 +333,9 @@
     if (oui) {
       fermerObjet();
       if (!avant) reprendreVideo();
+      // retour d'une source (15 décembre 2026, à la demande de l'équipe) : l'objet de départ revient à sa vue d'origine, sans le
+      // zoom sur le point touché
+      if (!avant && Mur.entree && Mur.entree.active) Mur.entree.reinitialiser(true);
     } else if (avant) arreterVideo();
   }
   function arreterVideo() {
@@ -1241,7 +1244,9 @@
       construireAccueil();
       viderVideo();
       appliquer();
-      noter('page ouverte', { scenario: '', detail: (E169 ? '16:9' : 'mur') + (SCENARIO ? ', scénario ' + SCENARIO + ' demandé' : '') });
+      // type d'ouverture (14 décembre 2026, diagnostic sur les tablettes) : navigation, rechargement (reload) ou retour (back_forward)
+      const nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0] || {}).type || '';
+      noter('page ouverte', { scenario: '', detail: (E169 ? '16:9' : 'mur') + (SCENARIO ? ', scénario ' + SCENARIO + ' demandé' : '') + (nav ? ', ' + nav : '') });
       const demande = SCENARIO ? scenarios.scenarios.find(x => x.numero === SCENARIO && x.donnees) : null;
       if (SCENARIO && !demande) console.warn('?scenario=' + SCENARIO + ' : scénario introuvable ou sans données; la page s\'ouvre normalement.');
       if (params.get('notices') === '1') afficherNotices();

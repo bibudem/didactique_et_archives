@@ -17,6 +17,8 @@
      "video"     YouTube ou Vimeo : « video » { "service": "youtube" | "vimeo", "id", "debut", "fin" } (secondes) :
                  seulement l'extrait, lu au toucher du bouton de lecture du lecteur; TikTok (13 décembre 2026) : { "service": "tiktok",
                  "id" }, toute la vidéo, dans une carte verticale (9:16);
+                 maquette seulement (14 décembre 2026) : { "service": "fichier", "fichier", "debut", "fin" }, une copie
+                 locale, placée à côté de la maquette;
      "sketchfab" modèle 3D en ligne : « sketchfab » (identifiant du modèle), manipulable dans la carte;
      "a_venir"   source pas encore diffusable sur le site public (droits à confirmer) : « Source à venir », sans titre ni
                  crédit; ses éléments mènent quand même aux sources suivantes (la maquette, elle, a la source complète).
@@ -419,6 +421,20 @@
     cadre.classList.add('carte-' + o.type);
     if (o.type === 'texte') { cadre.appendChild(blocTexte(o)); return; }
     if (o.type === 'a_venir') { cadre.appendChild(element('p', 'carte-attente', 'Source à venir')); return; }
+    /* fichier vidéo à côté de la maquette (14 décembre 2026, maquette seulement : copie locale d'une vidéo YouTube, lue
+       sans le lecteur du service) : { "service": "fichier", "fichier", "debut", "fin" }; l'extrait par un fragment #t= */
+    const vf = o.video || {};
+    if (o.type === 'video' && vf.service === 'fichier' && vf.fichier) {
+      const v = document.createElement('video');
+      v.controls = true;
+      v.playsInline = true;
+      v.preload = 'metadata';
+      v.setAttribute('aria-label', 'Vidéo : ' + (o.titre_court || o.titre || ''));
+      const debut = Math.max(0, Number(vf.debut) || 0), fin = vf.fin != null ? Number(vf.fin) : null;
+      v.src = (Mur.adresse ? Mur.adresse(vf.fichier) : vf.fichier) + (debut || fin ? '#t=' + debut + (fin ? ',' + fin : '') : '');
+      cadre.appendChild(v);
+      return;
+    }
     const adresse = lecteur(o);
     if (!adresse) { cadre.appendChild(element('p', 'carte-attente', o.type === 'video' ? 'Vidéo à venir' : 'Modèle 3D à venir')); return; }
     const f = document.createElement('iframe');

@@ -17,7 +17,8 @@ parallèle :
 Sortie par défaut : maquette-16x3.html (mur, 16:3), ou maquette-16x9.html avec --ecran 16x9, dans le dossier des
 compléments, jamais dans le répertoire GitHub.
 Le fichier intègre la feuille de style, les scripts, les bibliothèques de lib/, les fichiers de donnees/, les pistes
-WebVTT, les vidéos et les images locales (en adresses data:). Les manifestes et les images de l'EDSR restent lus par IIIF,
+WebVTT, les vidéos et les images locales (en adresses data:). Une vidéo désignée par un nom de fichier seul (ex. kywyyiiMjOA.mp4)
+n'est pas intégrée : elle se place à côté de la maquette, servie par outils/serveur.py (14 décembre 2026). Les manifestes et les images de l'EDSR restent lus par IIIF,
 et les vidéos YouTube, Vimeo, TikTok et Sketchfab par leurs lecteurs : une connexion Internet est nécessaire. La carte
 interactive (scénario 3) s'ouvre depuis le site public, sans l'habillage du mur (une page d'un autre site ne se modifie pas).
 Python 3 seulement, sans module externe.
@@ -139,7 +140,10 @@ def assembler(ecran):
         if m.startswith(("http://", "https://")):   # vidéo en ligne (YouTube, ONF) : lue par le réseau, non intégrée
             continue
         if not trouver(m):
-            print(f"avertissement : {m} absent, non intégré", file=sys.stderr)
+            if "/" not in m:   # vidéo à côté de la maquette (14 décembre 2026) : lue par outils/serveur.py, non intégrée
+                print(f"vidéo à côté de la maquette : {m} (à placer dans le même dossier)")
+            else:
+                print(f"avertissement : {m} absent, non intégré", file=sys.stderr)
             continue
         integre[m] = data_uri(m, "video/mp4")
 
