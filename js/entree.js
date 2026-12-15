@@ -15,7 +15,8 @@
    vignette de la source où elle mène, avec son libellé; toucher la vignette pose cette source sur la pile. En mode édition,
    les points conservent leur vignette ronde, toujours visible. Photo 360 et image; le modèle 3D conserve ses points visibles.
    L'objet seul d'abord (15 décembre 2026, à la demande de l'équipe; comme les cartes, js/pile.js) : ses zones et la main
-   paraissent 5 secondes après l'image, à son arrivée et à chaque retour d'une source; en mode édition, tout de suite.
+   paraissent 5 secondes après l'image, à son arrivée et à chaque retour d'une source, ou dès qu'on touche l'objet; en mode
+   édition, tout de suite.
    Coin de l'image (15 décembre 2026, à la demande de l'équipe) : la source en filigrane (en bas à droite) et le plein écran
    (en haut à droite) se placent sur les coins de l'image telle qu'elle paraît à sa vue de départ, et non sur ceux de sa
    zone : variables --media-haut, --media-droite et --media-bas de #video-bloc (css/mur.css). */
@@ -26,6 +27,10 @@
   const N = { el: {}, rappels: {}, def: null, modele: null, osd: null, tour: null, atteints: new Set() };
   const DELAI_POINTS = 5000;   // l'objet seul, sans ses zones, pendant 5 secondes (comme DELAI_POINTS de js/pile.js)
 
+  function montrerZones() {
+    clearTimeout(N.delai);
+    if (N.el.hote) N.el.hote.classList.remove('points-differes');
+  }
   // zones et main cachées 5 secondes (classe points-differes de l'hôte, css/mur.css); relancé à chaque appel
   function differer() {
     clearTimeout(N.delai);
@@ -52,7 +57,11 @@
     bloc.style.setProperty('--media-bas', y + 'px');
   }
 
-  function init(o) { N.el = o.elements; N.rappels = o.rappels; }   // elements : { hote }
+  function init(o) {   // elements : { hote }
+    N.el = o.elements; N.rappels = o.rappels;
+    // toucher l'objet pendant ses 5 secondes seul : ses zones et la main paraissent aussitôt (15 décembre 2026, à la demande de l'équipe)
+    if (N.el.hote) N.el.hote.addEventListener('click', montrerZones);
+  }
 
   /* def : { type: 'modele3d' | 'image' | 'photo360', src, vues (photo 360), titre, edition (mode édition),
            points: [{ objet, libelle, position, normale } | { objet, libelle, x, y, vue }] } */
@@ -225,6 +234,7 @@
       v.addHandler('canvas-click', e => {   // toucher l'image ailleurs que sur une zone
         const cible = e.originalEvent && e.originalEvent.target;
         if (!e.quick || (cible && cible.closest && cible.closest('.detail'))) return;
+        montrerZones();   // pendant les 5 secondes : les zones paraissent aussitôt
         reperer(div);
         montrer();
       });

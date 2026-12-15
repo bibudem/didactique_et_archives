@@ -378,6 +378,11 @@
         if (P.rappels.editionImage && e.clientX) P.rappels.editionImage(h.id, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
         return;
       }
+      // toucher l'image pendant ses 5 secondes seule : ses points et la main paraissent aussitôt (15 décembre 2026, à la demande de l'équipe)
+      if (cadre.classList.contains('points-differes')) {
+        cadre.classList.remove('points-differes');
+        if (P.apparition.cle === cle) P.apparition.t = -DELAI_POINTS;   // le délai est écoulé : un nouveau rendu ne les cache plus
+      }
       P.rappels.notice(h.id);
       fermerChoix();
       if (zones.length) { montrer(); reperer(); }
@@ -397,7 +402,8 @@
     // au bout du chemin, à la place de la main : « Fin », au même endroit (13 novembre 2026, à la demande de l'équipe)
     if (fin) cadre.appendChild(element('span', 'fin-chemin', 'Fin'));
     /* L'image seule d'abord (13 décembre 2026, à la demande de l'équipe) : à l'ouverture d'une carte, ses points et la main
-       paraissent 5 secondes après l'image (comptées dès qu'elle est chargée); en mode édition, tout de suite */
+       paraissent 5 secondes après l'image (comptées dès qu'elle est chargée), ou dès qu'on touche l'image (15 décembre 2026);
+       en mode édition, tout de suite */
     const cle = h.id + ':' + k;
     const differer = k === P.i && !P.edition && zones.length > 0 && !sansImage(o) && P.apparition.cle === cle
       && (P.apparition.t == null || performance.now() - P.apparition.t < DELAI_POINTS);
