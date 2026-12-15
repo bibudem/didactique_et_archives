@@ -719,9 +719,18 @@
     ['Droits et provenance', ['Droits', 'Licence', 'Collection', 'Notice', 'Source']],
   ];
   const NOTES = ['Note pédagogique', 'Note de contextualisation'];
+  // pictogramme (i) de la notice d'une carte : dans le coin de l'image de la carte du dessus (remplirDescription)
+  function poserBascule() {
+    const b = E.bascule;
+    if (!b) return;
+    const cadre = document.querySelector('#pile .carte-pile[data-rang="0"] .carte-image');
+    if (cadre && b.parentElement !== cadre) cadre.appendChild(b);
+  }
+  document.addEventListener('mur:carte', poserBascule);   // la carte est redessinée (js/pile.js)
   function remplirDescription(id, ch, etat, erreur, cible) {
     const d = cible || $('objet-description');
     const verification = !!cible;
+    if (!verification && E.bascule) { E.bascule.remove(); E.bascule = null; }   // notice d'une autre source : son (i) part avec elle
     d.textContent = '';
     const court = Mur.pile && Mur.pile.libelle ? String(Mur.pile.libelle(id)).replace(/\s*\([^()]*\)\s*$/, '') : '';
     if (court && court !== (ch.titre || id)) d.appendChild(element('p', 'notice-court', court));
@@ -792,14 +801,19 @@
         bascule.title = bascule.getAttribute('aria-label');
       };
       etat(false);
-      bascule.addEventListener('click', () => {
+      bascule.addEventListener('click', e => {
+        e.stopPropagation();   // dans le coin de l'image : ni repères ni notice de l'image
         dest.hidden = !dest.hidden;
         etat(!dest.hidden);
         const bloc = d.closest('.defilant'), k = bloc ? bloc.getBoundingClientRect().height / bloc.offsetHeight || 1 : 1;
         if (!dest.hidden) d.scrollTo({ top: d.scrollTop + (dest.getBoundingClientRect().top - d.getBoundingClientRect().top) / k - 8, behavior: 'smooth' });
         d.dispatchEvent(new Event('scroll'));   // repères de défilement (cache-bas, chevron)
       });
-      d.append(bascule, dest);
+      d.append(dest);
+      /* le pictogramme (i) : en haut à droite de l'image de la carte, à gauche du plein écran, comme sur l'objet de départ
+         (15 décembre 2026, à la demande de l'équipe; auparavant, au bas du texte); il suit la carte du dessus (poserBascule) */
+      E.bascule = bascule;
+      poserBascule();
     }
     // 3. notice complète, par groupes
     const montrer = c => !cartel.includes(c[0]) && !doublon(c[0]) && (verification ? true : !!c[1]) && !(NOTES.includes(c[0]) && c[1]);

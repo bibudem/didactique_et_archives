@@ -1013,17 +1013,19 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 #scene.un-objet :is(#btn-precedente, #btn-suivante, #rangee, #ligne-temps) { display: none !important; }
 #fil { display: none; }
 #scene.un-objet #fil { display: flex; align-items: center; gap: var(--fil-ecart); min-width: 0; }
-/* notice de l'objet de départ (14 décembre 2026) : pictogramme (i) au début de la ligne des moments, au départ seulement */
-#btn-notice-depart { flex: none; margin-right: var(--fil-ecart, 20px); }
-/* même aspect que les vignettes de la ligne des moments (15 décembre 2026, à la demande de l'équipe) : cercle de même taille, même
-   contour et même ombre, aligné sur les cercles (libellé vide); pictogramme (i) au trait, comme les autres pictogrammes */
-#btn-notice-depart[hidden] { display: none; }   /* .fil-element l'afficherait sinon */
-/* libellés de la ligne des moments : toujours la hauteur de deux lignes, pour que tous les cercles (et celui du pictogramme (i),
-   au libellé vide) restent alignés même quand un libellé passe sur deux lignes (15 décembre 2026) */
-#scene.un-objet :is(#fil, #btn-notice-depart) .fil-libelle { min-height: 2.4em; }
-.fil-notice { display: flex; align-items: center; justify-content: center; color: var(--texte); }
-.fil-notice svg { width: 55%; height: 55%; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
-#scene:not(.un-objet) #btn-notice-depart, #scene:not(.au-depart) #btn-notice-depart, #scene.edition #btn-notice-depart { display: none; }
+/* libellés de la ligne des moments : toujours la hauteur de deux lignes, pour que tous les cercles restent alignés même quand un
+   libellé passe sur deux lignes (15 décembre 2026) */
+#scene.un-objet #fil .fil-libelle { min-height: 2.4em; }
+/* Pictogramme (i) de la notice (15 décembre 2026, à la demande de l'équipe : un bouton comme les autres, au même endroit
+   partout) : en haut à droite de l'image, à gauche du plein écran; sans plein écran (vidéo de départ, carte de texte ou de
+   vidéo), dans le coin. Objet de départ : il ouvre sa notice, au départ seulement (auparavant, au début de la ligne des moments,
+   à la taille des vignettes); carte : il montre ou cache la notice complète (auparavant, au bas du texte de la notice) */
+#btn-notice-depart { position: absolute; z-index: 4; top: calc(var(--media-haut, 0px) + var(--bouton) * 0.3); right: calc(var(--media-droite, 0px) + var(--bouton) * 1.6); }
+#bas[data-entree="video"] #btn-notice-depart { top: calc(var(--bouton) * 0.3); right: calc(var(--bouton) * 0.3); }
+#btn-notice-depart[hidden], #scene:not(.un-objet) #btn-notice-depart, #scene:not(.au-depart) #btn-notice-depart, #scene.edition #btn-notice-depart,
+  #scene.video-plein #btn-notice-depart { display: none; }
+.carte-image > .notice-bascule { position: absolute; z-index: 4; top: calc(var(--bouton) * 0.3); right: calc(var(--bouton) * 0.3); }
+.carte-image > .carte-agrandir ~ .notice-bascule { right: calc(var(--bouton) * 1.6); }
 /* un élément du fil : la vignette ronde, son nom en dessous (deux lignes au plus); l'élément affiché au centre : plus
    grand, cerclé de blanc, son nom en semi-gras (10 décembre 2026) */
 #scene.un-objet #fil { align-items: flex-start; }
@@ -1048,7 +1050,7 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 #scene.un-objet:not(.au-depart):not(.video-plein) #video-bloc { pointer-events: none; }
 /* sous le voile, l'objet de départ ne réagit pas : ses étiquettes et ses commandes s'effacent (« Glisser pour faire tourner »,
    source en filigrane, plein écran, lecture, zoom), aux scénarios 1 et 2 (10 décembre 2026, à la demande de l'équipe) */
-#scene.un-objet:not(.au-depart):not(.video-plein) #video-bloc :is(.tour-invite, .filigrane, #video-plein-barre, #entree-commandes, #btn-plein-entree, #btn-lecture, #video-titre) { visibility: hidden; }
+#scene.un-objet:not(.au-depart):not(.video-plein) #video-bloc :is(.tour-invite, .filigrane, #video-plein-barre, #entree-commandes, #btn-plein-entree, #btn-notice-depart, #btn-lecture, #video-titre) { visibility: hidden; }
 #scene.un-objet:not(.au-depart) #pile { z-index: 5; pointer-events: auto; --pile-echelle: 0.84; background: rgba(0, 0, 0, 0.75); transition: background-color 0.26s; }   /* voile : la carte se détache du fond (son gris depuis le 15 décembre 2026 : « Deux gris », plus bas) */
 #scene.un-objet:not(.au-depart) #pile.fermeture { background: transparent; }
 .carte-retour { position: absolute; z-index: 2; top: calc(var(--bouton) * 0.3); right: calc(var(--bouton) * 0.3); }   /* X : en haut à droite de la carte, comme les autres pictogrammes */
@@ -1086,8 +1088,7 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 .carte-notice #objet-description dt { margin-top: 0.55em; font-size: 0.88em; }
 .carte-notice #objet-description dd { line-height: 1.45; }
 /* Notice complète au toucher d'un pictogramme, au bas des notes (13 décembre 2026, à la demande de l'équipe; js/etat.js) */
-.carte-notice #objet-description .notice-bascule { margin: 0.6em 0 0.2em; }
-.carte-notice #objet-description .notice-bascule[aria-expanded="true"] { background: var(--texte); color: #111; }
+.notice-bascule[aria-expanded="true"] { background: var(--texte); color: #111; }   /* notice complète affichée */
 .carte-notice #objet-description .notice-complete[hidden] { display: none; }
 #scene.un-objet .entree-tour img { object-position: 50% 50%; }
 #scene.un-objet.au-depart .entree-tour:not(.tourne) .detail.vue-active { display: block; }

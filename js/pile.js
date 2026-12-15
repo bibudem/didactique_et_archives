@@ -652,12 +652,22 @@
       cadre.style.height = Math.max(0, h * s) + 'px';
       if (N) {   // la carte : l'image en passe-partout (marge M) et la notice; toute la hauteur offerte, pour la notice
         const M = parseFloat(cs.getPropertyValue('--passe-partout')) || 0;
-        const hc = (maxH + sh) * reduction, s2 = Math.max(0, Math.min((maxL * reduction - 2 * M) / l, (hc - 2 * M - sh) / h));
+        const hc = (maxH + sh) * reduction;
+        const tailles = hs => { const t = Math.max(0, Math.min((maxL * reduction - 2 * M) / l, (hc - 2 * M - hs) / h)); return [t, Math.max(l * t + 2 * M, hc * 0.5)]; };
+        let [s2, lv] = tailles(sh);
+        const visuel = c.querySelector('.carte-visuel');
+        if (visuel) visuel.style.width = lv + 'px';
+        /* vignettes sous le contenu (carte de texte ou de vidéo) : mesurées de nouveau à la largeur finale de la colonne, où elles
+           peuvent passer à la ligne (15 décembre 2026 : la dernière était coupée par le bas de la carte) */
+        for (let n = 0, hs = sh; suites && visuel && n < 3; n++) {
+          const h2 = suites.offsetHeight;
+          if (Math.abs(h2 - hs) < 1) break;
+          hs = h2;
+          [s2, lv] = tailles(hs);
+          visuel.style.width = lv + 'px';
+        }
         cadre.style.width = (l * s2) + 'px';
         cadre.style.height = (h * s2) + 'px';
-        const visuel = c.querySelector('.carte-visuel');
-        const lv = Math.max(l * s2 + 2 * M, hc * 0.5);
-        if (visuel) visuel.style.width = lv + 'px';
         c.style.width = (lv + N) + 'px';
         c.style.height = hc + 'px';
       } else c.style.height = '';
