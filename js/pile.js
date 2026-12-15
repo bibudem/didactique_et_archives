@@ -22,7 +22,9 @@
      "sketchfab" modèle 3D en ligne : « sketchfab » (identifiant du modèle), manipulable dans la carte;
      "a_venir"   source pas encore diffusable sur le site public (droits à confirmer) : « Source à venir », sans titre ni
                  crédit; ses éléments mènent quand même aux sources suivantes (la maquette, elle, a la source complète).
-   Sans image où poser des détails, leurs éléments (sans x ni y) deviennent des vignettes rondes sous le contenu. */
+   Sans image où poser des détails, leurs éléments (sans x ni y) deviennent des vignettes rondes sous le contenu.
+   Arbre des décisions (15 décembre 2026, à la demande de l'équipe) : la constellation revient, dans la colonne de gauche,
+   sous la question (rendreArbre, plus bas). */
 (function () {
   'use strict';
   const Mur = window.Mur = window.Mur || {};
@@ -49,6 +51,7 @@
     P.el.pile.addEventListener('click', e => { if (e.target === P.el.pile && ouverte()) fermer(); });
     if (window.ResizeObserver) {
       new ResizeObserver(() => { disposer(); }).observe(P.el.pile);
+      if (P.el.arbre) new ResizeObserver(() => rendreArbre()).observe(P.el.arbre);
       new ResizeObserver(() => disposerIntitules(P.el.pastilles)).observe(P.el.ligne);
       // la rangée de commandes (js/etat.js) change de largeur : la constellation l'évite
       const rangee = document.getElementById('rangee');
@@ -77,6 +80,7 @@
     P.temps = null;
     P.decouverts = new Set();   // zones de l'objet de départ déjà ouvertes : leur vignette est sur la ligne des moments
     P.ouverts = new Set();   // images déjà ouvertes : le point qui y mène est coché (css/mur.css)
+    P.arbre = new Map();   // arbre des décisions : chemins ouverts depuis l'objet de départ (clé : les objets, joints par « > »)
     P.nouveau = null;
     P.hist = [];
     P.i = -1;
@@ -90,6 +94,8 @@
   function vider() {
     P.hist = []; P.i = -1; P.titre = ''; P.jeton++;
     P.objetDepart = null; P.suite = null;
+    P.arbre = new Map();
+    if (P.el.arbre) { P.el.arbre.textContent = ''; P.el.arbre.hidden = true; }
     ramenerNotice();
     P.el.pile.textContent = '';
     P.el.pastilles.textContent = '';
@@ -107,6 +113,7 @@
     if (deja >= 0) { aller(deja); return; }   // image déjà dans le fil : on y revient, sans la reposer une deuxième fois
     P.animer = P.i < 0;   // depuis l'objet de départ : la carte sort de sa vignette (rendre)
     if (P.ouverts) P.ouverts.add(vers);
+    noterArbre(P.hist.slice(0, P.i + 1).map(h => h.id).concat(vers));   // arbre des décisions : la source, sous l'image d'où elle s'ouvre
     P.hist = P.hist.slice(0, P.i + 1);   // comme dans un navigateur : un nouveau choix remplace les cartes suivantes
     P.hist.push({ id: vers, libelle: texte || null });
     P.i = P.hist.length - 1;
@@ -237,8 +244,10 @@
     agrandir.innerHTML = SVG + '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
     agrandir.setAttribute('aria-label', 'Affichage plein écran');
     agrandir.title = 'Affichage plein écran';
-    agrandir.addEventListener('click', () => P.rappels.agrandir(h.id));
-    if (!sansImage(o)) actions.append(agrandir);   // texte, vidéo, 3D : le plein écran est celui du lecteur, s'il y en a un
+    agrandir.addEventListener('click', e => { e.stopPropagation(); P.rappels.agrandir(h.id); });
+    /* plein écran dans le coin de l'image, en haut à droite, comme sur l'objet de départ (15 décembre 2026, à la demande de
+       l'équipe; auparavant, au bout de la légende, sous l'image) */
+    if (!sansImage(o)) cadre.append(agrandir);   // texte, vidéo, 3D : le plein écran est celui du lecteur, s'il y en a un
     legende.appendChild(actions);
     /* Notice intégrée (proposition A, 10 décembre 2026, à la demande de l'équipe) : l'image et sa notice dans la même carte,
        l'image à gauche, la notice à droite (rendre y place #bloc-description); la légende ne garde que le plein écran,
@@ -556,6 +565,7 @@
     if (place && bloc) place.appendChild(bloc);   // notice intégrée : dans la carte du dessus (js/etat.js la remplit)
     disposer();
     rendreFil();
+    rendreArbre();
     if (P.rappels.depart) P.rappels.depart(!!P.objetDepart && P.i < 0);   // objet de départ au centre, ou non (js/etat.js)
     if (P.rappels.carte && P.i >= 0) P.rappels.carte(P.hist[P.i].id);
     document.dispatchEvent(new CustomEvent('mur:carte'));   // mode édition : le panneau suit la carte du dessus
@@ -949,6 +959,140 @@
     }
   }
 
+  // ---------- Arbre des décisions ----------
+  /* Arbre des décisions (15 décembre 2026, à la demande de l'équipe : la constellation revient, sous une forme qui respecte le
+     scénario de l'équipe) : dans la colonne de gauche, sous la question, l'objet de départ en haut; sous chaque image, les
+     sources ouvertes depuis elle, reliées par un trait plein; à chaque image, un point gris, au bout d'un trait pointillé,
+     par choix non pris (sans titre ni vignette : le choix se trouve sur l'image). Le chemin en cours est en blanc, la source
+     ouverte cerclée de blanc. Toucher une source la rouvre, avec le chemin qui y mène (la source ouverte : retour à l'objet
+     de départ); toucher l'objet de départ y ramène; toucher un point gris rouvre l'image où se trouve ce choix. L'arbre
+     garde toute la séance; une même source peut y paraître sous deux images. Hors mode édition, avec un objet de départ,
+     dans la disposition « un objet à la fois ». Reprise après un rechargement : ?arbre et ?chemin (js/etat.js). */
+  function cleChemin(ids) { return ids.join('>'); }
+  function noterArbre(ids) {
+    const d = P.objetDepart;
+    if (!P.arbre || !d || P.edition || !ids.length || ids[0] === d.id || ids[0] === d.notice) return;   // la notice de l'objet de départ n'est pas un choix
+    for (let n = 1; n <= ids.length; n++) { const c = ids.slice(0, n), k = cleChemin(c); if (!P.arbre.has(k)) P.arbre.set(k, c); }
+  }
+  function cheminCourant() { return P.i >= 0 ? P.hist.slice(0, P.i + 1).map(h => h.id) : []; }
+  // choix offerts par une image (ou, chemin vide, par l'objet de départ : ses zones ou ses moments), dans leur ordre
+  function choixDe(ids) {
+    if (!ids.length) return [...new Set(((P.objetDepart && P.objetDepart.moments) || []).map(m => m.objet).filter(id => P.objets.has(id)))];
+    const vus = new Set(ids);   // comme elements() : rien vers une image déjà dans ce chemin
+    return [...new Set((P.cartes[ids[ids.length - 1]] || []).filter(z => z.vers && !vus.has(z.vers) && !(P.objets.get(z.vers) || {}).image_edsr).slice(0, 3).map(z => z.vers))];
+  }
+  // rouvrir une image de l'arbre, avec le chemin qui y mène; chemin vide : l'objet de départ
+  function allerChemin(ids) {
+    if (!ids.length) { if (ouverte()) fermer(); return; }
+    if (cleChemin(cheminCourant()) === cleChemin(ids)) return;
+    const vers = ids[ids.length - 1];
+    if (P.rappels.choix) P.rappels.choix(vers);
+    P.animer = P.i < 0;
+    P.hist = ids.map(id => ({ id, libelle: null }));
+    P.i = ids.length - 1;
+    noter('carte reprise', { objet: vers, titre: libelle(vers), detail: 'arbre' });
+    rendre(false);
+  }
+  function rendreArbre() {
+    const a = P.el.arbre;
+    if (!a) return;
+    a.textContent = '';
+    const d = P.objetDepart;
+    a.hidden = !d || !!P.edition || !a.closest('.un-objet');
+    if (a.hidden) return;
+    const W = a.clientWidth, H = a.clientHeight;
+    if (!W || !H) return;
+    // 1. l'arbre : chaque image, ses choix dans leur ordre (ouvert : la source et son sous-arbre; non pris : un point)
+    const enfantsDe = new Map();
+    P.arbre.forEach(ids => { const k = cleChemin(ids.slice(0, -1)); if (!enfantsDe.has(k)) enfantsDe.set(k, []); enfantsDe.get(k).push(ids); });
+    let profondeur = 0;
+    const construire = (ids) => {
+      profondeur = Math.max(profondeur, ids.length);
+      const ouverts = enfantsDe.get(cleChemin(ids)) || [], choix = choixDe(ids);
+      const enfants = choix.map(c => { const o = ouverts.find(x => x[x.length - 1] === c); return o ? construire(o) : { point: true, parent: ids, p: ids.length + 1 }; });
+      ouverts.forEach(o => { if (!choix.includes(o[o.length - 1])) enfants.push(construire(o)); });
+      if (enfants.some(e => e.point)) profondeur = Math.max(profondeur, ids.length + 1);
+      return { ids, enfants, p: ids.length };
+    };
+    const racine = construire([]);
+    // 2. largeurs (une source : 1; un point : 0,5) et places, de gauche à droite
+    const largeur = n => (n.l = n.point ? 0.5 : Math.max(1, n.enfants.reduce((s, e) => s + largeur(e), 0)));
+    largeur(racine);
+    const placer = (n, x0) => {
+      if (n.point || !n.enfants.length) { n.x = x0 + n.l / 2; return; }
+      let x = x0 + (n.l - n.enfants.reduce((s, e) => s + e.l, 0)) / 2;
+      n.enfants.forEach(e => { placer(e, x); x += e.l; });
+      n.x = (n.enfants[0].x + n.enfants[n.enfants.length - 1].x) / 2;
+    };
+    placer(racine, 0);
+    // 3. tailles : les sources au plus 70 % des vignettes de la ligne des moments (--fil), plus petites si l'arbre grandit
+    const fil = parseFloat(getComputedStyle(a).getPropertyValue('--fil')) || 72;
+    let t = Math.min(fil * 0.7, (W / racine.l) * 0.9);
+    let pas = profondeur ? Math.min(t * 2.6, (H - t * 1.3) / profondeur) : 0;
+    if (profondeur && pas < t * 1.4) { t = Math.max(fil * 0.2, (H / (profondeur + 1)) / 1.5); pas = (H - t * 1.3) / profondeur; }
+    const u = Math.min(W / racine.l, t * 2.2), ox = (W - u * racine.l) / 2;
+    const tr = t * 1.25, tp = Math.max(8, t * 0.28), trait = Math.max(1.5, t * 0.045);
+    const X = n => ox + n.x * u, Y = n => tr / 2 + 2 + n.p * pas;
+    // 4. dessin : les traits, puis les sources et les points
+    const NSvg = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NSvg, 'svg');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    a.appendChild(svg);
+    const cc = cheminCourant();
+    const courant = cc.length && (cc[0] === d.id || cc[0] === d.notice) ? '' : cleChemin(cc);   // notice de l'objet de départ : l'objet de départ
+    const surChemin = ids => ids.length && (courant === cleChemin(ids) || courant.startsWith(cleChemin(ids) + '>'));
+    const ligne = (n, e) => {
+      const l = document.createElementNS(NSvg, 'line');
+      l.setAttribute('x1', X(n)); l.setAttribute('y1', Y(n)); l.setAttribute('x2', X(e)); l.setAttribute('y2', Y(e));
+      l.setAttribute('class', 'arbre-trait' + (e.point ? ' autre' : surChemin(e.ids) ? ' chemin' : ''));
+      l.setAttribute('stroke-width', e.point ? trait : surChemin(e.ids) ? trait * 1.6 : trait);
+      if (e.point) l.setAttribute('stroke-dasharray', (trait * 2.5) + ' ' + (trait * 3));
+      svg.appendChild(l);
+    };
+    const parcourir = (n, f) => { f(n); (n.enfants || []).forEach(e => parcourir(e, f)); };
+    parcourir(racine, n => (n.enfants || []).forEach(e => ligne(n, e)));
+    parcourir(racine, n => {
+      const b = element('button', n.point ? 'arbre-point' : 'arbre-noeud');
+      b.type = 'button';
+      b.style.left = X(n) + 'px';
+      b.style.top = Y(n) + 'px';
+      if (n.point) {
+        const z = Math.max(tp, t * 0.7);   // surface à toucher plus grande que le point
+        b.style.width = b.style.height = z + 'px';
+        b.style.setProperty('--point-arbre', tp + 'px');
+        b.setAttribute('aria-label', 'Autre choix, à trouver sur ' + (n.parent.length ? 'l\'image « ' + libelle(n.parent[n.parent.length - 1]) + ' »' : 'l\'objet de départ'));
+        b.addEventListener('click', () => allerChemin(n.parent));
+      } else {
+        const r = !n.ids.length, id = r ? null : n.ids[n.ids.length - 1], dt = r ? tr : t;
+        b.style.width = b.style.height = dt + 'px';
+        b.style.borderWidth = Math.max(2, dt * 0.06) + 'px';
+        const ici = courant === cleChemin(n.ids);
+        if (ici) { b.classList.add('courante'); b.setAttribute('aria-current', 'step'); }
+        else if (surChemin(n.ids)) b.classList.add('chemin');
+        if (r) {
+          b.classList.add('arbre-racine');
+          if (d.vignette && P.objets.has(d.vignette)) poserVignette(b, d.vignette);
+          else if (d.src) { const img = new Image(); img.alt = ''; img.src = d.src; b.appendChild(img); }
+          else if (d.icone) b.innerHTML = d.icone;
+          b.setAttribute('aria-label', 'Objet de départ : ' + (d.titre || ''));
+          b.addEventListener('click', () => allerChemin([]));
+        } else {
+          poserVignette(b, id);
+          b.setAttribute('aria-label', libelle(id) + (ici ? ' (source ouverte : retour à l\'objet de départ)' : ''));
+          b.addEventListener('click', () => { if (ici) fermer(); else allerChemin(n.ids); });
+        }
+      }
+      a.appendChild(b);
+    });
+  }
+  // reprise (js/etat.js) : les chemins de l'arbre et le chemin en cours
+  function restaurer(chemins, chemin) {
+    (chemins || []).forEach(ids => { noterArbre(ids); ids.forEach(id => P.ouverts && P.ouverts.add(id)); });
+    if (chemin && chemin.length) { P.hist = chemin.map(id => ({ id, libelle: null })); P.i = chemin.length - 1; }
+    rendre(false);
+  }
+
   /* Mode édition (js/edition.js) : tous les éléments visibles, même ceux qui mènent à une image déjà dans le fil;
      un clic sur l'image ou sur un point est rapporté au panneau d'édition au lieu d'ouvrir la notice ou de suivre le lien. */
   function edition(o) {
@@ -963,7 +1107,10 @@
   }
 
   Mur.pile = {
-    init, charger, vider, choisir, aller, temps, decouvrir, ouverte, fermer, vu, libelle, edition, rafraichir, vignette, poserVignette, sansImage, MAIN,
+    init, charger, vider, choisir, aller, temps, decouvrir, ouverte, fermer, vu, libelle, edition, rafraichir, vignette, poserVignette, sansImage, MAIN, restaurer,
+    // arbre des décisions (reprise, js/etat.js) : ses chemins les plus longs (les autres s'en déduisent) et le chemin en cours
+    get arbre() { const c = [...(P.arbre || new Map()).values()]; return c.filter(x => !c.some(y => y.length > x.length && cleChemin(y).startsWith(cleChemin(x) + '>'))); },
+    get chemin() { return cheminCourant(); },
     get fil() { return P.hist.map(h => h.id); },
     get indice() { return P.i; },
     get choix() { return P.hist.filter(h => h.libelle).length; },   // cartes posées par un choix (la carte de départ n'en est pas une)

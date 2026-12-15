@@ -167,6 +167,7 @@
         Mur.entree.charger({ type: s.entree.type, src: E.entree.modele || E.entree.image, titre: ent.titre, points: s.points || [], edition });
       }
       $('entree-commandes').hidden = s.entree.type === 'photo360';   // photo 360 : on la fait tourner du doigt; ni zoom ni plein écran
+      $('btn-plein-entree').hidden = s.entree.type === 'photo360';   // plein écran : dans le coin de l'image (15 décembre 2026)
       if (parcours && !parcours.depart) vide = '';   // pile vide au départ : chaque zone de l'entrée pose sa carte
     } else {
       sansEntree();
@@ -189,6 +190,7 @@
           court: ent ? (ent.titre_court || ent.titre) : 'Vidéo',
           vignette: ent ? ent.id : sc.image, src: !ent && sc.image && !/^\d+(\.\d+)*\/\d+$/.test(sc.image) ? adresse(sc.image) : null,
           zones: !!ent && (s.points || []).some(p => p.objet), icone: iconeEntree(typeDepart), type: typeDepart,
+          notice: ent ? ent.id : (s.notice_depart || null),   // sa notice (pictogramme (i)) : pas un choix de l'arbre des décisions (js/pile.js)
           // ligne des moments (bande du bas) : les moments de la vidéo (« moments », scenario-N.json : objet et timecode en
           // secondes), sinon les zones de l'objet de départ (« points » qui mènent à une source)
           moments: ent ? (s.points || []).filter(p => p.objet).map(p => ({ objet: p.objet, libelle: p.libelle || null, timecode: null }))
@@ -248,6 +250,7 @@
     E.entree = null;
     $('bas').dataset.entree = scene.dataset.entree = 'video';
     $('entree-commandes').hidden = true;
+    $('btn-plein-entree').hidden = true;
   }
 
   /* Carte interactive (8 décembre 2026) : la page de la carte (exportation qgis2web, même site) s'ouvre dans un cadre qui
@@ -336,6 +339,8 @@
       // retour d'une source (15 décembre 2026, à la demande de l'équipe) : l'objet de départ revient à sa vue d'origine, sans le
       // zoom sur le point touché
       if (!avant && Mur.entree && Mur.entree.active) Mur.entree.reinitialiser(true);
+      // et ses zones repartent après 5 secondes, comme à son arrivée (15 décembre 2026, à la demande de l'équipe)
+      if (!avant && Mur.entree && Mur.entree.active) Mur.entree.differer();
     } else if (avant) arreterVideo();
   }
   function arreterVideo() {
@@ -1058,12 +1063,15 @@
   function memoriser(dansScenario) {
     if (!history.replaceState || location.protocol === 'blob:' || params.get('edition') === '1' || params.get('notices') === '1') return;
     const q = new URLSearchParams(location.search);
-    ['scenario', 'carte', 'vus'].forEach(k => q.delete(k));
+    ['scenario', 'carte', 'vus', 'arbre', 'chemin'].forEach(k => q.delete(k));
     if (dansScenario && E.scenario) {
       q.set('scenario', E.scenario.numero);
       q.set('ouverture', '0');
       if (Mur.pile.courante) q.set('carte', Mur.pile.courante);
       if (Mur.pile.decouverts.length) q.set('vus', Mur.pile.decouverts.join(','));
+      // arbre des décisions (15 décembre 2026) : ses chemins (objets joints par « > », chemins séparés par « | ») et le chemin en cours
+      if (Mur.pile.arbre.length) q.set('arbre', Mur.pile.arbre.map(c => c.join('>')).join('|'));
+      if (Mur.pile.chemin.length > 1) q.set('chemin', Mur.pile.chemin.join('>'));
     }
     const s = q.toString();
     try { history.replaceState(history.state, '', location.pathname + (s ? '?' + s : '') + location.hash); } catch (e) { /* adresse non modifiable */ }
@@ -1072,7 +1080,10 @@
     const vus = (params.get('vus') || '').split(',').filter(id => E.objets.has(id));
     vus.forEach(id => Mur.pile.decouvrir(id));
     const carte = params.get('carte');
-    if (carte && E.objets.has(carte)) Mur.pile.choisir(carte, 'Reprise');
+    const arbre = (params.get('arbre') || '').split('|').map(c => c.split('>').filter(id => E.objets.has(id))).filter(c => c.length);
+    const chemin = (params.get('chemin') || '').split('>').filter(id => E.objets.has(id));
+    if (arbre.length) Mur.pile.restaurer(arbre, chemin.length ? chemin : carte && E.objets.has(carte) ? [carte] : []);
+    else if (carte && E.objets.has(carte)) Mur.pile.choisir(carte, 'Reprise');
     else if (vus.length) Mur.pile.rafraichir();
     memoriser(true);
   }
@@ -1095,7 +1106,7 @@
 
     Mur.pile.init({
       elements: { pile: $('pile'), vide: $('pile-vide'), precedente: $('btn-precedente'), suivante: $('btn-suivante'),
-                  ligne: $('ligne-temps'), progression: $('ligne-progression'), pastilles: $('pastilles'), fil: $('fil') },
+                  ligne: $('ligne-temps'), progression: $('ligne-progression'), pastilles: $('pastilles'), fil: $('fil'), arbre: $('arbre') },
       adresse,
       // carte du dessus changée : la notice ouverte suit la carte
       // carte du dessus changée : sa notice s'ouvre (9 décembre 2026; auparavant, seulement si une notice était déjà ouverte)

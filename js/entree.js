@@ -13,12 +13,44 @@
    points cliquables ») : comme les détails des cartes de la pile (js/pile.js), aucune marque au repos; la main invite à
    toucher. Toucher l'objet ailleurs montre 2 secondes de fins cercles aux zones; toucher une zone ouvre, à côté, la
    vignette de la source où elle mène, avec son libellé; toucher la vignette pose cette source sur la pile. En mode édition,
-   les points conservent leur vignette ronde, toujours visible. Photo 360 et image; le modèle 3D conserve ses points visibles. */
+   les points conservent leur vignette ronde, toujours visible. Photo 360 et image; le modèle 3D conserve ses points visibles.
+   L'objet seul d'abord (15 décembre 2026, à la demande de l'équipe; comme les cartes, js/pile.js) : ses zones et la main
+   paraissent 5 secondes après l'image, à son arrivée et à chaque retour d'une source; en mode édition, tout de suite.
+   Coin de l'image (15 décembre 2026, à la demande de l'équipe) : la source en filigrane (en bas à droite) et le plein écran
+   (en haut à droite) se placent sur les coins de l'image telle qu'elle paraît à sa vue de départ, et non sur ceux de sa
+   zone : variables --media-haut, --media-droite et --media-bas de #video-bloc (css/mur.css). */
 (function () {
   'use strict';
   const Mur = window.Mur = window.Mur || {};
   const ORBITE_DEPART = '-45deg 80deg 85%';   // vue de face, un peu rapprochée : le modèle remplit mieux sa zone
   const N = { el: {}, rappels: {}, def: null, modele: null, osd: null, tour: null, atteints: new Set() };
+  const DELAI_POINTS = 5000;   // l'objet seul, sans ses zones, pendant 5 secondes (comme DELAI_POINTS de js/pile.js)
+
+  // zones et main cachées 5 secondes (classe points-differes de l'hôte, css/mur.css); relancé à chaque appel
+  function differer() {
+    clearTimeout(N.delai);
+    const hote = N.el.hote;
+    if (!hote || !N.def || N.def.edition || !(N.def.points || []).some(p => p.objet)) { if (hote) hote.classList.remove('points-differes'); return; }
+    hote.classList.add('points-differes');
+    N.delai = setTimeout(() => hote.classList.remove('points-differes'), DELAI_POINTS);
+  }
+
+  /* coins de l'image à sa vue de départ (ajustée dans sa zone, centrée), en pixels depuis les bords de la zone; sans image
+     (modèle 3D, photo 360) : les bords de la zone */
+  function poserCoins(l, h) {
+    const bloc = N.el.hote && N.el.hote.parentElement;
+    if (!bloc) return;
+    const W = N.el.hote.clientWidth, H = N.el.hote.clientHeight;
+    let x = 0, y = 0;
+    if (l && h && W && H) {
+      const e = Math.min(W / l, H / h);
+      x = Math.max(0, (W - l * e) / 2);
+      y = Math.max(0, (H - h * e) / 2);
+    }
+    bloc.style.setProperty('--media-droite', x + 'px');
+    bloc.style.setProperty('--media-haut', y + 'px');
+    bloc.style.setProperty('--media-bas', y + 'px');
+  }
 
   function init(o) { N.el = o.elements; N.rappels = o.rappels; }   // elements : { hote }
 
@@ -29,6 +61,8 @@
     if (!def) return;
     N.def = def;
     N.el.hote.hidden = false;
+    poserCoins(0, 0);
+    differer();   // l'image : relancé à son ouverture (chargerImage)
     if (def.type === 'modele3d') chargerModele(def);
     else if (def.type === 'photo360') chargerTour(def);
     else chargerImage(def);
@@ -40,6 +74,10 @@
     N.tour = null;
     N.tourDiv = N.surface = null;
     clearTimeout(N.reperes);
+    clearTimeout(N.delai);
+    N.el.hote.classList.remove('points-differes');
+    if (N.taille) { N.taille.disconnect(); N.taille = null; }
+    poserCoins(0, 0);
     N.el.hote.textContent = '';
     N.el.hote.hidden = true;
     N.def = null;
@@ -164,6 +202,9 @@
     v.addOnceHandler('open', () => {
       const item = v.world.getItemAt(0);
       const t = item.getContentSize();
+      differer();   // les 5 secondes comptent dès que l'image est là
+      poserCoins(t.x, t.y);
+      if (window.ResizeObserver) { N.taille = new ResizeObserver(() => poserCoins(t.x, t.y)); N.taille.observe(N.el.hote); }
       (def.points || []).forEach((p, i) => {   // lieux de la photographie (superpositions d'OpenSeadragon)
         if (p.x == null) return;
         const lieu = item.imageToViewportCoordinates(p.x * t.x, p.y * t.y);
@@ -334,5 +375,5 @@
     if (N.osd && N.osd.world.getItemCount()) N.osd.viewport.goHome(!!immediat);
   }
 
-  Mur.entree = { init, charger, vider, activer, reinitialiser, zoomer, points, montrer, get modele() { return N.modele; }, get active() { return !!N.def; }, get def() { return N.def; } };
+  Mur.entree = { init, charger, vider, activer, reinitialiser, zoomer, points, montrer, differer, get modele() { return N.modele; }, get active() { return !!N.def; }, get def() { return N.def; } };
 })();

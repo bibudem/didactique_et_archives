@@ -51,7 +51,7 @@ body.defilement #cadre { height: auto; }
   --taille-titre: calc(var(--t) * 1.5);
   --taille-sous-titre: calc(var(--t) * 1.1);
   --taille-texte: calc(var(--t) * 0.85);
-  --bouton: calc(var(--t) * 2.6);   /* taille unique des boutons : icônes, flèches, pastilles, points des images et du modèle 3D, hauteur des boutons à texte (sauf les cartes de l'accueil); au mur, 114 px */
+  --bouton: calc(var(--t) * 3.2);   /* taille unique des boutons : icônes, flèches, pastilles, points du modèle 3D, hauteur des boutons à texte (sauf les cartes de l'accueil); au mur, 141 px; en 16:9, 52 px (15 décembre 2026, à la demande de l'équipe : un peu plus gros; auparavant, × 2,6 : 114 et 42 px) */
   background: var(--fond); color: var(--texte);
   overflow: hidden;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
@@ -119,7 +119,7 @@ p { margin: 0; }
    précédentes s'étalent en désordre autour de la carte du dessus (places et angles posés par js/pile.js); flèches de part
    et d'autre de la carte du dessus (placées par js/pile.js) */
 #scenario { --decalage: 48px; }   /* décalage des cartes */
-#scene { --point: calc(var(--bouton) * 1.8); }   /* taille des points des éléments : vignettes rondes (9 décembre 2026) */
+#scene { --point: calc(var(--t) * 4.68); }   /* taille des points des éléments : vignettes rondes (9 décembre 2026); inchangée quand les boutons ont grossi (15 décembre 2026 : auparavant, --bouton × 1,8) */
 #pile { position: absolute; z-index: 2; left: var(--marge); right: var(--marge); top: calc(var(--t) * 3.4); bottom: var(--marge); pointer-events: none; }   /* au-dessus du modèle 3D agrandi (scénario 2) */
 #pile .carte-pile { pointer-events: auto; }
 #pile, .fleche { transition: opacity 0.6s, visibility 0.6s; }
@@ -203,7 +203,7 @@ p { margin: 0; }
    modèle 3D en ligne (Sketchfab). Le cadre conserve ses proportions (texte 4:3, vidéo et 3D 16:9); le lecteur l'occupe en
    entier. L'extrait : un à la fois, en gros caractères (au moins 4,5:1 sur le fond, WCAG 1.4.3), sa référence en dessous;
    il défile s'il ne tient pas; des points pour passer au suivant (cibles d'au moins 24 px, WCAG 2.5.8). */
-.carte-image.carte-texte, .carte-image.carte-video, .carte-image.carte-sketchfab { cursor: default; background: #1c1c1c; }
+.carte-image.carte-texte, .carte-image.carte-video, .carte-image.carte-sketchfab, .carte-image.carte-a_venir { cursor: default; background: #1c1c1c; }   /* « Source à venir » aussi (15 décembre 2026 : plus de boîte noire) */
 .carte-image > :is(iframe, video) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
 .carte-image > video { background: #000; object-fit: contain; }   /* fichier vidéo (maquette, 14 décembre 2026) */
 .carte-texte { container-type: size; }
@@ -925,6 +925,25 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 .e169 #ouverture-commandes { left: var(--coin-gauche); right: auto; bottom: 12px; }
 #ouverture .filigrane { left: auto; right: 0; }
 #ouverture .filigrane :is(.filigrane-court, .filigrane-complet) { border-radius: 0.45em 0 0 0; }
+/* Coins de l'image de départ (image, modèle 3D, photo 360; 15 décembre 2026, à la demande de l'équipe) : la source en bas à
+   droite, collée au bord de l'image, et le plein écran en haut à droite, comme sur les cartes; la barre de zoom reste
+   centrée, sur le bas de l'image. Les coins sont ceux de l'image à sa vue de départ (variables posées par js/entree.js) :
+   ni la source ni le plein écran ne sortent de l'image. Largeur de la source : à droite de la barre de zoom. */
+#bas:not([data-entree="video"]) #video-bloc .filigrane { left: auto; top: auto; right: var(--media-droite, 0px); bottom: var(--media-bas, 0px);
+  max-width: calc(50% - var(--media-droite, 0px) - 6em); }
+#bas:not([data-entree="video"]) #video-bloc .filigrane :is(.filigrane-court, .filigrane-complet) { border-radius: 0.45em 0 0 0; }
+#bas:not([data-entree="video"]) #entree-commandes { bottom: calc(var(--media-bas, 0px) + 36px); }
+.e169 #bas:not([data-entree="video"]) #entree-commandes { bottom: calc(var(--media-bas, 0px) + 10px); }
+#btn-plein-entree { position: absolute; z-index: 4; top: calc(var(--media-haut, 0px) + var(--bouton) * 0.3); right: calc(var(--media-droite, 0px) + var(--bouton) * 0.3); }
+#btn-plein-entree[hidden], #bas[data-entree="video"] #btn-plein-entree { display: none; }
+/* plein écran d'une carte : en haut à droite de son image (auparavant, au bout de la légende, sous l'image) */
+.carte-image > .carte-agrandir { position: absolute; z-index: 4; top: calc(var(--bouton) * 0.3); right: calc(var(--bouton) * 0.3); }
+.carte-pile.avec-notice .carte-legende { display: none; }   /* la légende n'avait plus que le plein écran */
+/* L'objet de départ seul d'abord (15 décembre 2026, à la demande de l'équipe; js/entree.js, DELAI_POINTS) : ses zones et la
+   main paraissent 5 secondes après l'image, comme sur les cartes */
+#entree-hote :is(.detail, .main-toucher) { transition: opacity 0.6s, visibility 0.6s; }
+#scene #entree-hote.points-differes :is(.detail, .main-toucher, .point-entree) { opacity: 0; visibility: hidden; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { #entree-hote :is(.detail, .main-toucher) { transition: none; } }
 /* plein écran (état D) : zoom, réinitialiser et fermer en bas à gauche, où est la rangée; la notice abrégée passe à droite */
 #plein-commandes { grid-area: 3 / 1 / 4 / 4; justify-self: start; margin: 0 0 var(--marge) calc(var(--coin-gauche, 24px) + var(--bouton) + 24px); }
 #plein-encadre { grid-area: 3 / 8 / 4 / 10; }
@@ -1029,8 +1048,8 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 #scene.un-objet:not(.au-depart):not(.video-plein) #video-bloc { pointer-events: none; }
 /* sous le voile, l'objet de départ ne réagit pas : ses étiquettes et ses commandes s'effacent (« Glisser pour faire tourner »,
    source en filigrane, plein écran, lecture, zoom), aux scénarios 1 et 2 (10 décembre 2026, à la demande de l'équipe) */
-#scene.un-objet:not(.au-depart):not(.video-plein) #video-bloc :is(.tour-invite, .filigrane, #video-plein-barre, #entree-commandes, #btn-lecture, #video-titre) { visibility: hidden; }
-#scene.un-objet:not(.au-depart) #pile { z-index: 5; pointer-events: auto; --pile-echelle: 0.84; background: rgba(0, 0, 0, 0.75); transition: background-color 0.26s; }   /* voile à 75 % : la carte se détache du fond */
+#scene.un-objet:not(.au-depart):not(.video-plein) #video-bloc :is(.tour-invite, .filigrane, #video-plein-barre, #entree-commandes, #btn-plein-entree, #btn-lecture, #video-titre) { visibility: hidden; }
+#scene.un-objet:not(.au-depart) #pile { z-index: 5; pointer-events: auto; --pile-echelle: 0.84; background: rgba(0, 0, 0, 0.75); transition: background-color 0.26s; }   /* voile : la carte se détache du fond (son gris depuis le 15 décembre 2026 : « Deux gris », plus bas) */
 #scene.un-objet:not(.au-depart) #pile.fermeture { background: transparent; }
 .carte-retour { position: absolute; z-index: 2; top: calc(var(--bouton) * 0.3); right: calc(var(--bouton) * 0.3); }   /* X : en haut à droite de la carte, comme les autres pictogrammes */
 @media (prefers-reduced-motion: reduce) { #scene.un-objet:not(.au-depart) #pile { transition: none; } }
@@ -1100,6 +1119,25 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 #scene.un-objet:not(.e169) { --fil: 360px; --fil-ecart: 80px; --fil-bord: 8px; --fil-libelle: 720px; --fil-texte: var(--taille-texte); }
 #scene.un-objet:not(.e169) #carre-gauche { left: 0; top: 0; width: 2560px; height: 1440px; padding: 0 160px 96px; }
 #scene.un-objet:not(.e169) #carre-gauche .titre { margin: 0 -160px; padding: 0.45em 160px; }
+/* Arbre des décisions (15 décembre 2026, à la demande de l'équipe; js/pile.js, rendreArbre) : sous la question, dans la place
+   qui reste de la colonne de gauche. Sources : vignettes rondes, contour gris; le chemin en cours, contour et traits blancs;
+   la source ouverte, cerclée de blanc. Choix non pris : petits points gris, au bout d'un trait pointillé */
+#arbre { display: none; }
+#scene.un-objet #carre-gauche { grid-template-rows: auto auto minmax(0, 1fr); }
+#scene.un-objet #arbre:not([hidden]) { display: block; grid-row: 3; position: relative; min-height: 0; margin-top: calc(var(--t) * 2.5); }
+#arbre > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.arbre-trait { stroke: #8a8a8a; stroke-linecap: round; }
+.arbre-trait.chemin { stroke: #fff; }
+.arbre-trait.autre { stroke: #6f6f6f; }
+.arbre-noeud { position: absolute; transform: translate(-50%, -50%); box-sizing: border-box; padding: 0; overflow: hidden; border: 3px solid #8a8a8a; border-radius: 50%;
+  background: #3a3a3a; color: var(--texte); cursor: pointer; touch-action: manipulation; display: flex; align-items: center; justify-content: center; }
+.arbre-noeud img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.arbre-noeud > svg { width: 55%; height: 55%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.arbre-noeud.chemin { border-color: #fff; }
+.arbre-noeud.courante { border-color: #fff; box-shadow: 0 0 0 calc(var(--t) * 0.2) rgba(255, 255, 255, 0.3); }
+.arbre-point { position: absolute; transform: translate(-50%, -50%); padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; touch-action: manipulation; }
+.arbre-point::after { content: ''; position: absolute; left: 50%; top: 50%; width: var(--point-arbre, 12px); height: var(--point-arbre, 12px); border-radius: 50%; background: #6f6f6f; transform: translate(-50%, -50%); }
+.arbre-noeud:focus-visible, .arbre-point:focus-visible { outline: 3px solid var(--lien); outline-offset: 3px; }
 #scene.un-objet:not(.e169) #pile { left: calc(2560px + var(--marge)); right: var(--marge); top: var(--marge); bottom: var(--marge); }
 #scene.un-objet:not(.e169):not(.video-plein) #bas #video-bloc { grid-area: auto; left: calc(2560px + var(--marge)); bottom: calc(100% + var(--marge));
   width: calc(8960px - 2 * var(--marge)); height: calc(1440px - 2 * var(--marge)); z-index: 3; box-shadow: none; transition: none; }   /* auparavant, 5 120 px (colonnes 3 à 6) */
@@ -1204,13 +1242,16 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
   top: calc(var(--fil) / 2); height: max(2px, calc(var(--fil-bord) * 0.6)); transform: translateY(-50%); background: rgba(255, 255, 255, 0.3); }
 #scene.un-objet #fil .fil-element { position: relative; z-index: 1; }
 #scene.un-objet #fil .fil-element.a-venir { visibility: hidden; }
-/* Quatre zones, chacune son fond (« common region » : ce qui partage un fond se lit comme un groupe) : au centre, l'objet sur le
-   fond le plus sombre; à gauche, le titre et la question, et à droite, la notice, sur un même gris de panneau; au bas, les
-   moments, sur un gris plus clair, séparé par un filet. Textes : contraste d'au moins 4,5:1 sur chaque fond (WCAG 1.4.3). */
-#scene.un-objet { --surface-panneau: #1c1c1c; --surface-moments: #262626; }
-#scene.un-objet #carre-gauche { background: var(--surface-panneau); }
+/* Deux gris (15 décembre 2026, à la demande de l'équipe; auparavant, quatre zones, chacune son fond) : un seul fond (#1c1c1c)
+   pour tout l'écran (colonne de gauche, centre, notice, bande du bas, fond de l'objet de départ et voile sous une source); la
+   carte d'une source, seule surface plus claire (#262626, .carte-pile.avec-notice). La bande du bas reste séparée par son
+   filet. Sous une source, le voile cache l'objet de départ. Textes : contraste d'au moins 4,5:1 sur ce fond (WCAG 1.4.3). */
+#scene.un-objet { --surface-panneau: #1c1c1c; --surface-moments: #1c1c1c; background: var(--surface-panneau); }
+#scene.un-objet :is(#parcours, #visualisation, #carre-gauche), #scene.un-objet[data-base="B"][data-objet] #visualisation { background: var(--surface-panneau); }
 #scene.un-objet[data-objet="non"] #question, #scene.un-objet[data-objet="oui"] #visualisation { background: var(--surface-panneau); }
 #scene.un-objet:not(.video-plein) #bas { background: var(--surface-moments); box-shadow: inset 0 1px 0 #3a3a3a; }
+#scene.un-objet:not(.video-plein) :is(#video-bloc, #entree-hote) { background: var(--surface-panneau); }   /* plus de bandes noires autour de l'image */
+#scene.un-objet:not(.au-depart) #pile { background: var(--surface-panneau); }   /* voile du même gris (auparavant, noir à 75 %) */
 /* Ombres (10 décembre 2026, à la demande de l'équipe) : sur ce qui se touche (boutons, vignettes des moments), comme les
    boutons de la carte, et sur la bande blanche des titres, posée sur son panneau; pas sur le texte, ni sur les panneaux :
    en mode sombre, les ombres se voient mal, et les panneaux se distinguent par leur fond, plus clair que le centre */

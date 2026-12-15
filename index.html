@@ -12,7 +12,7 @@
 <!-- Version des fichiers (?v=) : à changer à chaque mise à jour. GitHub Pages fait conserver chaque fichier 10 minutes par le
      navigateur (Cache-Control: max-age=600, vérifié le 10 décembre 2026) : sans ce numéro, une page rechargée conserve les
      anciens scripts. Avec lui, un rechargement ordinaire lit la nouvelle page, donc les nouveaux fichiers. -->
-<link rel="stylesheet" href="css/mur.css?v=20261215-1015">
+<link rel="stylesheet" href="css/mur.css?v=20261215-1215">
 </head>
 <body>
 <!--
@@ -31,7 +31,8 @@
       <!-- État B : pile de cartes (js/pile.js); sans fil d'Ariane depuis le soir du 12 novembre 2026; la question du scénario est dans le carré de la zone de droite -->
       <div id="scenario">
         <!-- notice ouverte : le titre et la question du scénario reviennent ici, à gauche, dans la boîte inversée (soir du 12 novembre 2026) -->
-        <div id="carre-gauche" aria-hidden="true"><p class="titre"></p><p class="question"></p></div>
+        <!-- titre et question; dessous, l'arbre des décisions (15 décembre 2026, js/pile.js) -->
+        <div id="carre-gauche"><p class="titre" aria-hidden="true"></p><p class="question" aria-hidden="true"></p><div id="arbre" role="group" aria-label="Chemin parcouru" hidden></div></div>
         <div id="pile" aria-live="polite"></div>
         <p id="pile-vide" hidden></p>
         <button type="button" id="btn-precedente" class="fleche icone seule" aria-label="Carte précédente" title="Carte précédente" hidden><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
@@ -69,13 +70,13 @@
         <!-- entrée par un modèle 3D ou une image (scénarios 2 et 3) : js/entree.js -->
         <div id="entree-hote" hidden></div>
         <div id="entree-commandes" class="barre" hidden>
-          <!-- même barre que l'affichage plein écran : zoom avant, zoom arrière, réinitialiser | plein écran -->
+          <!-- même barre que l'affichage plein écran : zoom avant, zoom arrière, réinitialiser (le plein écran est dans le coin de l'image) -->
           <button type="button" id="btn-zoom-plus-entree" class="icone" aria-label="Zoom avant" title="Zoom avant"><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v9M7.5 12h9"/></svg></button>
           <button type="button" id="btn-zoom-moins-entree" class="icone" aria-label="Zoom arrière" title="Zoom arrière"><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M7.5 12h9"/></svg></button>
           <button type="button" id="btn-centrer-entree" class="icone" aria-label="Réinitialiser la vue" title="Réinitialiser la vue"><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.6h-4.6"/></svg></button>
-          <span class="separateur" aria-hidden="true"></span>
-          <button type="button" id="btn-plein-entree" class="icone" aria-label="Affichage plein écran" title="Affichage plein écran"><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
         </div>
+        <!-- plein écran de l'objet de départ : en haut à droite de l'image, comme sur les cartes (15 décembre 2026) -->
+        <button type="button" id="btn-plein-entree" class="icone seule" aria-label="Affichage plein écran" title="Affichage plein écran" hidden><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
         <!-- pastille de lecture sur la vidéo, comme sur la vignette du scénario : visible quand la vidéo est en pause -->
         <button type="button" id="btn-lecture" class="lecture-video" aria-label="Lire la vidéo" hidden><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
         <!-- vidéo en plein écran, en tout temps : icône en bas à droite de la vidéo (agrandir, puis réduire) -->
@@ -176,20 +177,20 @@
 <!-- inactivité (10 décembre 2026; js/etat.js) : un toucher annule le retour à l'accueil -->
 <div id="avertissement" role="alertdialog" aria-labelledby="avertissement-texte" hidden><p id="avertissement-texte"></p><button type="button" id="btn-rester" class="bouton">Rester</button></div>
 
-<script src="js/toucher.js?v=20261215-1015"></script>
+<script src="js/toucher.js?v=20261215-1215"></script>
 <script src="lib/openseadragon.min.js"></script>
 <script src="lib/model-viewer-umd.min.js"></script>
-<script src="js/iiif.js?v=20261215-1015"></script>
-<script src="js/visionneuse.js?v=20261215-1015"></script>
-<script src="js/pile.js?v=20261215-1015"></script>
-<script src="js/video.js?v=20261215-1015"></script>
-<script src="js/tableau-blanc.js?v=20261215-1015"></script>
-<script src="js/carte-interactive.js?v=20261215-1015"></script>
-<script src="js/entree.js?v=20261215-1015"></script>
-<script src="js/filigrane.js?v=20261215-1015"></script>
-<script src="js/ouverture.js?v=20261215-1015"></script>
-<script src="js/parcours.js?v=20261215-1015"></script>
-<script src="js/etat.js?v=20261215-1015"></script>
-<script src="js/edition.js?v=20261215-1015"></script>
+<script src="js/iiif.js?v=20261215-1215"></script>
+<script src="js/visionneuse.js?v=20261215-1215"></script>
+<script src="js/pile.js?v=20261215-1215"></script>
+<script src="js/video.js?v=20261215-1215"></script>
+<script src="js/tableau-blanc.js?v=20261215-1215"></script>
+<script src="js/carte-interactive.js?v=20261215-1215"></script>
+<script src="js/entree.js?v=20261215-1215"></script>
+<script src="js/filigrane.js?v=20261215-1215"></script>
+<script src="js/ouverture.js?v=20261215-1215"></script>
+<script src="js/parcours.js?v=20261215-1215"></script>
+<script src="js/etat.js?v=20261215-1215"></script>
+<script src="js/edition.js?v=20261215-1215"></script>
 </body>
 </html>
