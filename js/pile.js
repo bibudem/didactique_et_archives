@@ -972,10 +972,11 @@
   // ---------- Arbre des décisions ----------
   /* Arbre des décisions (15 décembre 2026, à la demande de l'équipe : la constellation revient, sous une forme qui respecte le
      scénario de l'équipe) : dans la colonne de gauche, sous la question, l'objet de départ en haut; sous chaque image, les
-     sources ouvertes depuis elle, reliées par un trait plein; à chaque image, un point gris, au bout d'un trait pointillé,
-     par choix non pris (sans titre ni vignette : le choix se trouve sur l'image). Le chemin en cours est en blanc, la source
-     ouverte cerclée de blanc. Toucher une source la rouvre, avec le chemin qui y mène (la source ouverte : retour à l'objet
-     de départ); toucher l'objet de départ y ramène; toucher un point gris rouvre l'image où se trouve ce choix. L'arbre
+     sources ouvertes depuis elle, reliées par un trait plein : le chemin pris et ses embranchements, rien d'autre (15 décembre
+     2026, à la demande de l'équipe : plus de choix non pris, qui se découvrent sur les images; auparavant, un point gris par
+     choix, puis une pastille qui en donnait le nombre). Le chemin en cours est en blanc, la source ouverte cerclée de blanc.
+     Toucher une source la rouvre, avec le chemin qui y mène (la source ouverte : retour à l'objet de départ); toucher l'objet
+     de départ y ramène. L'arbre
      garde toute la séance; une même source peut y paraître sous deux images. Hors mode édition, avec un objet de départ,
      dans la disposition « un objet à la fois ». Reprise après un rechargement : ?arbre et ?chemin (js/etat.js). */
   function cleChemin(ids) { return ids.join('>'); }
@@ -1012,24 +1013,24 @@
     if (a.hidden) return;
     const W = a.clientWidth, H = a.clientHeight;
     if (!W || !H) return;
-    // 1. l'arbre : chaque image, ses choix dans leur ordre (ouvert : la source et son sous-arbre; non pris : un point)
+    // 1. l'arbre : chaque image et ses sources ouvertes, dans l'ordre de ses choix
     const enfantsDe = new Map();
     P.arbre.forEach(ids => { const k = cleChemin(ids.slice(0, -1)); if (!enfantsDe.has(k)) enfantsDe.set(k, []); enfantsDe.get(k).push(ids); });
     let profondeur = 0;
     const construire = (ids) => {
       profondeur = Math.max(profondeur, ids.length);
       const ouverts = enfantsDe.get(cleChemin(ids)) || [], choix = choixDe(ids);
-      const enfants = choix.map(c => { const o = ouverts.find(x => x[x.length - 1] === c); return o ? construire(o) : { point: true, parent: ids, p: ids.length + 1 }; });
+      const ouvert = c => ouverts.some(x => x[x.length - 1] === c);
+      const enfants = choix.filter(ouvert).map(c => construire(ouverts.find(x => x[x.length - 1] === c)));
       ouverts.forEach(o => { if (!choix.includes(o[o.length - 1])) enfants.push(construire(o)); });
-      if (enfants.some(e => e.point)) profondeur = Math.max(profondeur, ids.length + 1);
       return { ids, enfants, p: ids.length };
     };
     const racine = construire([]);
-    // 2. largeurs (une source : 1; un point : 0,5) et places, de gauche à droite
-    const largeur = n => (n.l = n.point ? 0.5 : Math.max(1, n.enfants.reduce((s, e) => s + largeur(e), 0)));
+    // 2. largeurs (une source : 1) et places, de gauche à droite
+    const largeur = n => (n.l = Math.max(1, n.enfants.reduce((s, e) => s + largeur(e), 0)));
     largeur(racine);
     const placer = (n, x0) => {
-      if (n.point || !n.enfants.length) { n.x = x0 + n.l / 2; return; }
+      if (!n.enfants.length) { n.x = x0 + n.l / 2; return; }
       let x = x0 + (n.l - n.enfants.reduce((s, e) => s + e.l, 0)) / 2;
       n.enfants.forEach(e => { placer(e, x); x += e.l; });
       n.x = (n.enfants[0].x + n.enfants[n.enfants.length - 1].x) / 2;
@@ -1041,9 +1042,9 @@
     let pas = profondeur ? Math.min(t * 2.6, (H - t * 1.3) / profondeur) : 0;
     if (profondeur && pas < t * 1.4) { t = Math.max(fil * 0.2, (H / (profondeur + 1)) / 1.5); pas = (H - t * 1.3) / profondeur; }
     const u = Math.min(W / racine.l, t * 2.2), ox = (W - u * racine.l) / 2;
-    const tr = t * 1.25, tp = Math.max(8, t * 0.28), trait = Math.max(1.5, t * 0.045);
+    const tr = t * 1.25, trait = Math.max(1.5, t * 0.045);
     const X = n => ox + n.x * u, Y = n => tr / 2 + 2 + n.p * pas;
-    // 4. dessin : les traits, puis les sources et les points
+    // 4. dessin : les traits, puis les sources
     const NSvg = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(NSvg, 'svg');
     svg.setAttribute('aria-hidden', 'true');
@@ -1055,25 +1056,18 @@
     const ligne = (n, e) => {
       const l = document.createElementNS(NSvg, 'line');
       l.setAttribute('x1', X(n)); l.setAttribute('y1', Y(n)); l.setAttribute('x2', X(e)); l.setAttribute('y2', Y(e));
-      l.setAttribute('class', 'arbre-trait' + (e.point ? ' autre' : surChemin(e.ids) ? ' chemin' : ''));
-      l.setAttribute('stroke-width', e.point ? trait : surChemin(e.ids) ? trait * 1.6 : trait);
-      if (e.point) l.setAttribute('stroke-dasharray', (trait * 2.5) + ' ' + (trait * 3));
+      l.setAttribute('class', 'arbre-trait' + (surChemin(e.ids) ? ' chemin' : ''));
+      l.setAttribute('stroke-width', surChemin(e.ids) ? trait * 1.6 : trait);
       svg.appendChild(l);
     };
     const parcourir = (n, f) => { f(n); (n.enfants || []).forEach(e => parcourir(e, f)); };
     parcourir(racine, n => (n.enfants || []).forEach(e => ligne(n, e)));
     parcourir(racine, n => {
-      const b = element('button', n.point ? 'arbre-point' : 'arbre-noeud');
+      const b = element('button', 'arbre-noeud');
       b.type = 'button';
       b.style.left = X(n) + 'px';
       b.style.top = Y(n) + 'px';
-      if (n.point) {
-        const z = Math.max(tp, t * 0.7);   // surface à toucher plus grande que le point
-        b.style.width = b.style.height = z + 'px';
-        b.style.setProperty('--point-arbre', tp + 'px');
-        b.setAttribute('aria-label', 'Autre choix, à trouver sur ' + (n.parent.length ? 'l\'image « ' + libelle(n.parent[n.parent.length - 1]) + ' »' : 'l\'objet de départ'));
-        b.addEventListener('click', () => allerChemin(n.parent));
-      } else {
+      {
         const r = !n.ids.length, id = r ? null : n.ids[n.ids.length - 1], dt = r ? tr : t;
         b.style.width = b.style.height = dt + 'px';
         b.style.borderWidth = Math.max(2, dt * 0.06) + 'px';

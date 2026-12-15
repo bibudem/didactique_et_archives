@@ -1122,23 +1122,20 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 #scene.un-objet:not(.e169) #carre-gauche .titre { margin: 0 -160px; padding: 0.45em 160px; }
 /* Arbre des décisions (15 décembre 2026, à la demande de l'équipe; js/pile.js, rendreArbre) : sous la question, dans la place
    qui reste de la colonne de gauche. Sources : vignettes rondes, contour gris; le chemin en cours, contour et traits blancs;
-   la source ouverte, cerclée de blanc. Choix non pris : petits points gris, au bout d'un trait pointillé */
+   la source ouverte, cerclée de blanc. Rien pour les choix non pris : ils se découvrent sur les images */
 #arbre { display: none; }
 #scene.un-objet #carre-gauche { grid-template-rows: auto auto minmax(0, 1fr); }
 #scene.un-objet #arbre:not([hidden]) { display: block; grid-row: 3; position: relative; min-height: 0; margin-top: calc(var(--t) * 2.5); }
 #arbre > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .arbre-trait { stroke: #8a8a8a; stroke-linecap: round; }
 .arbre-trait.chemin { stroke: #fff; }
-.arbre-trait.autre { stroke: #6f6f6f; }
 .arbre-noeud { position: absolute; transform: translate(-50%, -50%); box-sizing: border-box; padding: 0; overflow: hidden; border: 3px solid #8a8a8a; border-radius: 50%;
   background: #3a3a3a; color: var(--texte); cursor: pointer; touch-action: manipulation; display: flex; align-items: center; justify-content: center; }
 .arbre-noeud img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .arbre-noeud > svg { width: 55%; height: 55%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .arbre-noeud.chemin { border-color: #fff; }
 .arbre-noeud.courante { border-color: #fff; box-shadow: 0 0 0 calc(var(--t) * 0.2) rgba(255, 255, 255, 0.3); }
-.arbre-point { position: absolute; transform: translate(-50%, -50%); padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; touch-action: manipulation; }
-.arbre-point::after { content: ''; position: absolute; left: 50%; top: 50%; width: var(--point-arbre, 12px); height: var(--point-arbre, 12px); border-radius: 50%; background: #6f6f6f; transform: translate(-50%, -50%); }
-.arbre-noeud:focus-visible, .arbre-point:focus-visible { outline: 3px solid var(--lien); outline-offset: 3px; }
+.arbre-noeud:focus-visible { outline: 3px solid var(--lien); outline-offset: 3px; }
 #scene.un-objet:not(.e169) #pile { left: calc(2560px + var(--marge)); right: var(--marge); top: var(--marge); bottom: var(--marge); }
 #scene.un-objet:not(.e169):not(.video-plein) #bas #video-bloc { grid-area: auto; left: calc(2560px + var(--marge)); bottom: calc(100% + var(--marge));
   width: calc(8960px - 2 * var(--marge)); height: calc(1440px - 2 * var(--marge)); z-index: 3; box-shadow: none; transition: none; }   /* auparavant, 5 120 px (colonnes 3 à 6) */
