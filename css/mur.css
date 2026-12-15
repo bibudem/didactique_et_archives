@@ -999,7 +999,9 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 /* même aspect que les vignettes de la ligne des moments (15 décembre 2026, à la demande de l'équipe) : cercle de même taille, même
    contour et même ombre, aligné sur les cercles (libellé vide); pictogramme (i) au trait, comme les autres pictogrammes */
 #btn-notice-depart[hidden] { display: none; }   /* .fil-element l'afficherait sinon */
-#btn-notice-depart .fil-libelle { min-height: 1.2em; }   /* libellé vide, de la hauteur d'une ligne : cercle aligné sur ceux des vignettes */
+/* libellés de la ligne des moments : toujours la hauteur de deux lignes, pour que tous les cercles (et celui du pictogramme (i),
+   au libellé vide) restent alignés même quand un libellé passe sur deux lignes (15 décembre 2026) */
+#scene.un-objet :is(#fil, #btn-notice-depart) .fil-libelle { min-height: 2.4em; }
 .fil-notice { display: flex; align-items: center; justify-content: center; color: var(--texte); }
 .fil-notice svg { width: 55%; height: 55%; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
 #scene:not(.un-objet) #btn-notice-depart, #scene:not(.au-depart) #btn-notice-depart, #scene.edition #btn-notice-depart { display: none; }
