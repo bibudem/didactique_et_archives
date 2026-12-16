@@ -4,8 +4,8 @@
      https://developer.chrome.com/blog/autoplay);
    - après titre_apres secondes de vidéo (10 depuis le 10 décembre 2026, à la demande de l'équipe; 20 par défaut), le titre
      du thème s'affiche en haut, au-dessus de la vidéo, sur le fond noir,
-     centré, en capitales grasses, sans guillemets, mot par mot : chaque mot tombe, plus gros et flou, puis se fixe; un
-     trait blanc le souligne; il reste titre_duree secondes (0 : jusqu'à la fin de la vidéo, le réglage du 10 décembre
+     centré, en capitales grasses, sans guillemets, mot par mot : chaque mot tombe, plus gros et flou, puis se fixe (plus
+     de trait blanc dessous depuis le 16 décembre 2026, à la demande de l'équipe); il reste titre_duree secondes (0 : jusqu'à la fin de la vidéo, le réglage du 10 décembre
      2026; 15 par défaut), en grossissant très lentement, puis s'efface (14 novembre 2026). Son nom en inuktitut, en syllabaire, retiré le 14 novembre 2026,
      revient le 10 décembre 2026 (réalignement sur le gabarit : « Titre en inuktitut », « Apparition du titre en
      inuktitut (secondes) ») : sous le titre, seulement s'il est rempli (theme_inuktitut, scenarios.json), à son moment

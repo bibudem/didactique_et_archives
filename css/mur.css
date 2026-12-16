@@ -814,36 +814,31 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 #ouverture-absente { position: absolute; left: 0; right: 0; top: 56%; margin: 0; text-align: center; color: var(--discret); font-size: var(--taille-sous-titre); }
 #ouverture-absente[hidden] { display: none; }
 /* Titre du thème (14 novembre 2026) : au-dessus de la vidéo, sur le fond noir (de 2 % à 19 % de la hauteur); capitales
-   grasses. Mot par mot, chaque mot tombe, plus gros et flou, puis se fixe avec un léger rebond; un trait blanc souligne
-   ensuite le titre, qui grossit très lentement pendant qu'il reste (--duree), puis s'efface en montant (« sortie »).
-   Mouvements réduits (prefers-reduced-motion) : un simple fondu. */
+   grasses. Mot par mot, chaque mot tombe, plus gros et flou, puis se fixe avec un léger rebond; le titre grossit ensuite
+   très lentement pendant qu'il reste (--duree), puis s'efface en montant (« sortie »). Plus de trait blanc sous le titre
+   (16 décembre 2026, à la demande de l'équipe). Mouvements réduits (prefers-reduced-motion) : un simple fondu. */
 #ouverture-titre { position: absolute; left: 0; right: 0; top: 2%; height: 17%; z-index: 2; margin: 0; display: grid; place-items: center; pointer-events: none;
   opacity: 0; transition: opacity 0.6s ease, transform 1.6s ease;
   font-size: calc(var(--t) * 4.4); line-height: 1.05; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; color: #fff; text-align: center;
   text-shadow: 0 4px 24px rgba(0, 0, 0, 0.75), 0 0 3px rgba(0, 0, 0, 0.6); }
 #ouverture-titre.visible { opacity: 1; }
 #ouverture-titre.sortie { opacity: 0; transform: translateY(-4%); transition-duration: 1.6s; }
-#ouverture-fr { position: relative; display: inline-block; max-width: 92%; padding-bottom: 0.22em; }
+#ouverture-fr { position: relative; display: inline-block; max-width: 92%; }
 #ouverture-fr .mot { display: inline-block; opacity: 0; }
 #ouverture-titre.visible #ouverture-fr { animation: ouverture-lent var(--duree, 17s) linear both; }
 #ouverture-titre.visible .mot { animation: ouverture-mot 0.75s cubic-bezier(0.2, 0.85, 0.3, 1) both; animation-delay: calc(var(--i) * 0.18s); }
-#ouverture-fr::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 0; height: 0.07em; background: #fff; transform: translateX(-50%);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.6); }
-#ouverture-titre.visible #ouverture-fr::after { animation: ouverture-trait 0.6s ease-out both; animation-delay: calc(var(--n) * 0.18s + 0.4s); }
 @keyframes ouverture-mot {
   0% { opacity: 0; transform: translateY(-0.15em) scale(1.7); filter: blur(12px); }
   55% { opacity: 1; transform: translateY(0) scale(0.94); filter: blur(0); }
   78% { transform: scale(1.03); }
   100% { opacity: 1; transform: none; filter: none; }
 }
-@keyframes ouverture-trait { from { width: 0; } to { width: 100%; } }
 @keyframes ouverture-lent { from { transform: scale(1); } to { transform: scale(1.06); } }
 @media (prefers-reduced-motion: reduce) {
   #ouverture-titre { transition: opacity 1.2s ease; }
   #ouverture-titre.sortie { transform: none; }
-  #ouverture-titre.visible #ouverture-fr, #ouverture-titre.visible .mot, #ouverture-titre.visible #ouverture-fr::after { animation: none; }
+  #ouverture-titre.visible #ouverture-fr, #ouverture-titre.visible .mot { animation: none; }
   #ouverture-titre.visible .mot { opacity: 1; }
-  #ouverture-titre.visible #ouverture-fr::after { width: 100%; }
 }
 #ouverture-commandes { position: absolute; right: calc(2 * var(--marge)); bottom: 220px; z-index: 3; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); }
 #btn-ouverture-pause[hidden], #btn-ouverture-pause[hidden] + .separateur, #btn-ouverture-son[hidden] { display: none; }
