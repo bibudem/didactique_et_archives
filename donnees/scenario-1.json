@@ -1,189 +1,201 @@
 {
-  "id": "scenario-1",
-  "titre": "Le qimmiq, moteur de la mobilité et de la subsistance",
-  "question": "Comment le qimmiq permettait-il aux Inuit de se déplacer sur le territoire et d’assurer leur subsistance?",
-  "parcours": {
-    "depart": "20.500.14927/23251",
-    "cartes": {
-      "20.500.14927/23251": [
-        {
-          "x": 0.27,
-          "y": 0.66,
-          "libelle": "traîneau et passagers",
-          "vers": "20.500.14927/23245"
-        }
-      ],
-      "20.500.14927/23245": [
-        {
-          "x": 0.5,
-          "y": 0.63,
-          "libelle": "qamutiik",
-          "vers": "20.500.14927/23239"
-        },
-        {
-          "x": 0.45,
-          "y": 0.44,
-          "libelle": "voyageur",
-          "vers": "20.500.14927/23250"
-        }
-      ],
-      "20.500.14927/23250": [
-        {
-          "x": 0.47,
-          "y": 0.4,
-          "libelle": "homme et son qajaq",
-          "vers": "20.500.14927/23246"
-        },
-        {
-          "x": 0.74,
-          "y": 0.62,
-          "libelle": "chien",
-          "vers": "20.500.14927/23249"
-        },
-        {
-          "x": 0.64,
-          "y": 0.56,
-          "libelle": "femme et enfant",
-          "vers": "20.500.14927/23247"
-        }
-      ],
-      "20.500.14927/23248": [
-        {
-          "x": 0.67,
-          "y": 0.5,
-          "libelle": "chasseur qui harponne",
-          "vers": "20.500.14927/23246"
-        },
-        {
-          "x": 0.72,
-          "y": 0.35,
-          "libelle": "iceberg",
-          "vers": "20.500.14927/23244"
-        }
-      ],
-      "20.500.14927/23247": [
-        {
-          "x": 0.38,
-          "y": 0.4,
-          "libelle": "lampe et marmite",
-          "vers": "20.500.14927/23248"
-        },
-        {
-          "x": 0.72,
-          "y": 0.33,
-          "libelle": "séchoir",
-          "vers": "20.500.14927/23250"
-        }
-      ],
-      "20.500.14927/23239": [
-        {
-          "x": 0.33,
-          "y": 0.66,
-          "libelle": "chien attelé",
-          "vers": "20.500.14927/23251"
-        },
-        {
-          "x": 0.32,
-          "y": 0.41,
-          "libelle": "maison de glace",
-          "vers": "20.500.14927/23247"
-        }
-      ],
-      "20.500.14927/23246": [
-        {
-          "x": 0.61,
-          "y": 0.57,
-          "libelle": "qajaq",
-          "vers": "20.500.14927/23250"
-        },
-        {
-          "x": 0.75,
-          "y": 0.5,
-          "libelle": "umiak",
-          "vers": "20.500.14927/23249"
-        }
-      ],
-      "20.500.14927/23249": [
-        {
-          "x": 0.23,
-          "y": 0.7,
-          "libelle": "chien",
-          "vers": "20.500.14927/23251"
-        },
-        {
-          "x": 0.63,
-          "y": 0.47,
-          "libelle": "tente d'été",
-          "vers": "20.500.14927/23244"
-        },
-        {
-          "x": 0.66,
-          "y": 0.83,
-          "libelle": "qajaq",
-          "vers": "20.500.14927/23250"
-        }
-      ],
-      "20.500.14927/23244": [
-        {
-          "x": 0.45,
-          "y": 0.47,
-          "libelle": "tupiq",
-          "vers": "20.500.14927/23249"
-        },
-        {
-          "x": 0.66,
-          "y": 0.42,
-          "libelle": "iceberg",
-          "vers": "20.500.14927/23248"
-        },
-        {
-          "x": 0.57,
-          "y": 0.52,
-          "libelle": "famille",
-          "vers": "20.500.14927/23240"
-        }
-      ],
-      "20.500.14927/23240": [
-        {
-          "x": 0.18,
-          "y": 0.5,
-          "libelle": "parka de fourrure",
-          "vers": "20.500.14927/23250"
-        },
-        {
-          "x": 0.76,
-          "y": 0.52,
-          "libelle": "enfant",
-          "vers": "20.500.14927/23244"
-        }
-      ]
-    }
+ "id": "scenario-1",
+ "titre": "Le qimmiq, moteur de la mobilité et de la subsistance",
+ "question": "Comment le qimmiq permettait-il aux Inuit de se déplacer sur le territoire et d’assurer leur subsistance?",
+ "video": "https://vimeo.com/1102964768/0447584463",
+ "video_extrait": {
+  "debut": 820,
+  "fin": 1276
+ },
+ "titre_video": "Sur le territoire en traîneau",
+ "sous_titres": null,
+ "credit": "à compléter. Des objets spécifiques 3 [vidéo], extrait de 13:40 à 21:16. Vimeo.",
+ "credit_court": "à compléter (participantes, réalisation), Collection ethnographique UdeM",
+ "moments": [
+  {
+   "objet": "s1-a-venir-1",
+   "timecode": 0,
+   "libelle": "le traineau et les patins"
   },
-  "video": "https://www.onf.ca/film/qimmiq-canadas-arctic-dog/",
-  "moments": [
-    { "objet": "20.500.14927/23251", "timecode": 1 },
-    { "objet": "20.500.14927/23245", "timecode": 5 },
-    { "objet": "20.500.14927/23239", "timecode": 9 },
-    { "objet": "20.500.14927/23249", "timecode": 13 },
-    { "objet": "20.500.14927/23244", "timecode": 17 },
-    { "objet": "20.500.14927/23250", "timecode": 21 },
-    { "objet": "20.500.14927/23246", "timecode": 25 }
-  ],
-  "titre_video": "Qimmiq: Canada's Arctic Dog",
-  "sous_titres": null,
-  "credit": "Office national du film du Canada. (s. d.). *Qimmiq: Canada's Arctic Dog* [film]. Scénario : Mary Anne DeWolf; narration : Campbell Lane. [onf.ca/film/qimmiq-canadas-arctic-dog](https://www.onf.ca/film/qimmiq-canadas-arctic-dog/). Inséré par le lecteur de l'ONF, à titre temporaire, à des fins pédagogiques.",
-  "credit_court": "Qimmiq: Canada's Arctic Dog · ONF",
-  "objets": [
-    "20.500.14927/23239",
-    "20.500.14927/23240",
-    "20.500.14927/23244",
-    "20.500.14927/23245",
-    "20.500.14927/23246",
-    "20.500.14927/23247",
-    "20.500.14927/23248",
-    "20.500.14927/23249",
-    "20.500.14927/23250",
-    "20.500.14927/23251"
-  ],
-  "consignes": null
+  {
+   "objet": "s1-a-venir-3",
+   "timecode": 198,
+   "libelle": "aujourd'hui"
+  },
+  {
+   "objet": "20.500.14927/5457",
+   "timecode": 198,
+   "libelle": null
+  },
+  {
+   "objet": "s1-a-venir-4",
+   "timecode": 335,
+   "libelle": "Rentrer au campement"
+  },
+  {
+   "objet": "s1-a-venir-5",
+   "timecode": 389,
+   "libelle": "la chasse"
+  },
+  {
+   "objet": "vimeo-premier-caribou",
+   "timecode": 389,
+   "libelle": null
+  }
+ ],
+ "parcours": {
+  "depart": null,
+  "cartes": {
+   "s1-a-venir-1": [
+    {
+     "libelle": "Source à venir",
+     "vers": "s1-a-venir-2"
+    }
+   ],
+   "s1-a-venir-2": [
+    {
+     "libelle": "Le départ de la Nunavut Quest",
+     "vers": "youtube-nunavut-quest"
+    }
+   ],
+   "s1-a-venir-3": [
+    {
+     "libelle": "et aujourd'hui ?",
+     "vers": "youtube-nunavut-quest"
+    }
+   ],
+   "s1-a-venir-4": [
+    {
+     "libelle": "le campement d'été",
+     "vers": "parry-1824-tentes"
+    },
+    {
+     "libelle": "dans l'iglu",
+     "vers": "parry-1824-interieur"
+    },
+    {
+     "libelle": "construire l'iglu",
+     "vers": "ethno-43.10"
+    }
+   ],
+   "parry-1824-interieur": [
+    {
+     "x": 0.5,
+     "y": 0.3,
+     "libelle": "Une maison de glace",
+     "vers": "parry-1824-maison-de-glace"
+    }
+   ],
+   "ethno-43.10": [
+    {
+     "x": 0.5,
+     "y": 0.5,
+     "libelle": "La pelle à neige",
+     "vers": "ethno-5.2"
+    }
+   ],
+   "ethno-23.43.2": [
+    {
+     "x": 0.5,
+     "y": 0.5,
+     "libelle": "l'intérieur",
+     "vers": "parry-1824-interieur"
+    }
+   ],
+   "s1-a-venir-5": [
+    {
+     "libelle": "la chasse au phoque",
+     "vers": "vimeo-harponner-le-phoque"
+    },
+    {
+     "libelle": "la chasse caribou (sur le bateau)",
+     "vers": "vimeo-premier-caribou"
+    }
+   ],
+   "vimeo-harponner-le-phoque": [
+    {
+     "libelle": "le geste au trou",
+     "vers": "s1-a-venir-7"
+    },
+    {
+     "libelle": "l'eau qui tourbillonne",
+     "vers": "ethno-23.3"
+    },
+    {
+     "libelle": "les indicateurs",
+     "vers": "ethno-23.5"
+    }
+   ],
+   "ethno-23.5": [
+    {
+     "x": 0.3,
+     "y": 0.3,
+     "libelle": "respecter le phoque",
+     "vers": "s1-a-venir-6"
+    }
+   ],
+   "s1-a-venir-7": [
+    {
+     "libelle": "un autre regard",
+     "vers": "parry-1824-p172"
+    },
+    {
+     "libelle": "la lumière",
+     "vers": "ethno-23.43.2"
+    }
+   ],
+   "vimeo-premier-caribou": [
+    {
+     "libelle": "Source à venir",
+     "vers": "s1-a-venir-8"
+    }
+   ],
+   "s1-a-venir-8": [
+    {
+     "libelle": "les inuksuit",
+     "vers": "s1-a-venir-9"
+    },
+    {
+     "libelle": "la lance (ipuligaq)",
+     "vers": "ethno-1997.X.54-traversee"
+    }
+   ],
+   "ethno-1997.X.54-traversee": [
+    {
+     "x": 0.5,
+     "y": 0.5,
+     "libelle": "Le kayak d'Anernelik",
+     "vers": "ethno-23.47.1"
+    }
+   ]
+  }
+ },
+ "objets": [
+  "vimeo-sur-le-territoire",
+  "s1-a-venir-1",
+  "s1-a-venir-2",
+  "s1-a-venir-3",
+  "youtube-nunavut-quest",
+  "20.500.14927/5457",
+  "s1-a-venir-4",
+  "parry-1824-tentes",
+  "parry-1824-interieur",
+  "parry-1824-maison-de-glace",
+  "ethno-43.10",
+  "ethno-5.2",
+  "ethno-23.43.2",
+  "s1-a-venir-5",
+  "vimeo-harponner-le-phoque",
+  "ethno-23.5",
+  "ethno-23.3",
+  "s1-a-venir-6",
+  "s1-a-venir-7",
+  "parry-1824-p172",
+  "vimeo-premier-caribou",
+  "s1-a-venir-8",
+  "s1-a-venir-9",
+  "ethno-1997.X.54-traversee",
+  "ethno-23.47.1"
+ ],
+ "notice_depart": "vimeo-sur-le-territoire"
 }

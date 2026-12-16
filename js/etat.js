@@ -176,6 +176,7 @@
       // libellé : le nom de la vidéo (titre_video)
       // la vidéo du scénario joue en boucle : elle continue de jouer, réduite (soir du 12 novembre 2026)
       const extrait = s.video_extrait || {};   // extrait d'une vidéo Vimeo : { debut, fin } en secondes (13 décembre 2026)
+      E.videoSuspendue = false;
       E.sourceVideo = { libelle: s.titre_video || nom, src: adresse(s.video), secours: secours(s.video), repeter: true, sousTitres: s.textes.sousTitres,
                         credit: s.credit, creditCourt: s.credit_court, absente: nom + ' du scénario : à venir', debut: extrait.debut, fin: extrait.fin };
       Mur.video.charger(E.sourceVideo);
@@ -327,8 +328,11 @@
 
   /* Option A (10 décembre 2026) : l'objet de départ revient au centre (fil, ou début du scénario), ou le quitte pour une
      image. Au départ, aucune notice (la notice suit la première image choisie, 9 décembre 2026) : à droite, les consignes
-     de la fiche, s'il y en a. En quittant la vidéo, elle s'arrête : pause; le lecteur de l'ONF ne se pilote pas de
-     l'extérieur, il est rechargé (sans lecture automatique). En revenant, la vidéo de la page reprend. */
+     de la fiche, s'il y en a.
+     Vidéo de départ (16 décembre 2026, à la demande de l'équipe : elle est longue) : elle continue de jouer pendant qu'on
+     regarde les sources; elle se met en pause devant une source vidéo (deux sons en même temps), et reprend devant une
+     autre source ou au retour à l'objet de départ. Le lecteur de l'ONF ne se pilote pas de l'extérieur : devant une
+     source vidéo, il est rechargé (sans lecture automatique). Auparavant, quitter la vidéo l'arrêtait. */
   function auDepart(oui) {
     const avant = scene.classList.contains('au-depart');
     scene.classList.toggle('au-depart', oui);
@@ -341,17 +345,25 @@
       if (!avant && Mur.entree && Mur.entree.active) Mur.entree.reinitialiser(true);
       // et ses zones repartent après 5 secondes, comme à son arrivée (15 décembre 2026, à la demande de l'équipe)
       if (!avant && Mur.entree && Mur.entree.active) Mur.entree.differer();
-    } else if (avant) arreterVideo();
+    } else {
+      const o = Mur.pile.courante ? E.objets.get(Mur.pile.courante) : null;
+      if (o && o.type === 'video') arreterVideo();
+      else reprendreVideo();
+    }
   }
   function arreterVideo() {
     const v = Mur.video.element;
-    if (!v || !E.sourceVideo) return;
-    if (v.integre) Mur.video.charger(E.sourceVideo);
-    else Mur.video.pause();
+    if (!v || !E.sourceVideo || E.videoSuspendue) return;
+    if (v.integre && !v.pilotable) { Mur.video.charger(E.sourceVideo); return; }   // ONF : rechargé
+    if (v.paused) return;   // déjà en pause (par la personne) : elle le reste au retour
+    E.videoSuspendue = true;
+    Mur.video.pause();
   }
   function reprendreVideo() {
     const v = Mur.video.element;
-    if (v && !v.integre && E.sourceVideo && E.vue === 'B') Mur.video.lecture();
+    if (!E.videoSuspendue) return;
+    E.videoSuspendue = false;
+    if (v && E.sourceVideo && E.vue === 'B') Mur.video.lecture();
   }
 
   /* Pictogramme du type d'entrée (le même sur la porte de l'accueil et au début du fil) : lecture pour une vidéo; cube en
@@ -471,6 +483,7 @@
     Mur.pile.vider();
     scene.classList.remove('un-objet', 'au-depart');
     E.sourceVideo = null;
+    E.videoSuspendue = false;
     clearTimeout(I.minuterie);
     clearInterval(E.minuterieMoments);
     annulerAvertissement();
@@ -533,7 +546,9 @@
   async function agrandirCarte(id) {
     const o = E.objets.get(id);
     if (!o || E.base !== 'B') return;
-    if (o.image) return ouvrirPlein({ id, image: adresse(o.image), champs: o.notice === false ? { titre: o.titre, sansNotice: true } : champsLocaux(o) });
+    const img = Array.isArray(o.images) ? Mur.pile.imageDe(id) : o.image;   // source à plusieurs images : l'image affichée
+    if (Array.isArray(o.images) && !img) return;
+    if (img) return ouvrirPlein({ id, image: adresse(img), champs: o.notice === false ? { titre: o.titre, sansNotice: true } : champsLocaux(o) });
     if (o.modele3d) return ouvrirPlein({ id, modele: adresse(o.modele3d), champs: champsLocaux(o) });
     if (!o.manifeste) return;
     try {
@@ -631,17 +646,21 @@
       messageImage(null);
       return;
     }
-    if (o.depot === 'site' && o.image) {   // image conservée dans le répertoire GitHub du site : métadonnées dans donnees/objets.json
+    /* image conservée dans le répertoire GitHub du site : métadonnées dans donnees/objets.json. Aussi : source à plusieurs
+       images (l'image affichée), et objet du site dont la photo est à venir (16 décembre 2026 : sa notice, sans image) */
+    const img = Array.isArray(o.images) ? Mur.pile.imageDe(id) : o.image;
+    if (o.depot === 'site' && (img || Array.isArray(o.images) || !o.manifeste) && !o.modele3d) {
       const ch = champsLocaux(o);
-      const src = adresse(o.image);
+      const src = img ? adresse(img) : null;
       E.courant = { id, service: null, image: src, champs: o.notice === false ? { titre: ch.titre, sansNotice: true } : ch };
       remplirDescription(id, ch, o.notice === false ? 'sans-notice' : undefined);   // "notice": false (objets.json) : titre seul
       if (o.notice !== false) niveaux(o, ch);
       if (!apercu()) return;
+      if (!src) { messageImage('Image à venir'); return; }
       messageImage('Chargement de l\'image…');
       E.viewer = Mur.visionneuse.ouvrirImage($('visionneuse'), src, APERCU);
       E.viewer.addOnceHandler('open', () => { if (jeton === E.jeton) messageImage(null); });
-      E.viewer.addOnceHandler('open-failed', () => { if (jeton === E.jeton) messageImage('Image non ouverte : ' + o.image); });
+      E.viewer.addOnceHandler('open-failed', () => { if (jeton === E.jeton) messageImage('Image non ouverte : ' + img); });
       return;
     }
     if (o.modele3d) {   // objet conservé dans le répertoire GitHub du site : métadonnées dans donnees/objets.json

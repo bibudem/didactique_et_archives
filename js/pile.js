@@ -23,6 +23,10 @@
      "a_venir"   source pas encore diffusable sur le site public (droits à confirmer) : « Source à venir », sans titre ni
                  crédit; ses éléments mènent quand même aux sources suivantes (la maquette, elle, a la source complète).
    Sans image où poser des détails, leurs éléments (sans x ni y) deviennent des vignettes rondes sous le contenu.
+   Source à plusieurs images, qu'on fait défiler (16 décembre 2026, tableau de l'équipe : cinq dessins présentés comme une
+   seule source) : « images » (liste de fichiers; null : image à venir) à la place de « image »; des points, au bas de
+   l'image, passent d'une image à l'autre; un élément porte « image » (rang de l'image où il se trouve), sinon il est
+   sur toutes les images. Une seule notice pour la source.
    Arbre des décisions (15 décembre 2026, à la demande de l'équipe) : la constellation revient, dans la colonne de gauche,
    sous la question (rendreArbre, plus bas). */
 (function () {
@@ -81,6 +85,7 @@
     P.decouverts = new Set();   // zones de l'objet de départ déjà ouvertes : leur vignette est sur la ligne des moments
     P.ouverts = new Set();   // images déjà ouvertes : le point qui y mène est coché (css/mur.css)
     P.arbre = new Map();   // arbre des décisions : chemins ouverts depuis l'objet de départ (clé : les objets, joints par « > »)
+    P.galerie = new Map();   // source à plusieurs images : rang de l'image affichée
     P.nouveau = null;
     P.hist = [];
     P.i = -1;
@@ -125,9 +130,14 @@
   function elements(id, k) {
     if (P.edition) return (P.cartes[id] || []).slice(0, 3);   // mode édition (js/edition.js) : tous les éléments, même sans lien
     const vus = new Set(P.hist.slice(0, k + 1).map(h => h.id));
+    const r = rangImage(P.objets.get(id));   // source à plusieurs images : les éléments de l'image affichée
     // sans les éléments qui mènent à un objet de l'EDSR dont l'image n'est pas encore traitée ("image_edsr" dans objets.json)
-    return (P.cartes[id] || []).filter(z => z.vers && !vus.has(z.vers) && !(P.objets.get(z.vers) || {}).image_edsr).slice(0, 3);
+    return (P.cartes[id] || []).filter(z => z.vers && !vus.has(z.vers) && !(P.objets.get(z.vers) || {}).image_edsr
+      && (r == null || z.image == null || z.image === r)).slice(0, 3);
   }
+  // source à plusieurs images (« images ») : rang de l'image affichée, ou null; image affichée (fichier, ou null : à venir)
+  function rangImage(o) { return o && Array.isArray(o.images) && o.images.length ? Math.min((P.galerie && P.galerie.get(o.id)) || 0, o.images.length - 1) : null; }
+  function imageDe(o) { const r = rangImage(o); return r == null ? o.image : o.images[r]; }
 
   // nom d'une vignette : le titre court sans sa référence finale entre parenthèses (« Traîneaux (Parry, 1824) » → « Traîneaux »);
   // la référence est dans la notice, qui s'ouvre au toucher (10 décembre 2026, à la demande de l'équipe)
@@ -171,6 +181,7 @@
 
   /* Image d'un objet : fichier du répertoire GitHub (objets conservés dans le répertoire GitHub du site), ou image IIIF de la première toile */
   function sourceImage(o) {
+    if (Array.isArray(o.images)) { const f = imageDe(o); return Promise.resolve(f ? P.adresse(f) : null); }
     if (o.image) return Promise.resolve(P.adresse(o.image));
     if (!o.manifeste) return Promise.resolve(null);
     if (P.cache.has(o.id)) return P.cache.get(o.id);
@@ -200,6 +211,7 @@
     if (!o) return Promise.resolve(null);
     if (o.vignette) return Promise.resolve(P.adresse(o.vignette));
     if (sansImage(o)) return Promise.resolve(picto(o.type));
+    if (Array.isArray(o.images)) { const f = o.images.find(Boolean); return Promise.resolve(f ? P.adresse(f) : null); }   // la première image reçue
     if (o.image) return Promise.resolve(P.adresse(o.image));
     if (!o.manifeste) return Promise.resolve(null);
     if (!P.vignettes.has(id)) {
@@ -416,6 +428,25 @@
     if (differer) { cadre.classList.add('points-differes'); if (P.apparition.t != null) lancerDelai(); }
     // plus de source en filigrane sur la carte (10 décembre 2026, capture annotée) : crédit court dans la légende, crédit complet dans la notice
     if (sansImage(o)) { contenu(o, cadre, carte); attente.remove(); return carte; }
+    // source à plusieurs images : un point par image, au bas de l'image (comme les extraits d'une carte de texte)
+    if (Array.isArray(o.images) && o.images.length > 1) {
+      const r = rangImage(o), points = element('div', 'galerie-points');
+      o.images.forEach((f, j) => {
+        const b = element('button', 'galerie-point');
+        b.type = 'button';
+        b.setAttribute('aria-label', 'Image ' + (j + 1) + ' sur ' + o.images.length);
+        if (j === r) b.setAttribute('aria-current', 'true');
+        b.addEventListener('click', e => {
+          e.stopPropagation();
+          if (P.i !== k || j === r) return;
+          P.galerie.set(o.id, j);
+          noter('image de la source', { objet: o.id, titre: libelle(o.id), detail: 'image ' + (j + 1) });
+          rendre(false);
+        });
+        points.appendChild(b);
+      });
+      cadre.appendChild(points);
+    }
     const jeton = P.jeton;
     sourceImage(o).then(src => {
       if (jeton !== P.jeton) return;
@@ -1126,6 +1157,8 @@
     get choix() { return P.hist.filter(h => h.libelle).length; },   // cartes posées par un choix (la carte de départ n'en est pas une)
     liens: id => { const k = P.hist.findIndex((h, j) => j <= P.i && h.id === id); return elements(id, k >= 0 ? k : P.i); },
     get courante() { return P.i >= 0 ? P.hist[P.i].id : null; },
+    rangImage: id => rangImage(P.objets && P.objets.get(id)),   // source à plusieurs images (js/edition.js, js/etat.js)
+    imageDe: id => { const o = P.objets && P.objets.get(id); return o ? imageDe(o) : null; },
     get decouverts() { return P.decouverts ? [...P.decouverts] : []; },   // zones de l'objet de départ découvertes (reprise, js/etat.js)
     get auDepart() { return !!P.objetDepart && P.i < 0; }
   };

@@ -198,8 +198,11 @@
       try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; }
       if (!d) return;
       const envoyer = (method, value) => f.contentWindow.postMessage(JSON.stringify(value == null ? { method } : { method, value }), e.origin);
-      if (d.event === 'ready') envoyer('addEventListener', 'timeupdate');
+      // lecture et pause : suivies, pour que la page sache si la vidéo joue (16 décembre 2026)
+      if (d.event === 'ready') { envoyer('addEventListener', 'timeupdate'); envoyer('addEventListener', 'play'); envoyer('addEventListener', 'pause'); }
+      else if (d.event === 'play' || d.event === 'pause') { lecteur.paused = d.event === 'pause'; lecteur.dispatchEvent(new Event(d.event)); }
       else if (d.event === 'timeupdate' && d.data && typeof d.data.seconds === 'number') {
+        lecteur.paused = false;
         lecteur.currentTime = Math.max(0, d.data.seconds - debut);
         lecteur.dispatchEvent(new Event('timeupdate'));
         if (fin && d.data.seconds >= fin) { envoyer('pause'); envoyer('setCurrentTime', debut); }
@@ -224,12 +227,17 @@
       if (/^https:\/\/player\.vimeo\.com\//.test(adresse)) {
         f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
         this.temps = true;
+        this.pilotable = true;   // Vimeo se met en pause et reprend par son API postMessage (16 décembre 2026); l'ONF, non
+        this.cadre = f;
         suivreVimeo(f, this, Math.floor(Number(source.debut) || 0), Number(source.fin) || 0);
       }
       this.racine.appendChild(f);
     }
-    play() { return Promise.resolve(); }
-    pause() {}
+    commande(method) {
+      if (this.pilotable && this.cadre.contentWindow) this.cadre.contentWindow.postMessage(JSON.stringify({ method }), 'https://player.vimeo.com');
+    }
+    play() { this.commande('play'); return Promise.resolve(); }
+    pause() { this.commande('pause'); }
     detruire() { this.racine.remove(); }
   }
 

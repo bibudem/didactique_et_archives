@@ -25,10 +25,10 @@
    "titre_court": "Mobilité et subsistance",
    "entree": "Entrée par la vidéo",
    "description": null,
-   "image": "20.500.14927/23251",
-   "fichier": "donnees/scenario-1.json",
-   "credit": "Parry, W. E. (1824). *Journal of a second voyage for the discovery...* (p. 290) [gravure]. Collections spéciales, Bibliothèques de l'Université de Montréal. [hdl.handle.net/20.500.14927/23251](https://hdl.handle.net/20.500.14927/23251).",
-   "credit_court": "Parry, 1824 · Collections spéciales UdeM"
+   "image": "medias/scenario-1-ecope-23.3.jpg",
+   "credit": "Écope à glace (ilaut, ice scoop) [objet]. Netsilingmiut, Kugaaruk (Pelly Bay), Nunavut, 3e quart du 20e siècle. Recueilli par Asen Balikci. Collection ethnographique, Université de Montréal, 23.3.",
+   "credit_court": "Netsilingmiut, Kugaaruk · Collection ethnographique UdeM",
+   "fichier": "donnees/scenario-1.json"
   },
   {
    "id": "scenario-2",
@@ -41,18 +41,6 @@
    "credit": "Modèle de traîneau (toy dog sled) [objet]. Netsilingmiut, Kugaaruk (Pelly Bay), Nunavut, 3e quart du 20e siècle. Recueilli par Asen Balikci. Collection ethnographique, Université de Montréal, 40.1.",
    "credit_court": "Netsilingmiut, Kugaaruk · Collection ethnographique UdeM",
    "fichier": "donnees/scenario-2.json"
-  },
-  {
-   "id": "scenario-4",
-   "numero": 4,
-   "titre": "Sur le territoire : chasser, hier et aujourd'hui",
-   "titre_court": "La chasse",
-   "entree": "Entrée par la vidéo",
-   "description": null,
-   "image": "medias/scenario-4-ecope-23.3.jpg",
-   "credit": "Écope à glace (ilaut, ice scoop) [objet]. Netsilingmiut, Kugaaruk (Pelly Bay), Nunavut, 3e quart du 20e siècle. Recueilli par Asen Balikci. Collection ethnographique, Université de Montréal, 23.3.",
-   "credit_court": "Netsilingmiut, Kugaaruk · Collection ethnographique UdeM",
-   "fichier": "donnees/scenario-4.json"
   },
   {
    "id": "scenario-3",

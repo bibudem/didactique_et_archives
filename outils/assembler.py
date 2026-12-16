@@ -107,9 +107,10 @@ def assembler(ecran):
     integre["donnees/scenarios.json"] = scenarios
     objets = objets_fusionnes()
     integre["donnees/objets.json"] = objets
-    # fichiers que désignent les objets : image, vignette, modèle 3D, vues de la photo 360
+    # fichiers que désignent les objets : image, vignette, modèle 3D, vues de la photo 360, images d'une source à plusieurs
+    # images (16 décembre 2026)
     for o in objets:
-        chemins = [o.get(c) for c in ("image", "vignette", "modele3d")] + list(o.get("vues_360") or [])
+        chemins = [o.get(c) for c in ("image", "vignette", "modele3d")] + list(o.get("vues_360") or []) + list(o.get("images") or [])
         for c in filter(None, chemins):
             if c.startswith(("http://", "https://")):
                 continue

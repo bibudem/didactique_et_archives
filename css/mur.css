@@ -216,6 +216,15 @@ p { margin: 0; }
   display: flex; align-items: center; justify-content: center; touch-action: manipulation; }
 .texte-point::before { content: ''; width: 45%; height: 45%; border-radius: 50%; background: #6b6b6b; }
 .texte-point[aria-current="true"]::before { background: #f1f1f1; }
+/* source à plusieurs images (16 décembre 2026; js/pile.js) : un point par image, au bas de l'image, sur une barre translucide
+   comme les autres commandes posées sur une image; cibles d'au moins 24 px (WCAG 2.5.8) */
+.galerie-points { position: absolute; z-index: 3; left: 50%; bottom: calc(var(--bouton) * 0.2); transform: translateX(-50%); display: flex; gap: 0.1em;
+  padding: 0 0.3em; background: var(--fond-bouton); border-radius: 999px; }
+.galerie-point { width: calc(var(--bouton) * 0.62); height: calc(var(--bouton) * 0.62); padding: 0; border: 0; background: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; touch-action: manipulation; }
+.galerie-point::before { content: ''; width: 38%; height: 38%; border-radius: 50%; background: #8a8a8a; }
+.galerie-point[aria-current="true"]::before { background: #f1f1f1; }
+.galerie-point:focus-visible { outline: 3px solid var(--lien); outline-offset: -3px; border-radius: 50%; }
 /* vignettes de suite, sous le contenu : la même vignette ronde que les détails, avec le nom du détail; cochée une fois vue */
 .carte-suites { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6em 1.4em; padding: calc(var(--point) * 0.25) 0 0; flex: 0 0 100%; box-sizing: border-box; }
 .carte-visuel:has(.carte-suites) { flex-wrap: wrap; align-content: flex-start; }

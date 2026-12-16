@@ -146,7 +146,10 @@
     const zs = elementsDe(id);
     if (zs.length >= MAX) { ED.message = 'Trois éléments au plus par image : en retirer un d\'abord.'; rendre(); return; }
     avant();
-    zs.push({ x: arrondi(x), y: arrondi(y), libelle: 'élément ' + (zs.length + 1), vers: null });
+    const z = { x: arrondi(x), y: arrondi(y), libelle: 'élément ' + (zs.length + 1), vers: null };
+    const rang = Mur.pile.rangImage ? Mur.pile.rangImage(id) : null;   // source à plusieurs images : sur l'image affichée
+    if (rang != null) z.image = rang;
+    zs.push(z);
     ED.selection = zs.length - 1;
     apres('Élément ajouté : écrire son libellé et choisir l\'image où il mène.');
     const champ = panneau.querySelector('[data-cle="libelle-' + ED.selection + '"]');
