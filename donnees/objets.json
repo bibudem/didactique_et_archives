@@ -94,14 +94,14 @@
   "depot": "site",
   "titre": "Sophia Johnston et son attelage (Rankin Inlet)",
   "titre_court": "Sophia Johnston et son attelage (Rankin Inlet)",
-  "date": "vers 2026 (date de mise en ligne à vérifier)",
+  "date": "27 mars 2026",
   "epoque": "un attelage de chiens tenu par une adolescente inuk aujourd'hui",
-  "droits": "YouTube (chaîne à préciser ; droits de diffusion à vérifier)",
-  "lien": "à compléter (lien YouTube)",
+  "droits": "TikTok, compte CBC News (@cbcnews) (droits de diffusion à vérifier)",
+  "lien": "tiktok.com/@cbcnews/video/7621936172868177173",
   "texte_pedagogique": "Sophia Johnston, une adolescente inuk de 15 ans de Rankin Inlet, au Nunavut, possède son propre attelage. C'est un musher de sa communauté, John McLeod, qui lui a donné ses six premiers chiens ; lui-même a appris auprès d'Inuit. Sophia connaît le caractère de chacun de ses chiens, les nourrit même par grand froid et s'occupe des chiots de sa chienne de tête, Siti. Pour elle, ce n'est pas un passe-temps : c'est une façon de préserver sa culture. Comme dans les témoignages des aînés, le savoir sur les chiens se transmet encore d'une personne à l'autre. Qui a transmis ce savoir à Sophia ? Qu'est-ce qui a changé depuis l'époque des aînés, et qu'est-ce qui est resté ?",
   "contextualisation": "Reportage sur Sophia Johnston, aussi publié par Regard sur l'Arctique (RCI) le 2 mars 2026 à partir d'un reportage de CBC. L'article précise que son attelage compte neuf chiens croisés de race sibérienne et non des qimmiit de race pure : aujourd'hui, la plupart des chiens de traîneau des communautés inuit ne sont pas des chiens inuit de race pure, mais les attelages restent importants pour la culture (Encyclopédie canadienne). Sophia se rend à ses chiens en motoneige : anciennes et nouvelles pratiques se côtoient. L'article rappelle aussi l'abattage des chiens dans les années 1950 à 1970. Son mentor, John McLeod, n'est pas inuk : il s'est installé dans le Nord jeune et a appris auprès d'Inuit de sa belle-famille. Une voix inuit au présent, qui répond au jouet : un enfant et ses chiens qui apprennent ensemble, aujourd'hui.",
-  "credit": "à compléter Inuit Teen Sophia Johnston & Her Siberian Dogs Preserve Dog Sledding [vidéo]. YouTube.",
-  "credit_court": "à compléter (chaîne)",
+  "credit": "CBC News. (2026, 27 mars). Meet 15-year-old Sophia Johnston and her nine Siberian-mix dogs [vidéo]. TikTok.",
+  "credit_court": "CBC News, 2026 · TikTok",
   "mots_cles": [
    "chien",
    "chien de tête",
@@ -445,11 +445,11 @@
   "titre_court": "Les excuses du Canada pour l'abattage des chiens (Nunavik, 2024)",
   "date": "24 novembre 2024",
   "epoque": "l'abattage des chiens dans les années 1950 et 1960, et les excuses de 2024",
-  "droits": "YouTube (chaîne à préciser ; droits de diffusion à vérifier)",
+  "droits": "YouTube, chaîne CBC News: The National (droits de diffusion à vérifier)",
   "lien": "youtube.com/watch?v=WHG0ItBFUUo",
   "texte_pedagogique": "Pourquoi les chiens de traîneau ont-ils presque disparu ? Dans les années 1950 et 1960, au Nunavik, les chiens inuit ont été abattus par des agents de la police fédérale. Pendant des années, les Inuit ont agi pour que cette histoire soit reconnue : dès 2000, des organisations inuit ont réclamé une enquête publique, puis ont mené leur propre commission de vérité au Nunavut. En 2024, le gouvernement du Canada leur a présenté ses excuses. Pourquoi est-ce important, aujourd'hui, de reconnaître ce qui s'est passé ?",
-  "credit": "à compléter. Le gouvernement canadien présente ses excuses pour le massacre passé de chiens de traîneau inuits [vidéo]. YouTube, 24 novembre 2024.",
-  "credit_court": "à compléter (chaîne), 2024",
+  "credit": "CBC News: The National. (2024, 24 novembre). Canadian government apologizes for past slaughter of Inuit sled dogs [vidéo]. YouTube.",
+  "credit_court": "CBC News: The National, 2024 · YouTube",
   "mots_cles": [
    "chien",
    "chiens de traîneau",
@@ -848,7 +848,8 @@
    "Canada",
    "objet ethnographique",
    "XXe siècle"
-  ]
+  ],
+  "image": "medias/scenario-1-couteau-43.10.jpg"
  },
  {
   "id": "ethno-5.2",
@@ -899,7 +900,8 @@
    "Canada",
    "objet ethnographique",
    "XXe siècle"
-  ]
+  ],
+  "image": "medias/scenario-1-pelle-5.2.jpg"
  },
  {
   "id": "ethno-23.43.2",
@@ -947,7 +949,8 @@
    "Canada",
    "objet ethnographique",
    "XXe siècle"
-  ]
+  ],
+  "image": "medias/scenario-1-lampe-23.43.2.jpg"
  },
  {
   "id": "s1-a-venir-5",
@@ -1260,6 +1263,10 @@
    "objet ethnographique",
    "1964",
    "XXe siècle"
+  ],
+  "images": [
+   "medias/scenario-1-kayak-23.47.1-1.jpg",
+   "medias/scenario-1-kayak-23.47.1-2.jpg"
   ]
  }
 ]
