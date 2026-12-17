@@ -1,6 +1,6 @@
 # Mur de visualisation : Didactique et archives patrimoniales
 
-Outil pédagogique sous la forme d'une page web statique et interactive qui présente des objets patrimoniaux des Premiers peuples sur le mur de visualisation du laboratoire : 27 écrans de 1 280 × 720 px, en 9 colonnes et 3 rangées, soit 11 520 × 2 160 px. La page s'affiche aussi sur un écran 16:9.
+Outil pédagogique sous la forme d'une page web statique et interactive qui présente des objets patrimoniaux des Premiers Peuples sur le mur de visualisation du laboratoire : 27 écrans de 1 280 × 720 px, en 9 colonnes et 3 rangées, soit 11 520 × 2 160 px. La page s'affiche aussi sur un écran 16:9.
 
 Projet de la Faculté des sciences de l'éducation, en collaboration avec les bibliothèques de l'Université de Montréal.
 
