@@ -277,7 +277,7 @@
     return {
       id, manifeste, depot: 'edsr', titre, titre_court: titre.length > 60 ? titre.slice(0, 57).trim() + '…' : titre,
       themes: ch.themes, mots_cles: ch.mots_cles,
-      credit: (createur ? createur + ' (' + (annee || 's. d.') + '). ' : '') + '*' + titre + '*. Collections spéciales, Bibliothèques de l\'Université de Montréal.' + lien,
+      credit: (createur ? createur + ' (' + (annee || 's. d.') + '). ' : '') + '*' + titre + '*. Collections spéciales, bibliothèques de l\'Université de Montréal.' + lien,
       credit_court: [nom ? nom + ', ' + (annee || 's. d.') : annee, 'Collections spéciales UdeM'].filter(Boolean).join(' · ')
     };
   }

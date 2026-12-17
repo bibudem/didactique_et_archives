@@ -6,7 +6,7 @@
    Depuis le 14 novembre 2026, le CSV est fait pour l'enseignant : une ligne par étape qui compte (début du scénario, image
    ajoutée au fil, retour à une image précédente, image agrandie, tableau blanc ouvert, retour à l'accueil), en mots
    simples, sans identifiant; le JSON conserve tous les gestes, pour l'analyse.
-   Rien ne quitte l'appareil : le site est statique (hébergé par les Bibliothèques), sans serveur pour recevoir les données. Aucun nom
+   Rien ne quitte l'appareil : le site est statique (hébergé par les bibliothèques), sans serveur pour recevoir les données. Aucun nom
    d'étudiant : ?equipe=… donne seulement le nom de l'équipe ou de l'appareil (lettres, chiffres, espaces et tirets;
    30 caractères au plus), inscrit dans le fichier.
    Sans ?parcours=1, ou en mode édition, rien n'est noté et le bouton « Parcours » reste caché. */

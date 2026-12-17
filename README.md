@@ -1,8 +1,8 @@
 # Mur de visualisation : Didactique et archives patrimoniales
 
-Page web statique qui présente des objets des collections patrimoniales de l'Université de Montréal sur le mur de visualisation du laboratoire : 27 écrans de 1 280 × 720 px, en 9 colonnes et 3 rangées, soit 11 520 × 2 160 px. La page s'affiche aussi sur un écran 16:9.
+Outil pédagogique sous la forme d'une page web statique et interactive qui présente des objets patrimoniaux des Premiers peuples sur le mur de visualisation du laboratoire : 27 écrans de 1 280 × 720 px, en 9 colonnes et 3 rangées, soit 11 520 × 2 160 px. La page s'affiche aussi sur un écran 16:9.
 
-Projet de la Faculté des sciences de l'éducation, en collaboration avec les Bibliothèques de l'Université de Montréal.
+Projet de la Faculté des sciences de l'éducation, en collaboration avec les bibliothèques de l'Université de Montréal.
 
 ## Fonctionnement
 
@@ -154,7 +154,7 @@ Les fichiers `maquette-16x3.html` et `maquette-16x9.html` s'écrivent dans le do
 
 ## Hébergement
 
-Site statique, sans traitement côté serveur, publié par GitHub Pages à partir de la branche `main`, à <https://bibudem.github.io/didactique_et_archives/>. L'hébergement par les Bibliothèques de l'Université de Montréal, à partir de ce répertoire GitHub, est prévu. La page lit aussi :
+Site statique, sans traitement côté serveur, publié par GitHub Pages à partir de la branche `main`, à <https://bibudem.github.io/didactique_et_archives/>. L'hébergement par les bibliothèques de l'Université de Montréal, à partir de ce répertoire GitHub, est prévu. La page lit aussi :
 
 - les manifestes et les images IIIF des Collections spéciales (`collections-speciales.bib.umontreal.ca`, `cantaloupe.bib.umontreal.ca`);
 - la salle Excalidraw (`excalidraw.com`);
