@@ -128,6 +128,8 @@
     // la même boîte, à gauche, inversée, quand la notice prend la zone de droite (css/mur.css)
     $('carre-gauche').querySelector('.titre').textContent = insecables(nom);
     $('carre-gauche').querySelector('.question').textContent = insecables(s.question || '');
+    // sous-question du scénario (« sous_question », scenario-N.json), sous la question, plus petite (17 décembre 2026, à la demande de l'équipe)
+    if (s.sous_question) $('carre-gauche').querySelector('.question').appendChild(element('span', 'sous-question', insecables(s.sous_question)));
     $('question-scenario').textContent = insecables(s.question || '');   // dans le carré, sous le titre (soir du 12 novembre 2026); \n : saut de ligne (css/mur.css)
     ajusterCarre();
     fermerCarteInteractive();
@@ -191,6 +193,8 @@
           court: ent ? (ent.titre_court || ent.titre) : 'Vidéo',
           vignette: ent ? ent.id : sc.image, src: !ent && sc.image && !/^\d+(\.\d+)*\/\d+$/.test(sc.image) ? adresse(sc.image) : null,
           zones: !!ent && (s.points || []).some(p => p.objet), icone: iconeEntree(typeDepart), type: typeDepart,
+          // durée de l'extrait (secondes) : les moments se placent à leur temps, sous la vidéo (17 décembre 2026)
+          duree: !ent && s.video_extrait && s.video_extrait.fin > s.video_extrait.debut ? s.video_extrait.fin - s.video_extrait.debut : null,
           notice: ent ? ent.id : (s.notice_depart || null),   // sa notice (pictogramme (i)) : pas un choix de l'arbre des décisions (js/pile.js)
           // ligne des moments (bande du bas) : les moments de la vidéo (« moments », scenario-N.json : objet et timecode en
           // secondes), sinon les zones de l'objet de départ (« points » qui mènent à une source)
@@ -1059,7 +1063,8 @@
   /* pas de « : » en début de ligne; pas de coupure au trait d'union d'une inversion (« permettait-il », « a-t-elle ») :
      un gluon (U+2060) de chaque côté du trait d'union (10 décembre 2026) */
   function insecables(t) {
-    return t == null ? t : String(t).replace(/ :/g, '\u00a0:')
+    // espace insécable avant « : », et espace fine insécable avant « ? », « ! » et « ; » (17 décembre 2026 : « ? » seul en début de ligne)
+    return t == null ? t : String(t).replace(/ :/g, '\u00a0:').replace(/ ([?!;])/g, '\u202f$1')
       .replace(/(-t)?-(il|elle|ils|elles|on)(?![\p{L}-])/gu, m => m.replace(/-/g, '\u2060-\u2060'));
   }
 

@@ -12,7 +12,7 @@
 <!-- Version des fichiers (?v=) : à changer à chaque mise à jour. GitHub Pages fait conserver chaque fichier 10 minutes par le
      navigateur (Cache-Control: max-age=600, vérifié le 10 décembre 2026) : sans ce numéro, une page rechargée conserve les
      anciens scripts. Avec lui, un rechargement ordinaire lit la nouvelle page, donc les nouveaux fichiers. -->
-<link rel="stylesheet" href="css/mur.css?v=20261217-1200">
+<link rel="stylesheet" href="css/mur.css?v=20261217-1245">
 </head>
 <body>
 <!--
@@ -77,8 +77,8 @@
         </div>
         <!-- plein écran de l'objet de départ : en haut à droite de l'image, comme sur les cartes (15 décembre 2026) -->
         <!-- notice de l'objet de départ : (i) en haut à droite de l'image, à gauche du plein écran, comme sur les cartes (15 décembre 2026) -->
-        <button type="button" id="btn-notice-depart" class="icone seule" aria-label="Notice de l'objet de départ" title="Notice" hidden><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg></button>
-        <button type="button" id="btn-plein-entree" class="icone seule" aria-label="Affichage plein écran" title="Affichage plein écran" hidden><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+        <button type="button" id="btn-notice-depart" class="icone seule" aria-label="Afficher la notice de l'objet de départ" title="Afficher la notice de l'objet de départ" hidden><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg></button>
+        <button type="button" id="btn-plein-entree" class="icone seule" aria-label="Afficher en plein écran" title="Afficher en plein écran" hidden><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
         <!-- pastille de lecture sur la vidéo, comme sur la vignette du scénario : visible quand la vidéo est en pause -->
         <button type="button" id="btn-lecture" class="lecture-video" aria-label="Lire la vidéo" hidden><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
         <!-- vidéo en plein écran, en tout temps : icône en bas à droite de la vidéo (agrandir, puis réduire) -->
@@ -178,20 +178,20 @@
 <!-- inactivité (10 décembre 2026; js/etat.js) : un toucher annule le retour à l'accueil -->
 <div id="avertissement" role="alertdialog" aria-labelledby="avertissement-texte" hidden><p id="avertissement-texte"></p><button type="button" id="btn-rester" class="bouton">Rester</button></div>
 
-<script src="js/toucher.js?v=20261217-1200"></script>
+<script src="js/toucher.js?v=20261217-1245"></script>
 <script src="lib/openseadragon.min.js"></script>
 <script src="lib/model-viewer-umd.min.js"></script>
-<script src="js/iiif.js?v=20261217-1200"></script>
-<script src="js/visionneuse.js?v=20261217-1200"></script>
-<script src="js/pile.js?v=20261217-1200"></script>
-<script src="js/video.js?v=20261217-1200"></script>
-<script src="js/tableau-blanc.js?v=20261217-1200"></script>
-<script src="js/carte-interactive.js?v=20261217-1200"></script>
-<script src="js/entree.js?v=20261217-1200"></script>
-<script src="js/filigrane.js?v=20261217-1200"></script>
-<script src="js/ouverture.js?v=20261217-1200"></script>
-<script src="js/parcours.js?v=20261217-1200"></script>
-<script src="js/etat.js?v=20261217-1200"></script>
-<script src="js/edition.js?v=20261217-1200"></script>
+<script src="js/iiif.js?v=20261217-1245"></script>
+<script src="js/visionneuse.js?v=20261217-1245"></script>
+<script src="js/pile.js?v=20261217-1245"></script>
+<script src="js/video.js?v=20261217-1245"></script>
+<script src="js/tableau-blanc.js?v=20261217-1245"></script>
+<script src="js/carte-interactive.js?v=20261217-1245"></script>
+<script src="js/entree.js?v=20261217-1245"></script>
+<script src="js/filigrane.js?v=20261217-1245"></script>
+<script src="js/ouverture.js?v=20261217-1245"></script>
+<script src="js/parcours.js?v=20261217-1245"></script>
+<script src="js/etat.js?v=20261217-1245"></script>
+<script src="js/edition.js?v=20261217-1245"></script>
 </body>
 </html>

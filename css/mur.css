@@ -270,6 +270,8 @@ p { margin: 0; }
 #carre-gauche .question { grid-row: 3; align-self: start; margin: 0; padding-top: calc(var(--t) * 1.2); font-size: calc(var(--t) * 1.83); line-height: 1.4;
   font-weight: 500; color: var(--texte); white-space: pre-line; text-wrap: pretty; }   /* moins gras (500; auparavant, 600) */
 #carre-gauche .question:empty { display: none; }
+/* sous-question (17 décembre 2026) : sous la question, en texte discret; em : elle diminue avec la question (js/etat.js) */
+#carre-gauche .sous-question { display: block; margin-top: 0.7em; font-size: 0.68em; line-height: 1.4; font-weight: 400; color: var(--discret); }
 /* boîte du titre tout en haut (10 décembre 2026, capture annotée) : plus de bande grise au-dessus du titre */
 #carre-gauche { padding-top: 0; grid-template-rows: auto minmax(min-content, 1fr); }
 #carre-gauche .titre { grid-row: 1; }
@@ -1270,6 +1272,22 @@ body > #edition .edition-colonnes { display: flex; flex-direction: column; gap: 
 #scene.un-objet #fil .fil-element.nouveau { animation: moment-arrive 0.5s ease both; }
 @keyframes moment-arrive { from { opacity: 0; transform: scale(0.8); } }
 @media (prefers-reduced-motion: reduce) { #scene.un-objet #fil .fil-element { transition: none; } #scene.un-objet #fil .fil-element.nouveau { animation: none; } }
+/* Ligne du temps de la vidéo (17 décembre 2026, à la demande de l'équipe, proposition A) : la ligne des moments prend la largeur
+   de la vidéo, juste dessous (js/pile.js mesure la vidéo); chaque moment à son temps; la partie lue de la ligne en blanc; un
+   moment à venir : un repère sur la ligne, sa vignette paraît quand la vidéo l'atteint. La barre de progression du bas de la
+   vidéo ferait double emploi : elle se cache. */
+#video-commandes { position: relative; }
+#scene.un-objet #fil.chrono { position: absolute; top: 50%; transform: translateY(-50%); display: block; flex: none; height: calc(var(--fil) * 1.12 + 2.6em); }
+#scene.un-objet #fil.chrono::before { left: 0; right: 0; }
+#scene.un-objet #fil.chrono::after { content: ""; position: absolute; z-index: 0; left: 0; width: var(--avance, 0%); top: calc(var(--fil) / 2);
+  height: max(2px, calc(var(--fil-bord) * 0.6)); transform: translateY(-50%); background: #fff; }
+#scene.un-objet #fil.chrono .fil-element { position: absolute; top: 0; transform: translateX(-50%); }
+#scene.un-objet #fil.chrono .fil-element.a-venir { visibility: visible; opacity: 1; transform: translateX(-50%); pointer-events: none; }
+#scene.un-objet #fil.chrono .fil-element.a-venir > * { visibility: hidden; }
+#scene.un-objet #fil.chrono .fil-element.a-venir::before { content: ""; position: absolute; left: 50%; top: calc(var(--fil) / 2); width: calc(var(--fil) * 0.22);
+  height: calc(var(--fil) * 0.22); border-radius: 50%; background: rgba(255, 255, 255, 0.55); transform: translate(-50%, -50%); }
+#scene.un-objet:has(#fil.chrono) #video-barre { display: none; }
+#scene.un-objet:has(#fil.chrono):not(.video-plein) #bas { box-shadow: none; }   /* sans filet : la ligne du temps appartient à la vidéo */
 
 /* Mouvements réduits (10 décembre 2026, passage de vérification) : si le système le demande (prefers-reduced-motion), les
    animations restantes s'arrêtent : arrivée d'une carte, rapprochement du plein écran, pulsation de la main (WCAG 2.3.3) */

@@ -146,10 +146,29 @@
     return court || t;
   }
 
+  // ligne du temps : la largeur et la place horizontale de la vidéo, mesurées dans la page (mur, 16:9, échelle de la page)
+  function alignerFil() {
+    const f = P.el.fil, v = document.getElementById('video-bloc');
+    if (!f) return;
+    if (!f.classList.contains('chrono') || !v || !f.offsetParent) { f.style.left = f.style.width = ''; return; }
+    const scene = f.closest('#scene');
+    const k = scene && scene.offsetWidth ? scene.getBoundingClientRect().width / scene.offsetWidth : 1;
+    const a = v.getBoundingClientRect(), p = f.offsetParent.getBoundingClientRect();
+    if (!a.width) return;
+    f.style.left = ((a.left - p.left) / k).toFixed(1) + 'px';
+    f.style.width = (a.width / k).toFixed(1) + 'px';
+  }
+  function avancerFil() {
+    const f = P.el.fil, d = P.objetDepart;
+    if (!f || !f.classList.contains('chrono') || !d || !d.duree) return;
+    f.style.setProperty('--avance', (100 * Math.min(1, Math.max(0, (P.temps || 0) / d.duree))).toFixed(2) + '%');
+  }
+  window.addEventListener('resize', () => requestAnimationFrame(alignerFil));
   // temps de la vidéo de départ (secondes), si son lecteur le donne : les moments à venir restent cachés (js/etat.js)
   function temps(t) {
     P.temps = t;
     if (!P.el.fil) return;
+    avancerFil();
     P.el.fil.querySelectorAll('.fil-element[data-timecode]').forEach(b => b.classList.toggle('a-venir', t != null && t < Number(b.dataset.timecode)));
   }
 
@@ -254,8 +273,8 @@
     const agrandir = element('button', 'icone seule carte-agrandir');
     agrandir.type = 'button';
     agrandir.innerHTML = SVG + '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
-    agrandir.setAttribute('aria-label', 'Affichage plein écran');
-    agrandir.title = 'Affichage plein écran';
+    agrandir.setAttribute('aria-label', 'Afficher en plein écran');   // libellés des boutons : un verbe d'abord (17 décembre 2026)
+    agrandir.title = 'Afficher en plein écran';
     agrandir.addEventListener('click', e => { e.stopPropagation(); P.rappels.agrandir(h.id); });
     /* plein écran dans le coin de l'image, en haut à droite, comme sur l'objet de départ (15 décembre 2026, à la demande de
        l'équipe; auparavant, au bout de la légende, sous l'image) */
@@ -773,12 +792,22 @@
       const nouveau = P.nouveau;
       P.nouveau = null;   // le fondu d'arrivée ne joue qu'une fois
       f.classList.toggle('temps', !!d && d.type === 'video');
+      /* ligne du temps de la vidéo (17 décembre 2026, à la demande de l'équipe, proposition A : les moments doivent paraître
+         liés à la vidéo) : la ligne a la largeur de la vidéo, juste dessous; chaque moment est posé à son temps dans l'extrait;
+         un moment à venir y est un repère, sa vignette paraît quand la vidéo l'atteint; la ligne se remplit avec la lecture */
+      const chrono = !!d && d.type === 'video' && d.duree > 0 && !P.edition;
+      f.classList.toggle('chrono', chrono);
+      const memeTemps = {};
       moments.forEach(m => {
         const avenir = m.timecode != null && P.temps != null && P.temps < m.timecode;
         const b = element('button', 'fil-element' + (m.objet === racine ? ' courante' : '') + (avenir ? ' a-venir' : '') + (m.objet === nouveau ? ' nouveau' : ''));
         b.type = 'button';
         b.dataset.objet = m.objet;
         if (m.timecode != null) b.dataset.timecode = m.timecode;
+        if (chrono) {   // à son temps; deux moments au même temps : côte à côte
+          const k = memeTemps[m.timecode] = (memeTemps[m.timecode] || 0) + 1;
+          b.style.left = 'calc(' + (100 * Math.min(1, Math.max(0, (m.timecode || 0) / d.duree))).toFixed(2) + '% + ' + (k - 1) + ' * var(--fil-libelle))';
+        }
         b.setAttribute('aria-label', nomVignette(m.objet));
         if (m.objet === racine) b.setAttribute('aria-current', 'step');
         const v = element('span', 'fil-vignette');
@@ -791,6 +820,8 @@
         });
         f.appendChild(b);
       });
+      alignerFil();
+      avancerFil();
       return;
     }
     const c = P.el.pastilles;
