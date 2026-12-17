@@ -343,8 +343,11 @@
   "titre": "Des objets spécifiques 3 (14:41 à 16:16)",
   "titre_court": "Des objets spécifiques 3 (14:41 à 16:16)",
   "date": "contemporain",
+  "droits": "à compléter (chaîne Vimeo ; droits de diffusion à vérifier)",
   "texte_pedagogique": "remarque tout de suite qu'il n'a pas été fabriqué par des Inuit, mais par une Première Nation. Elle le compare aux traîneaux qu'elle connaît : il est plus petit et plus étroit. Elle explique aussi qu'aujourd'hui, on fixe souvent une boîte sur le traîneau pour transporter la nourriture et les vêtements. Pour cette boîte, elle a un mot dans sa langue qu'elle ne sait pas traduire.",
   "contextualisation": "Extrait d'une capsule vidéo filmée lors d'une rencontre entre des personnes inuit et des objets de la Collection ethnographique de l'Université de Montréal. Les participantes parlent en anglais et en inuktitut ; des sous-titres en français seront nécessaires pour les élèves.",
+  "credit": "à compléter. Des objets spécifiques 3 [vidéo], extrait de 14:41 à 16:16. Vimeo.",
+  "credit_court": "à compléter (participantes, réalisation), Collection ethnographique UdeM",
   "type": "video",
   "video": {
    "service": "vimeo",
@@ -368,6 +371,9 @@
    "debut": 2760,
    "fin": 2797
   },
+  "credit": "à compléter. Des objets spécifiques 3 [vidéo], extrait de 46:00 à 46:37. Vimeo.",
+  "credit_court": "à compléter (participantes, réalisation), Collection ethnographique UdeM",
+  "droits": "à compléter (chaîne Vimeo ; droits de diffusion à vérifier)",
   "note_maquette": "Note de travail du tableau, sans fiche. Même capsule que la fiche Q."
  },
  {
@@ -966,10 +972,12 @@
   "titre_court": "Harponner le phoque aujourd'hui",
   "date": "à compléter",
   "epoque": "la chasse au phoque aujourd'hui",
+  "droits": "à compléter (chaîne Vimeo ; droits de diffusion à vérifier)",
   "lien": "vimeo.com/1102964768, de 27:09 à 31:55",
   "texte_pedagogique": "Les participantes expliquent comment on harponne le phoque au trou de respiration : le harpon ressemble à un gros hameçon au bout d'un bâton, et on le tourne pour ne pas percer la peau. Il faut être rapide et précis. Parfois, une personne tire au fusil et une autre harponne : c'est un travail d'équipe. Le harpon est encore utilisé aujourd'hui, parce que tout le monde n'a pas de fusil. Une participante raconte un phoque qui lui a échappé. Juste avant que le phoque arrive, on voit l'eau tourbillonner. Les petits indicateurs sont encore utilisés, mais faits d'un tube de plume plutôt qu'en os.",
   "contextualisation": "Même capsule que la vidéo de départ. Une voix inuit d'aujourd'hui qui montre que des techniques et des outils de chasse se transmettent et s'adaptent. Transcription automatique hachée par endroits : à vérifier avant de citer.",
   "credit": "à compléter. Des objets spécifiques 3 [vidéo], extrait de 27:09 à 31:55. Vimeo.",
+  "credit_court": "à compléter (participantes, réalisation), Collection ethnographique UdeM",
   "mots_cles": [
    "harpon",
    "chasse au phoque",
@@ -1127,10 +1135,12 @@
   "titre_court": "Mon premier caribou",
   "date": "à compléter",
   "epoque": "apprendre à chasser le caribou",
+  "droits": "à compléter (chaîne Vimeo ; droits de diffusion à vérifier)",
   "lien": "vimeo.com/1102964768, de 42:58 à 45:41",
   "texte_pedagogique": "Une participante raconte la chasse de son premier caribou, vers 10 ou 11 ans, partie en bateau avec sa famille. Son père lui dit que c'est à elle de commencer à le dépecer, puisque c'est son premier caribou. Elle a peur, et son père l'aide. Une autre participante raconte aussi sa première chasse. Quel rôle joue le père dans ces récits ? Qu'apprend-on en chassant son premier animal ?",
   "contextualisation": "Même capsule que la vidéo de départ. Récit de chasse à la première personne : à visionner avant de le montrer, car il décrit la mort de l'animal. Transcription automatique à vérifier.",
   "credit": "à compléter. Des objets spécifiques 3 [vidéo], extrait de 42:58 à 45:41. Vimeo.",
+  "credit_court": "à compléter (participantes, réalisation), Collection ethnographique UdeM",
   "mots_cles": [
    "chasse au caribou",
    "caribou",
