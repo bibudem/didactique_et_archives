@@ -64,6 +64,12 @@ Un élément est un point de l'image qui mène à une autre image du parcours. U
 5. Cliquer sur **Suivre** pour poser la carte liée sur la pile et continuer le parcours.
 6. Cliquer sur **Retirer** pour retirer l'élément.
 
+Une source à plusieurs images a des points au bas de l'image. Cliquer sur un point affiche l'image correspondante. Sur une telle source :
+
+- seuls les éléments de l'image affichée apparaissent;
+- un élément ajouté est placé sur l'image affichée;
+- trois éléments au plus sont permis, toutes images confondues.
+
 ### Points du modèle 3D
 
 Un scénario qui commence par un modèle 3D a des points sur le modèle. Chaque point mène à une image du parcours.

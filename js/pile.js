@@ -320,6 +320,8 @@
     }
     zones.forEach((z, j) => {
       if (sansImage(o)) return;
+      // mode édition, source à plusieurs images : seulement les éléments de l'image affichée (j reste le rang dans la liste)
+      if (P.edition && rangImage(o) != null && z.image != null && z.image !== rangImage(o)) return;
       if (!P.edition) {
         const d = element('div', 'detail' + (z.x > 0.6 ? ' a-gauche' : ''));   // près du bord droit : la vignette s'ouvre à gauche
         d.style.left = (100 * z.x) + '%';
