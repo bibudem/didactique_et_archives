@@ -316,7 +316,10 @@
         });
         suites.appendChild(b);
       });
-      if (zones.length) (carte.querySelector('.carte-visuel') || carte).insertBefore(suites, legende);
+      /* au bout du chemin, sur une carte sans image (vidéo, texte, modèle 3D) : la même pastille « Fin », à la place des
+         éléments (17 décembre 2026, à la demande de l'équipe : rien n'indiquait la fin) */
+      if (!zones.length && P.main && !P.edition && k === P.i && !(P.objetDepart && h.id === P.objetDepart.id)) suites.appendChild(element('span', 'fin-chemin', 'Fin'));
+      if (suites.childNodes.length) (carte.querySelector('.carte-visuel') || carte).insertBefore(suites, legende);
     }
     zones.forEach((z, j) => {
       if (sansImage(o)) return;

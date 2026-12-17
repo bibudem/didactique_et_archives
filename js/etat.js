@@ -1150,7 +1150,9 @@
                     la croyait celle de la vidéo); elle s'ouvre quand on touche l'image ou qu'on choisit une première zone */
                  carte: id => {
                    memoriser(true);
-                   if (E.base === 'B' && (!E.courant || E.courant.id !== id) && (E.courant || (!scene.classList.contains('edition') && Mur.pile.choix > 0))) afficherObjet(id);
+                   /* source posée sur l'objet de départ (scénarios 1 et 2) : sa notice s'ouvre toujours, même après un rechargement ou un
+                      retour par l'arbre des décisions (17 décembre 2026 : la notice restait vide) */
+                   if (E.base === 'B' && (!E.courant || E.courant.id !== id) && (E.courant || (!scene.classList.contains('edition') && (Mur.pile.choix > 0 || Mur.pile.ouverte())))) afficherObjet(id);
                    majRangee();
                    setTimeout(alignerNotice, 700);   // la carte a pris sa place (animation d'arrivée)
                  } }

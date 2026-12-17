@@ -449,6 +449,8 @@ model-viewer { display: block; width: 100%; height: 100%; background: #000; --po
 .carte-image .fin-chemin { position: absolute; z-index: 3; left: 50%; top: 82%; transform: translate(-50%, -50%); padding: 0.35em 1.2em;
   border-radius: var(--rayon-puce); background: var(--fond-bouton); color: #fff; font-size: var(--taille-sous-titre); font-weight: 600;
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5); pointer-events: none; }
+.carte-suites .fin-chemin { padding: 0.35em 1.2em; border-radius: var(--rayon-puce); background: var(--fond-bouton); color: #fff;
+  font-size: var(--taille-sous-titre); font-weight: 600; }   /* carte sans image : sous le contenu, à la place des éléments */
 #video-absente { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: var(--marge); text-align: center; color: var(--discret); font-size: var(--taille-texte); background: var(--gris); }
 #video-commandes { grid-area: 1 / 2 / 2 / 10; display: flex; align-items: center; gap: 72px; padding: 0 96px; }
 /* Titre de la vidéo, du modèle 3D ou de la carte : en haut à gauche de la vidéo ou de l'entrée, sur une bande sombre et
