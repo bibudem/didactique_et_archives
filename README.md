@@ -121,7 +121,7 @@ css/mur.css         grille des écrans, zones et états
 js/                 états, objet au centre et fil, notices IIIF, vidéo, photo 360, carte interactive, tableau blanc, édition, parcours
 lib/                OpenSeadragon, model-viewer et leurs licences
 donnees/            objets, scénarios et carte interactive
-medias/             pistes WebVTT de test, photos des sources des scénarios 1 et 2, images de l'accueil
+medias/             photos des sources des scénarios 1 et 2, images de l'accueil, gabarit d'horodatage (Excel)
 guides/             guides d'utilisation
 outils/             gabarit du tableau blanc; horodatage (Excel) vers WebVTT et vers les moments des scénarios; assemblage de la maquette autonome
 ```
